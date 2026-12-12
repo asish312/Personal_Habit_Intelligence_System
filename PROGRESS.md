@@ -33,3 +33,9 @@ The prototype uses an additive legacy workbook approach and does not implement t
 - [ ] P6: evaluate [The Little World](docs/THE_LITTLE_WORLD.md) only after the core is useful; do not block release on 3D.
 
 Maintain this file with implementation commits, test results, known gaps and migration/deployment status. Mark complete only after the applicable acceptance gate.
+
+## v0.2 browser preview
+- Source checked in under docs/ with modular CSS, shared state/transport, views, interactions and optional living visuals. Based on earlier working preview, not a separate mockup.
+- Added deterministic adaptive palette, glowing tree/planet, capped particles, coverage flower, configurable local command assistant, and per-feature flags. No true Gemini call in public preview; no 3D characters.
+- Rule test file added; execution and full browser verification still pending. The prior 10 domain tests apply to the earlier local prototype only.
+- GitHub Pages publishing source must be configured; private Apps Script source and migration/deployment still open. See docs/DEPLOYMENT.md.
