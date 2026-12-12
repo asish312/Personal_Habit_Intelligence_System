@@ -1,12 +1,12 @@
-# PLIS — Product priorities & implementation roadmap
+# YUTORI — Product priorities & implementation roadmap
 
-**Make room for life.**  
+**A personal intelligence experience for intentional living.**  
 Status: consolidated design for owner review; no backend implementation or live migration yet.  
-This is the single active product plan. The current repository name and PLIS engineering name stay unchanged. A separate product name is not a prerequisite.
+YUTORI is the confirmed product and repository identity. Use it consistently in the app, documentation, deployment, configuration and future integrations. The old workbook name is legacy migration metadata only; do not expose it as a second product identity. No tagline is locked until the owner chooses one.
 
 ## 1. The promise
 
-A quiet personal operating system that helps a person do what they intended, understand what actually happened and get back on track when life changes. It should be valuable even on days the app is never opened.
+YUTORI is a quiet personal operating system that helps a person do what they intended, understand what actually happened and get back on track when life changes. It should be valuable even on days the app is never opened.
 
 The aim is not to capture every possible metric. It is to remove avoidable mental overhead and make commitments visible, actionable and honest. Accountability means showing the difference between intention and evidence, not punishment, surveillance or artificial engagement.
 
@@ -68,7 +68,7 @@ Preflight: inspect native formulas if available, reconcile contradictory statuse
 
 ## 4. What to track (and what not to)
 
-Start with only three decision surfaces:
+Start with only three decision surfaces; the analytics may be rich, but capture must stay lean:
 
 - **What matters today:** one priority and a small set of real commitments, recurring responsibilities and selected habits. Default suggestion is no more than three manually tracked routines; existing twelve definitions may be retained disabled or automatic until the owner chooses.
 - **How life is going:** approved, automatically available Apple Health aggregates (start with sleep, steps and exercise; weight only if requested). No mandatory water, mood, meal, HRV, calorie or screen-time journal. A metric is enabled only when a user can name the decision it improves and a capture method is sustainable.
@@ -134,14 +134,43 @@ Default AI off, health/finance sharing off, provider/model configurable, API key
 
 Visual direction: calm, premium, atmospheric depth and restrained light, responsive mobile-first portrait and complete desktop layouts; purposeful transitions, accessible contrast and reduced-motion support. Rich data-driven visualizations, not a spreadsheet in a costume. No animated mascot, rewards currency, daily compulsory streak, infinite feed or generic AI chatbot. A quiet visual acknowledgement of real follow-through is welcome. Optional weekly progress and personal bests must not punish rest or missing data. Test capture in one or two interactions and useful review within seconds.
 
+### Signature experience: depth without clutter
+
+The design goal is **minimal interaction, rich understanding**. Minimalism means reducing competing choices and manual input, not removing useful analytics. The home surface is calm and immediately actionable; deeper analysis is one tap away. Use the same design system across every view, not a collection of unrelated dashboards.
+
+- **Living Day:** a real time-based ribbon of observed events and planned commitments; planned and observed lanes are visually distinct. Where only daily totals are available, show them as totals, never invent event times or interpolate an activity timeline.
+- **Life Rhythm:** a week/month/year calendar showing evidence-backed outcomes, rest/exempt days and unknown coverage. Select any date to inspect the day's story, actual observations and open commitments.
+- **Commitment Flow:** show the movement of commitments from planned to completed, deferred, overdue or cancelled using a compact flow diagram or Sankey when enough transitions exist. Count distinct commitments or transitions explicitly; avoid double-counting tasks carried across dates. A tap reveals aging, repeated postponement and the next action.
+- **Personal Observatory:** interactive trend explorer with 7/30/90-day or custom ranges, personal baseline bands, like-for-like context comparisons, source freshness, units and sample size. Small multiples and synchronized date selection reveal patterns without adding daily tracking work.
+- **Life Signals:** ranked, evidence-backed changes worth attention: meaningful improvement, persistent friction, approaching responsibility or missing source. Each signal explains why it matters and offers one action, dismissal or investigation. Don't manufacture alerts when nothing warrants attention.
+- **Review in moments:** an optional weekly narrative connects intention, observed outcomes and one realistic adjustment. Use deterministic summaries when AI is off; AI adds explanation rather than new facts.
+
+### Analytics contract and prioritization
+
+| Priority | Visualization / analysis | Question answered | Computation and safeguards |
+|---|---|---|---|
+| Core | Plan vs actual timeline, daily rhythm | What happened and what still needs attention? | Event timestamps only where known; planned and observed distinct |
+| Core | Calendar heatmap / matrix | Am I following through on what I chose? | Applicable scheduled instances; completed, confirmed missed, deferred, exempt, unknown separate; show denominators |
+| Core | Commitment flow, age and deferral | Where do my commitments get stuck? | Stable IDs, transition history, distinct-task counts, explicit date cohort; no duplicated carry-forward |
+| Core | Baseline trends and comparisons | What changed in rest, movement or selected routines? | Source-aware daily aggregates, rolling median/mean as defined, sample count, coverage and comparable context |
+| Core | Data trust and freshness | Can I trust these signals? | Reconciliation exceptions, source availability, duplicates, missing observations and last successful sync; drill down to evidence |
+| Conditional | Household / vehicle rhythm | What needs attention soon? | Existing event history, interval distributions and validated full-tank economy; estimates visibly labelled |
+| Later | Cross-signal explorer / experiments | Which patterns are worth testing? | User-chosen variables, paired observations, minimum sample threshold, context and confounders; correlation is not causation |
+
+Every chart must have a named question, a deterministic metric definition, units, date range, coverage, accessible alternative, and an actionable interpretation or a legitimate reason to be shown. Do not add a chart just because a library supports it. No single life score, fake precision, empty 3D dashboards, or unobserved time-allocation estimates. Data-driven motion, optional reduced-motion mode, fast transitions, neutral empty states and responsive chart sizing are requirements. Default Today should load a compact summary; fetch detailed views lazily with bounded queries. Use shared metric definitions and cached/rebuildable projections, not additional per-chart worksheets. The user may pin, hide and reorder supported analytical modules through Config, with safe defaults. AI may explain a chart or propose an experiment, but the same numbers and visuals must work without any model call.
+
+### Visual design language
+
+Modern, understated and distinctive: editorial typography, generous breathing room, layered depth, adaptive light/dark themes, deliberate accent color and soft data-driven motion. Build a coherent visual grammar for evidence, commitments, uncertainty and positive progress. Avoid a rigid collection of generic cards; prefer a narrative composition with one focal visualization and progressive disclosure. Mobile portrait first, desktop expands the same information hierarchy into a richer analytical canvas. The signature components must be keyboard/touch accessible and usable with reduced motion; measure performance on the actual target device. Design with synthetic fixtures before exposing personal records. Visual and interaction choices are proposals to validate in prototypes, not implemented screens.
+
 ## 7. Priorities and gates — execute one phase at a time
 
 | Priority | Deliverable | Exit gate |
 |---|---|---|
-| P0 — now | Approve this roadmap; freeze minimal schema and migration mapping; inventory real sources and current Shortcuts; choose pilot activities | Owner signs off on five-tab model and data collection policy; no speculative tabs |
+| P0 — now | Approve YUTORI product direction; freeze minimal schema and migration mapping; inventory real sources and current Shortcuts; choose pilot activities; prototype the signature visual experience using synthetic data | Owner signs off on five-tab model, data collection policy and visual direction; no speculative tabs |
 | P1 — trust | Create staging workbook via additive/mapped migration; build authenticated event gateway, typed config, deduplication, correction/replay, minimal projections, read-only data audit and tests | Retry/late/out-of-order/multiple-source tests pass; duplicate & contradictory fixtures reconcile without invented facts; rollback demonstrated; no real AI required |
 | P2 — effortless capture & accountability | One reusable Submit shortcut, local voice parsing with deterministic fallback, approved Health sync, commitment lifecycle, due/expiry/quiet-hour logic, optional daily close | Real iPhone capture works, one task identity survives deferrals, missing ≠ missed, no duplicated notifications, offline/retry behaviour verified |
-| P3 — living app | Today, Patterns, Life, universal capture, settings, meaningful visualizations, accessibility, data freshness and feedback | Same API/ledger on every surface; usable phone/desktop, reduced motion; initial two-week pilot measures manual burden and usefulness |
+| P3 — living app | Today, Patterns, Life, universal capture, settings, Living Day, Life Rhythm, commitment flow, Personal Observatory, data trust, accessibility and feedback | Same API/ledger on every surface; fixture-verified analytics; usable phone/desktop, reduced motion; initial two-week pilot measures manual burden and usefulness |
 | P4 — AI leverage | Gemini API adapter and reviewed ledger corrections; optional Gemini app voice/briefing and calendar/task workflows through tested integrations | AI-off experience passes; provider outage/cost cap safe; proposals audited; permissions and real account capabilities validated; no unauthorized write |
 | P5 — improve only from evidence | Retain useful insights, remove unused metrics, optional integrations and experiments | Demonstrable reduction in work or better follow-through; no expansion purely for novelty |
 
@@ -153,7 +182,7 @@ Not in v1: new per-domain worksheets, giant daily forms, mandatory scores, autom
 
 ## 9. References and status
 
-- Existing private PLIS v1.0.0 workbook (reviewed locally; not included in repository).
+- Existing private v1.0.0 legacy workbook (migration source; not included in repository).
 - Previous project designs: recoverable from Git history before this consolidation. Earlier single-row daily ingestion, conflicting analytics/memory tab plans and AI-generated global scores are superseded.
 - Apple Shortcuts model selection: https://support.apple.com/guide/shortcuts/use-apple-intelligence-in-shortcuts-tpg3vrvwmclv/ios
 - Gemini scheduled actions: https://support.google.com/gemini/answer/16316416?hl=en-IN

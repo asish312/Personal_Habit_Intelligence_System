@@ -1,18 +1,22 @@
-# Personal Life Intelligence System (PLIS)
+# YUTORI
 
-**Make room for life.**
+A personal intelligence experience for intentional living.
 
-Technology should make it easier to live deliberately, not create another daily administrative task. PLIS brings together quiet accountability, effortless capture, meaningful patterns and practical commitments in one mobile-first experience.
+What if technology helped you keep your promises, understand your rhythms and make room for the things that matter — without asking you to manage another app every day?
 
-The system is useful even without AI. Apple Intelligence can assist capture on compatible iPhones; Gemini can interpret, review and help plan through explicitly authorized, validated workflows. A deterministic backend owns the ledger, schedules, calculations and permissions.
+YUTORI is designed around effortless capture, quiet accountability and rich, meaningful analytics. It turns everyday observations into a living picture of your life, with a minimal interface and deep exploration when you want it.
 
-**Status:** product direction and priorities agreed for review; application and migration not yet implemented.
+- **Today:** what matters now and the next useful action.
+- **Patterns:** discover rhythms, changes and evidence behind your progress.
+- **Life:** commitments, responsibilities and reflections, without duplicate records.
 
-## Start here
+Apple Health, Shortcuts, Siri and optional on-device intelligence make capture easier. Gemini API and optional Gemini app workflows assist interpretation, planning and reconciliation. One validated ledger and deterministic engine keep the experience trustworthy even without AI.
 
-[**Product priorities and implementation roadmap**](PRIORITIES.md) — the single active planning document, covering the target workbook, minimal daily experience, AI architecture, safety and phased acceptance criteria.
+**Status:** design and planning; no runnable app or live migration yet.
 
-The existing v1.0.0 workbook is migration input, not the target architecture. Previous design documents remain recoverable in Git history. Do not publish personal workbooks, health records or credentials in this public repository.
+[**Product priorities and implementation roadmap**](PRIORITIES.md) — the single active plan for design, analytics, storage, capture, accountability and AI.
+
+The existing private v1.0.0 workbook is migration input, not the target architecture. Do not publish personal workbooks, health records or credentials in this public repository.
 
 ## License
 
