@@ -39,3 +39,8 @@ Maintain this file with implementation commits, test results, known gaps and mig
 - Added deterministic adaptive palette, glowing tree/planet, capped particles, coverage flower, configurable local command assistant, and per-feature flags. No true Gemini call in public preview; no 3D characters.
 - Rule test file added; execution and full browser verification still pending. The prior 10 domain tests apply to the earlier local prototype only.
 - GitHub Pages publishing source must be configured; private Apps Script source and migration/deployment still open. See docs/DEPLOYMENT.md.
+
+### Staging backend source integration
+- Added owner-only Apps Script modules, private HTML build script, explicit staging setup guard, validated manual entry/task/inbox endpoints and optional Gemini capture with expiring server-held proposals. This is an additive legacy staging adapter, not the final five-tab migration.
+- Public preview rule assertions: 12 passed against committed JS in isolated execution. Earlier local core suite: 10 passed on rerun; new committed backend test file added. Device/browser integration, formula parity, Apps Script/Gemini and Pages publication remain unverified.
+- No private workbook, personal data or API keys committed. No live deployments or migrations performed. 
