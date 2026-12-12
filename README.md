@@ -12,11 +12,13 @@ YUTORI is designed around effortless capture, quiet accountability and rich, mea
 
 Apple Health, Shortcuts, Siri and optional on-device intelligence make capture easier. Gemini API and optional Gemini app workflows assist interpretation, planning and reconciliation. One validated ledger and deterministic engine keep the experience trustworthy even without AI.
 
-**Status:** design and planning; no runnable app or live migration yet.
+**Status:** local foundation prototype; source integration, staging migration and live deployment remain open. See [implementation progress](PROGRESS.md) for verified checks and gaps.
 
 [**Product priorities and implementation roadmap**](PRIORITIES.md) — the single active plan for design, analytics, storage, capture, accountability and AI.
 
 The existing private v1.0.0 workbook is migration input, not the target architecture. Do not publish personal workbooks, health records or credentials in this public repository.
+
+[**The Little World**](docs/THE_LITTLE_WORLD.md) — deferred research for optional, genuinely 3D independent companions. Core functionality takes priority.
 
 ## License
 

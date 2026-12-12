@@ -1,0 +1,35 @@
+# YUTORI — implementation progress
+
+Updated: 2026-12-13 (Asia/Kolkata). Product: **YUTORI — Make room for life.**
+
+## Owner decisions
+- Build a minimal, intelligent, manual-first system. No Apple Shortcut or AI provider is required for core operations.
+- Google Sheets is canonical storage; Apps Script owns validation and recoverable operations; prefer transparent formulas for simple deterministic analytics and configuration for ordinary trackers.
+- Obsidian & Moonstone: pitch black, crystal glass, restrained champagne/jade highlights, meaningful motion with an off switch.
+- The Little World is deferred until genuine independent 3D characters are feasible. No 2D character models, grouped mascot animation or mandatory companion. Core UI has priority.
+
+## Current evidence / status
+| Area | Status | Evidence or remaining gate |
+|---|---|---|
+| Repository | Planning baseline | Existing README and PRIORITIES; this commit records progress, not a deployment |
+| Local foundation v0.1 | Prototype outside Git | Apps Script Core.gs, Code.gs, Setup.gs, AI.gs, Index.html, manifest; local preview and test sources exist in the conversation workspace |
+| Workbook | Reviewed legacy input | 17 worksheets; proposed additive staging prototype uses existing Activity_Config, Raw_Events, Commitments, Manual_Entry; no live migration |
+| Manual capture / task operations | Local prototype | Configuration-driven inputs, independent events, task create/complete, manual inbox reconciliation; live writes unverified |
+| AI | Local proposal flow | Optional Gemini adapter, confirmation and validation; no verified live model calls |
+| Domain tests | 10/10 passed locally on 2026-12-13 | Date, zero/null, unknown activity, range, options, snapshots, session sum, confirmed miss, formula injection, registry and request keys |
+| Browser | Prior local preview smoke checks reported | Desktop/mobile Chromium; not live Apps Script or Safari certification |
+| The Little World | DEFERRED | Earlier SVG/CSS character experiments are not approved as final or production features |
+| Production | NOT READY | No staging workbook migration, owner authorization, live formula verification, real AI call, deployment or pilot acceptance |
+
+The prototype uses an additive legacy workbook approach and does not implement the five-tab target in PRIORITIES.md. Resolve that contract explicitly before migration; keep the original workbook backed up. Do not expose real personal data or secrets in the public repository. The source package is not represented as checked in by this documentation commit.
+
+## Next work — in order
+- [ ] P0: finalize storage and configuration contract; map existing workbook fields, formulas, IDs and data ownership; retain useful legacy calculations.
+- [ ] P1: import reviewed, sanitized source into Git; add fixtures and CI; validate lock/retry/conflict/replay, safe sheet staging and source-aware aggregation. Reconcile the additive prototype with the five-tab target.
+- [ ] P2: manual-first Today, Life Desk, Patterns/Rhythm, Journal and Settings; configurable quick capture, permanent task IDs, recurrence, corrections, historical evidence and missing-vs-missed distinction. AI disabled acceptance test.
+- [ ] P3: formula-driven summaries and meaningful analytics; test mobile Safari and desktop, accessibility, performance, reduced-motion and offline/error UX.
+- [ ] P4: optional Gemini bounded tool proposals, explicit approval for sensitive operations, privacy/cost limits, provider outage fallback, daily and weekly review.
+- [ ] P5: staging migration dry run and reconciliation; owner-only deployment and pilot. Apple Health, Siri, Shortcuts and Notes are optional later integrations.
+- [ ] P6: evaluate [The Little World](docs/THE_LITTLE_WORLD.md) only after the core is useful; do not block release on 3D.
+
+Maintain this file with implementation commits, test results, known gaps and migration/deployment status. Mark complete only after the applicable acceptance gate.

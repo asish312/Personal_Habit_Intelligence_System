@@ -1,8 +1,8 @@
 # YUTORI — Product priorities & implementation roadmap
 
 **A personal intelligence experience for intentional living.**  
-Status: consolidated design for owner review; no backend implementation or live migration yet.  
-YUTORI is the confirmed product and repository identity. Use it consistently in the app, documentation, deployment, configuration and future integrations. The old workbook name is legacy migration metadata only; do not expose it as a second product identity. No tagline is locked until the owner chooses one.
+Status: design and local foundation prototype; implementation evidence and gates are tracked in [PROGRESS.md](PROGRESS.md). No live migration yet.  
+YUTORI is the confirmed product and repository identity. Use it consistently in the app, documentation, deployment, configuration and future integrations. The old workbook name is legacy migration metadata only; do not expose it as a second product identity. Owner-approved tagline: Make room for life.
 
 ## 1. The promise
 
@@ -132,7 +132,7 @@ Default AI off, health/finance sharing off, provider/model configurable, API key
 - **Life — commitments and care:** persistent commitments, recurring responsibilities, optional household/vehicle records, chosen goals and reflections. Domain detail opens only when useful. A small “needs attention” queue surfaces repairable data problems and aging commitments.
 - **Settings:** one clear control surface for modules, schedules, permissions, sources, reminders, AI budget, themes, motion, data export and diagnostics. Not a fourth daily chore.
 
-Visual direction: calm, premium, atmospheric depth and restrained light, responsive mobile-first portrait and complete desktop layouts; purposeful transitions, accessible contrast and reduced-motion support. Rich data-driven visualizations, not a spreadsheet in a costume. No animated mascot, rewards currency, daily compulsory streak, infinite feed or generic AI chatbot. A quiet visual acknowledgement of real follow-through is welcome. Optional weekly progress and personal bests must not punish rest or missing data. Test capture in one or two interactions and useful review within seconds.
+Visual direction: calm, premium, atmospheric depth and restrained light, responsive mobile-first portrait and complete desktop layouts; purposeful transitions, accessible contrast and reduced-motion support. Rich data-driven visualizations, not a spreadsheet in a costume. No mandatory animated mascot; optional genuine 3D companions are deferred to [The Little World research backlog](docs/THE_LITTLE_WORLD.md). No rewards currency, daily compulsory streak, infinite feed or generic AI chatbot. A quiet visual acknowledgement of real follow-through is welcome. Optional weekly progress and personal bests must not punish rest or missing data. Test capture in one or two interactions and useful review within seconds.
 
 ### Signature experience: depth without clutter
 
