@@ -8,7 +8,7 @@ export function settingsPage(snapshot,prefs,change,reconcile,gemini){
  for(const [key,label] of [['balanced','Balanced'],['commitments','Commitments only'],['rhythm','Rhythm first'],['off','No prompt']]){const option=el('option',label);option.value=key;priority.append(option);}priority.value=prefs.priority;
  priority.addEventListener('change',()=>{if(priority.value==='balanced'||priority.value==='commitments'||priority.value==='rhythm'||priority.value==='off')change({priority:priority.value});});
  page.append(motion,companion,theme,field('Next-action preference',priority),el('h2','Data & intelligence'),el('p','Mode: '+snapshot.mode+' · writes '+(snapshot.writesEnabled?'enabled':'disabled')+' · AI '+(snapshot.ai?'enabled':'disabled')));
- const review=button('Gemini draft inbox',gemini,'primary');page.append(review,el('p','Review observations prepared in the separate Gemini staging workbook. Nothing is accepted automatically.','sub'));
+ const review=button('Gemini draft inbox',gemini,'primary');page.append(review,el('p','Review Gemini drafts in your existing Manual_Entry tab. Nothing is accepted automatically.','sub'));
  if(snapshot.mode==='live'){const inbox=button('Process READY manual inbox',reconcile);inbox.disabled=!snapshot.writesEnabled;page.append(inbox);}
  return page;
 }

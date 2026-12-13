@@ -22,3 +22,6 @@ Branch policy: keep main; obsolete branches need manual archive/delete (connecto
 - All enabled activity definitions available in Quick Add; searchable/filterable daily observations, auditable exclusion (VOIDED), weekly descriptive comparison, separate Gemini draft review and explicit approval.
 - Source evidence retained and draft revision checked. Single-range row patches and blank-number rejection. No external schedule installed or live workbook migration performed.
 - Starter spreadsheets supplied separately to owner. Google Sheets conversion, live deployment and actual account authorization remain acceptance gates. Shortcuts deferred.
+
+## Simplified base trial
+- One existing workbook only; Gemini draft review reuses Manual_Entry and existing Control_Center flags. No separate workbook or draft tab. Starter workbook recommendation superseded. Keep existing historical data/formulas, deploy manual capture and charts first. No new automation enabled.

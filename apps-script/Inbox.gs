@@ -2,12 +2,12 @@
 function reconcileInbox() {
   return mutation_('inbox.reconcile', c => {
     const table = table_(c.db,'Manual_Entry',[
-      'entry_id','local_date','activity_id','value_number','value_text','submission_status',
+      'entry_id','local_date','activity_id','value_number','value_text','source','submission_status',
       'validation_status','validation_message','linked_event_id','updated_at'
     ]);
     const result = {accepted:0,rejected:0};
     const limit = Math.max(1,Math.min(100,Number(c.cfg.MAX_BATCH_SIZE) || 50));
-    for (const row of table.rows.filter(r => r.submission_status === 'READY').slice(0,limit)) {
+    for (const row of table.rows.filter(r => r.submission_status === 'READY' && r.source !== 'GEMINI_DRAFT').slice(0,limit)) {
       try {
         let id = String(row.entry_id || '');
         if (!id) {
