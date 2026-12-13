@@ -35,12 +35,13 @@ function legacy(fn) {
     throw new Fault('UNAVAILABLE');
   }
 }
-/** @typedef {{getState:(day:string|null)=>unknown, saveActivity:(input:{id:string,activity:string,date:string,value:string|number,notes:string})=>unknown, saveTask:(input:{id:string,title:string,date:string})=>unknown, setTaskStatus:(id:string,status:'OPEN'|'COMPLETED',revision:string)=>unknown, proposeCapture:(text:string,day:string)=>unknown, confirmOperations:(ids:string[])=>unknown, reconcileInbox:()=>unknown}} LegacyServices */
+/** @typedef {{getState:(day:string|null)=>unknown, saveActivity:(input:{id:string,activity:string,date:string,value:string|number,notes:string})=>unknown, saveTask:(input:{id:string,title:string,date:string})=>unknown, setTaskStatus:(id:string,status:'OPEN'|'COMPLETED',revision:string)=>unknown, proposeCapture:(text:string,day:string)=>unknown, confirmOperations:(ids:string[])=>unknown, reconcileInbox:()=>unknown, rhythmEvidence:(activityId:string,end:string,days:number)=>unknown}} LegacyServices */
 /** @param {LegacyServices} services @param {import('../../platform/gateway.mjs').Guard} guard @returns {import('../../composition/index.mjs').Dependencies} */
 export function legacyDependencies(services, guard) {
   return {
     guard,
     today: { readDay: day => normalizeSnapshot(legacy(()=>services.getState(day))) },
+    observatory: { read: input => legacy(()=>services.rhythmEvidence(input.activityId,input.end,input.days)) },
     capture: { append: input => receipt(legacy(()=>services.saveActivity({id:input.requestId,activity:input.activityId,date:input.date,value:input.value,notes:input.notes}))) },
     commitments: {
       create: input => receipt(legacy(()=>services.saveTask({id:input.requestId,title:input.title,date:input.date}))),

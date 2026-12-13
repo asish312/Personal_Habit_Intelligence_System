@@ -18,9 +18,9 @@ function consume(route) {
 }
 export function handle(/** @type {unknown} */ raw) {
   const app=createApplication(legacyDependencies({
-    getState,saveActivity,saveTask,setTaskStatus,proposeCapture,confirmOperations,reconcileInbox
+    getState,saveActivity,saveTask,setTaskStatus,proposeCapture,confirmOperations,reconcileInbox,rhythmEvidence:rhythmEvidence_
   },{
-    authorize:()=>{try{owner_();}catch(_){throw new Fault('UNAUTHORIZED');}},
+    authorize:()=>{let props;try{props=owner_();}catch(_){throw new Fault('UNAUTHORIZED');}if(props.getProperty('NEXT_UI_ENABLED')!=='TRUE'||props.getProperty('STAGING_ONLY')!=='TRUE')throw new Fault('FORBIDDEN');},
     consume,id:()=>Utilities.getUuid(),now:()=>Date.now(),
     log:entry=>console.log(JSON.stringify(entry))
   }));

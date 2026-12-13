@@ -10,3 +10,5 @@ declare function proposeCapture(text:string,day:string):unknown;
 declare function confirmOperations(ids:string[]):unknown;
 declare function reconcileInbox():unknown;
 
+
+declare function rhythmEvidence_(activityId:string,end:string,days:number):unknown;

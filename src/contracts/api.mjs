@@ -36,9 +36,13 @@ function operation(value) {
   if (raw.action === 'task') return proposalTask(value);
   throw new ContractError();
 }
+const seriesPoint = object({date,value:nullable(finite),count});
+const historyInput = object({activityId:text(1,64),end:date,days:finite});
+const historyOutput = object({activityId:text(1,64),unit:text(0,80),aggregation:oneOf('SUM','LATEST','COUNT'),points:array(seriesPoint,90),observedDays:count,mean:nullable(finite),minimum:nullable(finite),maximum:nullable(finite)});
 const confirmation = object({ id, ok: boolean, receipt: nullable(receipt), code: nullable(oneOf('REJECTED','EXPIRED','UNAVAILABLE')) });
 export const api = Object.freeze({
   'today.get': route(object({ day: nullable(date) }), snapshot),
+  'observatory.get': route(historyInput,historyOutput),
   'capture.log': route(logInput, receipt),
   'commitment.create': route(taskInput, receipt),
   'commitment.status': route(statusInput, object({ duplicate: boolean })),

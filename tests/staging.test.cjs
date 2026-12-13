@@ -12,7 +12,7 @@ for(const [k,v] of Object.entries({SYSTEM_ENABLED:true,DRY_RUN_MODE:false,GEMINI
 sheets.Activity_Config.data.push(["WEIGHT_CHECK","HEALTH","Weight",true,0,1440,"1,2,3,4,5,6,7",1,"KG",0,"NORMAL","FEATURE_HEALTH_METRICS_ENABLED",1,"v1"]);
 const props={OWNER_EMAIL:"owner@example.test",WORKBOOK_ID:"synthetic",STAGING_ONLY:"TRUE"};let id=0,active="owner@example.test";const cache=new Map();
 const api={CacheService:{getUserCache:()=>({get:k=>cache.get(k)??null})},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>{props[k]=v}})},Session:{getActiveUser:()=>({getEmail:()=>active}),getScriptTimeZone:()=>"Asia/Kolkata"},SpreadsheetApp:{openById:()=>({getSheetByName:n=>sheets[n],getSpreadsheetTimeZone:()=>"Asia/Kolkata"}),flush(){}},Utilities:{formatDate:()=>"2026-12-13",getUuid:()=>`test-uuid-${++id}`},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},console:{log(){}}};
-const app=new Function(...Object.keys(api),src+"\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture,confirmOperations};")(...Object.values(api));
+const app=new Function(...Object.keys(api),src+"\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture,confirmOperations,rhythmEvidence_};")(...Object.values(api));
 const set=(k,v)=>{config.find(r=>r[0]===k)[1]=v};
 app.prepareStagingWorkbook();let report=app.validateStagingWorkbook();
 assert.equal(report.ok,true);assert.equal(report.writesEnabled,false);assert.equal(report.aiEnabled,false);assert.equal(report.configuredActivities,5);
@@ -33,6 +33,8 @@ const receipt=app.confirmOperations(['task-proposal-1','missing-proposal']);asse
 assert.equal(app.confirmOperations(['task-proposal-1']).results[0].receipt.duplicate,true);
 cache.delete('proposal:task-proposal-1');assert.equal(app.confirmOperations(['task-proposal-1']).results[0].receipt.duplicate,true);
 assert.equal(app.setTaskStatus(task.id,'OPEN').duplicate,true);
+const rev=app.getState().tasks.find(t=>t.id===task.id).revision;assert.throws(()=>app.setTaskStatus(task.id,'COMPLETED','stale-revision'));app.setTaskStatus(task.id,'COMPLETED',rev);const changed=app.getState().tasks.find(t=>t.id===task.id).revision;assert.equal(changed!==rev,true);assert.throws(()=>app.setTaskStatus(task.id,'OPEN',rev));app.setTaskStatus(task.id,'OPEN',changed);
+const series=app.rhythmEvidence_('READING','2026-12-13',7);assert.equal(series.points.length,7);assert.equal(series.points[0].value,null);assert.equal(series.points[6].value,20);assert.throws(()=>app.rhythmEvidence_('READING','2026-12-14',7));
 config.push(['MAX_MUTATIONS_PER_MINUTE',1]);assert.throws(()=>app.saveTask({id:'quota-test-01',title:'Blocked'}));config.pop();
 assert.throws(()=>app.confirmOperations(['task-proposal-1','task-proposal-1']));
 assert.throws(()=>app.confirmOperations([]));set("AI_CAPTURE_ENABLED",false);assert.throws(()=>app.confirmOperations(['task-proposal-1']));

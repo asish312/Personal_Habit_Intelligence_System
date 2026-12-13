@@ -14,7 +14,8 @@ const deps={
   capture:{append:input=>{const prior=ledger.get(input.requestId);if(prior&&JSON.stringify(prior)!==JSON.stringify(input))throw new Fault('CONFLICT');ledger.set(input.requestId,input);return {id:input.requestId,duplicate:!!prior};}},
   commitments:{create:()=>({id:'task-test-01',duplicate:false}),setStatus:()=>({duplicate:false})},
   intelligence:{propose:()=>({message:'Review',operations:[]}),confirm:ids=>({results:ids.map(id=>({id,ok:false,receipt:null,code:'EXPIRED'}))})},
-  inbox:{reconcile:()=>({accepted:0,rejected:0})}
+  inbox:{reconcile:()=>({accepted:0,rejected:0})},
+  observatory:{read:input=>({activityId:input.activityId,unit:'MINUTES',aggregation:'SUM',points:Array.from({length:input.days},(_,i)=>({date:new Date(Date.parse(input.end+'T00:00:00Z')-(input.days-1-i)*86400000).toISOString().slice(0,10),value:i===0?0:i===1?20:null,count:i<2?1:0}))})}
 };
 const app=createApplication(deps);
 const call=(route,input)=>app({version:'1',route,input});
@@ -45,6 +46,7 @@ const store=createDayStore(pending),a=store.load(day),b=store.load('2026-12-12')
 resolveSecond({ok:true,correlationId:'test-correlation-id',data:{...sample,day:'2026-12-12'}});await b;
 resolveFirst({ok:true,correlationId:'test-correlation-id',data:sample});await a;
 assert.equal(store.get().snapshot.day,'2026-12-12');
+const hist=call('observatory.get',{activityId:'READING',end:day,days:7});assert.equal(hist.data.observedDays,2);assert.equal(hist.data.mean,10);assert.equal(hist.data.minimum,0);assert.equal(hist.data.points[2].value,null);assert.equal(call('observatory.get',{activityId:'READING',end:day,days:500}).error.code,'INVALID');
 assert.equal(normalizePreferences({companion:'yes',theme:'unknown'}).companion,false);
 assert.throws(()=>api['capture.log'].input({...draft,unexpected:true}));
 console.log('Architecture contract, authorization, replay, rate, privacy and stale-response tests passed');
