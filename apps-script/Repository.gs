@@ -2,8 +2,16 @@
 function owner_(){const p=PropertiesService.getScriptProperties();const owner=p.getProperty('OWNER_EMAIL'),active=Session.getActiveUser().getEmail();if(!owner||!active||active.toLowerCase()!==owner.toLowerCase())throw Error('Owner-only access.');return p;}
 function db_(){const p=owner_();if(p.getProperty('STAGING_ONLY')!=='TRUE')throw Error('This build is staging-only. Set STAGING_ONLY=TRUE for a private workbook copy.');const id=p.getProperty('WORKBOOK_ID');if(!id)throw Error('Set WORKBOOK_ID.');return SpreadsheetApp.openById(id);}
 function table_(db,name,required=[]){const s=db.getSheetByName(name);if(!s)throw Error('Missing sheet: '+name);const h=s.getRange(1,1,1,s.getLastColumn()).getValues()[0].map(String);while(h.length&&h[h.length-1]==='')h.pop();if(!h.length||h.some(k=>!k)||new Set(h).size!==h.length||required.some(x=>!h.includes(x)))throw Error('Invalid headers: '+name);const rows=s.getLastRow()>1?s.getRange(2,1,s.getLastRow()-1,h.length).getValues().map((r,i)=>Object.assign({_row:i+2},Object.fromEntries(h.map((k,j)=>[k,r[j]])))):[];return {s,h,rows};}
-function append_(t,obj){const row=t.h.map(k=>ySafeCell_(obj[k]??''));t.s.getRange(t.s.getLastRow()+1,1,1,row.length).setValues([row]);}
-function patch_(t,row,obj){for(const [k,v] of Object.entries(obj)){const i=t.h.indexOf(k);if(i<0)throw Error('Unknown field '+k);t.s.getRange(row,i+1).setValue(ySafeCell_(v));}}
+function append_(t,obj){
+  const row=t.h.map(k=>ySafeCell_(obj[k]??'')),range=t.s.getRange(t.s.getLastRow()+1,1,1,row.length);
+  if(range.getFormulas()[0].some(Boolean))throw Error('Write would overwrite a formula.');
+  range.setValues([row]);
+}
+function patch_(t,row,obj){
+  const targets=Object.entries(obj).map(([key,value])=>{const i=t.h.indexOf(key);if(i<0)throw Error('Unknown field '+key);return {range:t.s.getRange(row,i+1),value:ySafeCell_(value)};});
+  if(targets.some(target=>target.range.getFormula()))throw Error('Write would overwrite a formula.');
+  for(const target of targets)target.range.setValue(target.value);
+}
 function context_(){const db=db_();const cfg=Object.fromEntries(table_(db,'Control_Center',['config_key','config_value']).rows.filter(r=>r.config_key).map(r=>[r.config_key,r.config_value]));const tz=String(cfg.TIME_ZONE||db.getSpreadsheetTimeZone());const today=Utilities.formatDate(new Date(),tz,'yyyy-MM-dd');return {db,cfg,tz,today,activities:yActivities_(table_(db,'Activity_Config',['activity_id','activity_name','input_type','aggregation_rule']).rows,cfg)};}
 function date_(v,tz){if(v instanceof Date)return Utilities.formatDate(v,tz,'yyyy-MM-dd');if(typeof v==='number')return new Date(Date.UTC(1899,11,30)+v*86400000).toISOString().slice(0,10);return String(v).slice(0,10);}
 function writeEnabled_(c){if(c.cfg.YUTORI_CONTRACT!=='0.2-staging'||!yBool_(c.cfg.SYSTEM_ENABLED)||yBool_(c.cfg.DRY_RUN_MODE))throw Error('Writes disabled by Control_Center.');}
@@ -23,7 +31,6 @@ function mutationBudget_(c,cost=1){
 function mutation_(operation,fn,cost=1){
   const start=Date.now();let outcome='rejected';
   try{const value=locked_(()=>{const c=context_();writeEnabled_(c);mutationBudget_(c,cost);return fn(c);});outcome='accepted';return value;}
-  finally{console.log(JSON.stringify({event:'yutori.mutation',operation,outcome,durationMs:Math.max(0,Date.now()-start)}));}
+  finally{try{console.log(JSON.stringify({event:'yutori.mutation',operation,outcome,durationMs:Math.max(0,Date.now()-start)}));}catch(_){}}
 }
-function eventTable_(c){return table_(c.db,'Raw_Events',['event_id','idempotency_key','local_date','event_type','activity_id','value_number','value_text','quality_status','payload_json','source','unit']);}
-function taskTable_(c){return table_(c.db,'Commitments',['task_id','local_date','title','status','source','updated_at']);}
+

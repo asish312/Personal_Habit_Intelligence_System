@@ -1,11 +1,11 @@
 // Synthetic Apps Script adapter checks. No Google services or personal workbook.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const src=['Core','Repository','Service','AI','Setup'].map(n=>fs.readFileSync(path.join(__dirname,'../apps-script',n+'.gs'),'utf8')).join('\n');
+const src=['Core','Repository','Service','Capture','Commitments','Today','Observatory','Inbox','AI','Setup'].map(n=>fs.readFileSync(path.join(__dirname,'../apps-script',n+'.gs'),'utf8')).join('\n');
 const H={Control_Center:"config_key config_value data_type category description updated_at updated_by",Activity_Config:"activity_id domain activity_name enabled schedule_start_minute schedule_end_minute applicable_days target_value target_unit grace_period_minutes rest_day_policy feature_flag max_runs_per_day config_version notes",Raw_Events:"event_id idempotency_key occurred_at local_date event_type domain activity_id metric_code value_number value_text unit source source_record_id captured_at quality_status schema_version payload_json",Commitments:"task_id local_date title domain priority estimated_minutes actual_minutes status carried_forward_from source created_at updated_at notes",Manual_Entry:"entry_id local_date occurred_at event_type domain activity_id metric_code value_number value_text unit source notes validation_status validation_message submission_status linked_event_id updated_at"};
 const sheets={};
 for(const [name,header] of Object.entries(H)){
- const data=[header.split(" ")];
- sheets[name]={data,getLastColumn(){return Math.max(...data.map(x=>x.length))},getLastRow(){return data.length},getRange(row,col,nr=1,nc=1){return {getValues(){return Array.from({length:nr},(_,i)=>Array.from({length:nc},(_,j)=>data[row+i-1]?.[col+j-1]??""))},setValue(v){return this.setValues([[v]])},setValues(v){for(let i=0;i<v.length;i++){data[row+i-1]??=[];for(let j=0;j<v[i].length;j++)data[row+i-1][col+j-1]=v[i][j]}return this},setNumberFormat(){return this}}}};
+ const data=[header.split(" ")],formulas=new Map();
+ sheets[name]={data,formulas,getLastColumn(){return Math.max(...data.map(x=>x.length))},getLastRow(){return data.length},getRange(row,col,nr=1,nc=1){return {getValues(){return Array.from({length:nr},(_,i)=>Array.from({length:nc},(_,j)=>data[row+i-1]?.[col+j-1]??""))},setValue(v){return this.setValues([[v]])},setValues(v){for(let i=0;i<v.length;i++){data[row+i-1]??=[];for(let j=0;j<v[i].length;j++)data[row+i-1][col+j-1]=v[i][j]}return this},getFormulas(){return Array.from({length:nr},(_,i)=>Array.from({length:nc},(_,j)=>formulas.get((row+i)+':'+(col+j))||''))},getFormula(){return formulas.get(row+':'+col)||''},setNumberFormat(){return this}}}};
 }
 const config=sheets.Control_Center.data;
 for(const [k,v] of Object.entries({SYSTEM_ENABLED:true,DRY_RUN_MODE:false,GEMINI_ENABLED:true,FEATURE_TASKS_FOCUS_ENABLED:true,TIME_ZONE:"Asia/Kolkata",SCHEMA_VERSION:"1.0.0",FEATURE_HEALTH_METRICS_ENABLED:true}))config.push([k,v]);
@@ -35,6 +35,8 @@ cache.delete('proposal:task-proposal-1');assert.equal(app.confirmOperations(['ta
 assert.equal(app.setTaskStatus(task.id,'OPEN').duplicate,true);
 const rev=app.getState().tasks.find(t=>t.id===task.id).revision;assert.throws(()=>app.setTaskStatus(task.id,'COMPLETED','stale-revision'));app.setTaskStatus(task.id,'COMPLETED',rev);const changed=app.getState().tasks.find(t=>t.id===task.id).revision;assert.equal(changed!==rev,true);assert.throws(()=>app.setTaskStatus(task.id,'OPEN',rev));app.setTaskStatus(task.id,'OPEN',changed);
 const series=app.rhythmEvidence_('READING','2026-12-13',7);assert.equal(series.points.length,7);assert.equal(series.points[0].value,null);assert.equal(series.points[6].value,20);assert.throws(()=>app.rhythmEvidence_('READING','2026-12-14',7));
+const eventSheet=sheets.Raw_Events,unitColumn=eventSheet.data[0].indexOf('unit'),previousUnit=eventSheet.data[1][unitColumn];eventSheet.data[1][unitColumn]='INCOMPATIBLE';assert.throws(()=>app.rhythmEvidence_('READING','2026-12-13',7));eventSheet.data[1][unitColumn]=previousUnit;
+const targetRow=eventSheet.getLastRow()+1;eventSheet.formulas.set(targetRow+':1','=1');assert.throws(()=>app.saveActivity({id:'formula-test-01',activity:'READING',value:15,date:'2026-12-13'}));eventSheet.formulas.clear();assert.equal(eventSheet.getLastRow(),targetRow-1);
 config.push(['MAX_MUTATIONS_PER_MINUTE',1]);assert.throws(()=>app.saveTask({id:'quota-test-01',title:'Blocked'}));config.pop();
 assert.throws(()=>app.confirmOperations(['task-proposal-1','task-proposal-1']));
 assert.throws(()=>app.confirmOperations([]));set("AI_CAPTURE_ENABLED",false);assert.throws(()=>app.confirmOperations(['task-proposal-1']));
