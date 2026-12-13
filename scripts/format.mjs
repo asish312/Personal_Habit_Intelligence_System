@@ -3,19 +3,24 @@ import { join } from 'node:path';
 import { format } from 'prettier';
 
 function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]
-  );
+  const paths = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) paths.push(...walk(path));
+    else paths.push(path);
+  }
+  return paths;
 }
 
-const paths = ['src', 'apps-script', 'scripts', 'tests']
-  .flatMap(walk)
-  .map((path) => path.replaceAll('\\', '/'))
-  .filter((path) => /\.(mjs|cjs|gs|css|ts)$/.test(path) && path !== 'apps-script/Gateway.gs');
+const roots = ['src', 'apps-script', 'scripts', 'tests'];
+const paths = roots.flatMap(walk);
 const write = process.argv.includes('--write');
 const mismatches = [];
 
-for (const path of paths) {
+for (const file of paths) {
+  const path = file.replaceAll('\\', '/');
+  if (!/\.(mjs|cjs|gs|css|ts)$/.test(path)) continue;
+  if (path === 'apps-script/Gateway.gs') continue;
   const source = readFileSync(path, 'utf8');
   const formatted = await format(source, {
     filepath: path,
@@ -33,5 +38,5 @@ if (mismatches.length) {
   console.error('Formatting required:\n' + mismatches.join('\n'));
   process.exitCode = 1;
 } else {
-  console.log('Formatting ' + (write ? 'applied' : 'verified') + ': ' + paths.length + ' source files');
+  console.log('Source formatting verified.');
 }
