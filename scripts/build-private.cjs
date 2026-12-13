@@ -6,5 +6,8 @@ let html=fs.readFileSync(path.join(docs,'index.html'),'utf8');
 html=html.replace(/<link rel="stylesheet" href="(assets\/[^"]+\.css)">/g,(_,p)=>'<style>\n'+fs.readFileSync(path.join(docs,p),'utf8')+'\n</style>');
 html=html.replace(/<script defer src="(assets\/[^"]+\.js)"><\/script>/g,(_,p)=>'<script>\n'+fs.readFileSync(path.join(docs,p),'utf8').replace(/<\/script/gi,'<\\/script')+'\n</script>');
 fs.writeFileSync(path.join(out,'Index.html'),html);
+const checked=path.join(root,'deployment','Index.html');
+if(process.argv.includes('--refresh-html')){fs.mkdirSync(path.dirname(checked),{recursive:true});fs.writeFileSync(checked,html);}
+if(!fs.existsSync(checked)||fs.readFileSync(checked,'utf8')!==html){throw Error('Copy-ready HTML is stale: run node scripts/build-private.cjs --refresh-html and review the generated file.');}
 for(const n of fs.readdirSync(path.join(root,'apps-script'))){fs.copyFileSync(path.join(root,'apps-script',n),path.join(out,n));}
 console.log('Built '+out);
