@@ -2,17 +2,26 @@
 
 **Make room for life.**
 
-A quiet personal intelligence system for intentional living. Capture an observation once, keep commitments in view, and understand your rhythms without turning life into a scorecard.
+Personal intelligence for the things that matter — without turning life into a spreadsheet chore or a scorecard.
 
-- **Today:** evidence-led next action, quick capture and daily rhythm.
-- **Life Desk, Rhythm and Journal:** commitments, measured progress and reflection.
-- **Find / Ask YUTORI:** Ctrl/Command+K or the header launcher. Search loaded activities and commitments locally; switch explicitly to optional AI capture. Review proposed writes individually or together.
+[Try Architecture 2.0 (fictional preview)](https://asish312.github.io/YUTORI/next/) · [Private pilot deployment](docs/DEPLOYMENT.md) · [Product roadmap](PRIORITIES.md)
 
-Private Google Sheets is the source of truth. Manual capture works independently of Gemini. The public preview uses fictional, session-only data and never connects to a private workbook.
+- Living Day: one next useful action and configured observations.
+- Personal Observatory: real 7/30/90-day evidence, coverage and observed-only statistics.
+- Life Desk and Journal: commitments and optional reflection.
+- Find / Ask: local command workspace, optional consented Gemini capture and explicit approval.
+- iPhone-first: compact bottom navigation, Quick Add, optional companion shortcut and owner-authenticated Shortcut launch.
 
-**Start:** [Public preview (if Pages is enabled)](https://asish312.github.io/YUTORI/) · [Private pilot deployment](docs/DEPLOYMENT.md) · [Copy-ready HTML](deployment/Index.html) · [Current status](PROGRESS.md) · [Roadmap](PRIORITIES.md)
+## Architecture 2.0
 
-Status: private owner-only staging/pilot implementation, not production migration. Actual Google authorization, workbook formula parity, device testing and live Gemini validation are required before production. No secrets or personal data belong in this public repository.
+Google Apps Script + private Google Sheets, shared runtime contracts and checked ES modules. Vertical backend slices, named persistence operations, FSD frontend, separate server state and device preferences, isolated fictional preview. Build artifacts are generated; edit `src/` rather than generated HTML. Existing pilot is retained as a reversible deployment path.
+
+- [Architecture decisions](docs/architecture/ADR-001-google-native-pilot.md) · [Boundaries](docs/architecture/ADR-002-boundaries.md) · [Integrity](docs/architecture/ADR-003-integrity.md)
+- [Adversarial review](docs/architecture/ADVERSARIAL-REVIEW.md) · [30-day pilot](docs/architecture/PRODUCT-PILOT.md) · [Current status](PROGRESS.md)
+- `npm install` · `npm run validate` · `npm run package`
+
+**Status:** owner-only staging pilot. Source and matching artifacts are checked in; no live migration, automatic Health ingestion, real Gemini acceptance or production certification. Public preview is session-only fictional data. Never commit personal data or secrets.
 
 ## License
-Project-owned software and documentation: [GNU GPL-3.0-only](LICENSE).
+
+[GNU GPL-3.0-only](LICENSE).

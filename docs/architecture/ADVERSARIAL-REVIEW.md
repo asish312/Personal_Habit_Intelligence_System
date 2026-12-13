@@ -19,11 +19,11 @@
 
 ## Remaining blockers before production
 
-- Actual strict compiler and Node/CI verification, mobile Safari browser/device acceptance and live GAS deployment tests; isolated JS assertions are not a substitute.
-- Existing Sheets services remain transitional adapters; module-owned data access is not yet completely extracted. Legacy RPCs still exist under owner authorization. Do not claim complete vertical-slice persistence isolation.
+- CI verification of the latest commit, mobile Safari browser/device acceptance and live GAS deployment tests; isolated JS assertions are not a substitute.
+- Raw_Events, Commitments and Manual_Entry have named owning files and projected read operations. The Apps Script runtime remains global, and the bridge is transitional; typed module isolation does not yet cover every legacy helper. Legacy RPCs still exist under owner authorization. Do not claim complete vertical-slice persistence isolation.
 - Direct workbook editing or another Apps Script project bypasses script lock; no ACID transaction guarantee. Backups, source precedence, formula parity, partial-write reconciliation and restore tests required before cutover.
 - A failed response may hide an already committed write. Draft ID survives retries while the dialog remains open; closing/reloading can lose it. Inspect ledger after ambiguous timeout before resubmitting. Durable outbox and correction workflow are deferred.
-- Observed mean depends on current registry aggregation; historical unit/aggregation changes must be detected or versioned before long-run comparisons. Do not silently compare incompatible histories.
+- The Observatory rejects incompatible units or malformed numeric rows. Observed mean still depends on the current registry aggregation; historical aggregation/source-policy changes must be versioned before long-run comparisons. Do not silently compare incompatible histories.
 - No certified live Gemini, automated Apple Health, Shortcuts machine capture, recurring schedules or weekly intelligence. Keep off until each is proven.
 - No measured performance or accessibility certification. No background triggers enabled.
 

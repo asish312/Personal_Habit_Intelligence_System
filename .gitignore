@@ -2,3 +2,5 @@ dist/
 .clasp.json
 .env
 *.xlsx
+
+node_modules/

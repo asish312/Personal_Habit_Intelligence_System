@@ -1,6 +1,6 @@
 // Synthetic Apps Script adapter checks. No Google services or personal workbook.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const src=['Core','Repository','Service','Capture','Commitments','Today','Observatory','Inbox','AI','Setup'].map(n=>fs.readFileSync(path.join(__dirname,'../apps-script',n+'.gs'),'utf8')).join('\n');
+const src=['Core','Repository','Service','Capture','Commitments','Today','Observatory','Inbox','AI','Setup'].map(n=>fs.readFileSync(path.join(__dirname,'../apps-script',n+'.gs'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(__dirname,'../deployment/next/Gateway.gs'),'utf8');
 const H={Control_Center:"config_key config_value data_type category description updated_at updated_by",Activity_Config:"activity_id domain activity_name enabled schedule_start_minute schedule_end_minute applicable_days target_value target_unit grace_period_minutes rest_day_policy feature_flag max_runs_per_day config_version notes",Raw_Events:"event_id idempotency_key occurred_at local_date event_type domain activity_id metric_code value_number value_text unit source source_record_id captured_at quality_status schema_version payload_json",Commitments:"task_id local_date title domain priority estimated_minutes actual_minutes status carried_forward_from source created_at updated_at notes",Manual_Entry:"entry_id local_date occurred_at event_type domain activity_id metric_code value_number value_text unit source notes validation_status validation_message submission_status linked_event_id updated_at"};
 const sheets={};
 for(const [name,header] of Object.entries(H)){
@@ -12,7 +12,7 @@ for(const [k,v] of Object.entries({SYSTEM_ENABLED:true,DRY_RUN_MODE:false,GEMINI
 sheets.Activity_Config.data.push(["WEIGHT_CHECK","HEALTH","Weight",true,0,1440,"1,2,3,4,5,6,7",1,"KG",0,"NORMAL","FEATURE_HEALTH_METRICS_ENABLED",1,"v1"]);
 const props={OWNER_EMAIL:"owner@example.test",WORKBOOK_ID:"synthetic",STAGING_ONLY:"TRUE"};let id=0,active="owner@example.test";const cache=new Map();
 const api={CacheService:{getUserCache:()=>({get:k=>cache.get(k)??null})},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>{props[k]=v}})},Session:{getActiveUser:()=>({getEmail:()=>active}),getScriptTimeZone:()=>"Asia/Kolkata"},SpreadsheetApp:{openById:()=>({getSheetByName:n=>sheets[n],getSpreadsheetTimeZone:()=>"Asia/Kolkata"}),flush(){}},Utilities:{formatDate:()=>"2026-12-13",getUuid:()=>`test-uuid-${++id}`},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},console:{log(){}}};
-const app=new Function(...Object.keys(api),src+"\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture,confirmOperations,rhythmEvidence_};")(...Object.values(api));
+const app=new Function(...Object.keys(api),src+"\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture,confirmOperations,rhythmEvidence_,yutoriRpc};")(...Object.values(api));
 const set=(k,v)=>{config.find(r=>r[0]===k)[1]=v};
 app.prepareStagingWorkbook();let report=app.validateStagingWorkbook();
 assert.equal(report.ok,true);assert.equal(report.writesEnabled,false);assert.equal(report.aiEnabled,false);assert.equal(report.configuredActivities,5);
@@ -40,6 +40,15 @@ const targetRow=eventSheet.getLastRow()+1;eventSheet.formulas.set(targetRow+':1'
 config.push(['MAX_MUTATIONS_PER_MINUTE',1]);assert.throws(()=>app.saveTask({id:'quota-test-01',title:'Blocked'}));config.pop();
 assert.throws(()=>app.confirmOperations(['task-proposal-1','task-proposal-1']));
 assert.throws(()=>app.confirmOperations([]));set("AI_CAPTURE_ENABLED",false);assert.throws(()=>app.confirmOperations(['task-proposal-1']));
-active="other@example.test";assert.throws(()=>app.getState());
+const rpc=(route,input)=>app.yutoriRpc({version:'1',route,input});
+assert.equal(rpc('today.get',{day:null}).error.code,'FORBIDDEN');
+props.NEXT_UI_ENABLED='TRUE';const snapshot=rpc('today.get',{day:null});assert.equal(snapshot.ok,true);assert.equal(snapshot.data.mode,'live');
+const command={requestId:'rpc-reading-01',activityId:'READING',date:'2026-12-13',value:0,notes:''};
+assert.equal(rpc('capture.log',command).data.duplicate,false);assert.equal(rpc('capture.log',command).data.duplicate,true);
+assert.equal(rpc('capture.log',{...command,value:5}).error.code,'CONFLICT');
+assert.equal(rpc('capture.log',{...command,extra:true}).error.code,'INVALID');
+assert.equal(rpc('observatory.get',{activityId:'READING',end:'2026-12-13',days:7}).data.points[6].value,20);
+assert.equal(rpc('__proto__',{}).error.code,'INVALID');
+active="other@example.test";assert.equal(rpc('today.get',{day:null}).error.code,'UNAUTHORIZED');assert.throws(()=>app.getState());
 active="owner@example.test";props.STAGING_ONLY="FALSE";assert.throws(()=>app.getState());
 console.log("Simulated staging and batch receipt assertions passed");

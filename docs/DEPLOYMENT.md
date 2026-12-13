@@ -1,3 +1,30 @@
+# Deployment — choose the owner-only Architecture 2.0 pilot
+
+The rebuilt modular UI is available as a separate fictional preview at [YUTORI 2.0](https://asish312.github.io/YUTORI/next/). The original UI remains the rollback path. Neither public page accesses a private workbook.
+
+## Recommended private pilot
+
+1. Make a private backup and a separate Google Sheets staging copy. Do not use the original workbook.
+2. Create or update a standalone Google Apps Script project. Copy **every** .gs file and appsscript.json from [apps-script/](../apps-script/). When updating, replace the former Service.gs and Repository.gs in full: they no longer contain the moved domain functions. Add the new Capture, Commitments, Today, Observatory and Inbox files exactly once.
+3. Create HTML files named `Index` (paste [deployment/Index.html](../deployment/Index.html), rollback UI) and `NextIndex` (paste [deployment/next/NextIndex.html](../deployment/next/NextIndex.html)). Create a script file named `Gateway` and paste [deployment/next/Gateway.gs](../deployment/next/Gateway.gs). All files must be from the same commit. Alternatively run `npm run package` to assemble `dist/apps-script-next` after cloning; no Node required for manual copying.
+4. Set project timezone and spreadsheet timezone to Asia/Kolkata, V8 runtime, and script properties `OWNER_EMAIL` = your Google account, `WORKBOOK_ID` = staging copy ID, `STAGING_ONLY` = TRUE. Set `NEXT_UI_ENABLED` = TRUE only after all files are installed. Do not add Gemini credentials yet.
+5. Run `prepareStagingWorkbook` on the staging copy only if it has not been prepared; it deliberately resets writes and AI off. Run `validateStagingWorkbook`; stop if errors or unexpected counts. Keep writes off for first launch.
+6. Deploy as Web app, execute as user accessing the web app, access only yourself. Use the owner account. Do not choose Anyone or add an anonymous doPost endpoint. Re-deploy a new version after source updates.
+7. Test Today, Find, Observatory (including missing days), Journal, Settings and mobile bottom sheet while read-only. Then enable SYSTEM_ENABLED and disable DRY_RUN_MODE **on staging only**. Check capture and duplicate replay, commitment status, actual spreadsheet rows, reload, formula protection and permissions. Keep AI off until manual acceptance. If a write response is uncertain, inspect the ledger before recreating the operation.
+8. Rollback: set NEXT_UI_ENABLED to FALSE, reload; both UIs use the same staging ledger. If a backend regression is found, restore the previous matching Apps Script deployment version. This is not a data rollback; retain the backup and reconcile first.
+
+### iPhone Shortcuts — first safe workflow
+
+Create a Shortcut with URL and Open URLs actions. Use your **private** deployed /exec URL with `?view=quick-add` to open Quick Add or `?view=observatory` to open the evidence view. Add to Home Screen or invoke by Siri. Only navigation intent goes in the URL; never put health records, notes or credentials there. This is interactive, owner-authenticated browser capture, not a background write API. Direct Apple Health ingestion requires separate authorization, deduplication, source precedence, consent and device validation.
+
+### Acceptance
+
+`npm install --ignore-scripts --no-audit --no-fund` then `npm run validate` verifies strict types, runtime import boundaries, existing and new synthetic tests, and generated artifact parity. `npm run build` regenerates Architecture 2.0 artifacts; `npm run package` builds a copy-ready directory. See [adversarial review](architecture/ADVERSARIAL-REVIEW.md) and [product pilot](architecture/PRODUCT-PILOT.md). Live Apps Script, actual iPhone/Safari, formula parity, backup recovery and Gemini still need owner verification.
+
+---
+
+## Original pilot reference
+
 # Try YUTORI — public preview v0.2
 
 The public preview is a static browser app with fictional records. It supports manual activity logging, creating/completing commitments, date navigation, a journal, a daily evidence view, optional rule-based natural-language capture with confirmation, dynamic palette, landscape, particles and a six-petal coverage flower. No external AI or private account is connected. Captures are session-only; appearance preferences are local to the device. Do not enter sensitive personal data. No 3D characters are included.
@@ -33,7 +60,7 @@ Verify static preview via GitHub Pages and device testing. Validate committed st
 ## Private staging deployment — manual-first (not production)
 
 1. Make a private Google Sheets **copy** of the legacy workbook; retain the original. If starting with XLSX, import/convert to native Google Sheets. Name it YUTORI — Staging. Set spreadsheet timezone Asia/Kolkata.
-2. Open script.google.com, create standalone project YUTORI. Add all five .gs files from apps-script/ (Core, Repository, Service, AI, Setup), create HTML file Index and paste the generated [deployment/Index.html](../deployment/Index.html). No Node required for manual deployment. Alternatively run `node scripts/build-private.cjs` and copy dist/apps-script. Do not paste docs/index.html, which has relative asset paths. After editing frontend source, regenerate with `node scripts/build-private.cjs --refresh-html` and commit the generated file.
+2. Open script.google.com, create standalone project YUTORI. Add all .gs files from apps-script/ (including the separately owned Capture, Commitments, Today, Observatory and Inbox modules), create HTML file Index and paste the generated [deployment/Index.html](../deployment/Index.html). No Node required for manual deployment. Alternatively run `node scripts/build-private.cjs` and copy dist/apps-script. Do not paste docs/index.html, which has relative asset paths. After editing frontend source, regenerate with `node scripts/build-private.cjs --refresh-html` and commit the generated file.
 3. Project Settings: V8, Asia/Kolkata, default Google Cloud project, show appsscript.json. Copy apps-script/appsscript.json (MYSELF and USER_ACCESSING). Script Properties: OWNER_EMAIL = deploying Google account, WORKBOOK_ID = staging sheet ID only, STAGING_ONLY = TRUE. No Gemini key initially. No public access, no triggers, no Advanced Services, no API executable.
 4. Run prepareStagingWorkbook from the editor and authorize. It adds metadata and seeds, disables SYSTEM_ENABLED, enables DRY_RUN_MODE, disables Gemini, AI capture and legacy command/shortcut flags, clears the legacy 1 kg target. Do not run against original. Re-running setup resets these safety flags intentionally.
 5. Run validateStagingWorkbook; inspect Execution log for ok:true and errors:[], timezone, enabled activities, record counts and warnings. This is schema/config preflight, not formula certification. Review Activity_Config (SUM vs LATEST, targets, units, quick_capture, ai_access).
