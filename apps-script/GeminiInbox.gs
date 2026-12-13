@@ -21,8 +21,8 @@ function listGeminiDrafts_() {
   const c=context_(),table=geminiInboxTable_(c);
   if(!table)return {enabled:false,drafts:[],invalid:0,accepted:0};
   const rows=table.rows.filter(r=>r.status==='DRAFT'),counts=new Map(),drafts=[];
-  for(const r of rows)counts.set(String(r.draft_id||''),(counts.get(String(r.draft_id||''))||0)+1);
-  const receipts=new Set(eventTable_(c).rows.filter(r=>String(r.idempotency_key||'').startsWith('GEMINI:')).map(r=>String(r.idempotency_key)));
+  for(const r of table.rows)counts.set(String(r.draft_id||''),(counts.get(String(r.draft_id||''))||0)+1);
+  const receipts=geminiReceiptKeys_(c);
   let invalid=0,accepted=0;
   for(const row of rows){
     try{if(counts.get(String(row.draft_id||''))!==1)throw Error('Duplicate draft ID.');const draft=geminiDraft_(c,row);
@@ -38,6 +38,6 @@ function approveGeminiDraft_(id,revision) {
     if(rows.length!==1||rows[0].status!=='DRAFT')throw Error('Invalid or duplicate draft.');
     const draft=geminiDraft_(c,rows[0]);
     if(draft.revision!==revision)throw Error('Draft already used or changed. Refresh and review.');
-    return insertEvent_(c,{activity:draft.activity,date:draft.date,value:draft.value,notes:draft.notes},'GEMINI_REVIEWED','GEMINI:'+draft.id);
+    return insertEvent_(c,{activity:draft.activity,date:draft.date,value:draft.value,notes:draft.notes},'GEMINI_REVIEWED','GEMINI:'+draft.id,{draftId:draft.id,evidence:draft.evidence});
   });
 }

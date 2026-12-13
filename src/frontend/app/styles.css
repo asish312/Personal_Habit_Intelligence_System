@@ -12,3 +12,5 @@ dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);bo
 
 
 @media(max-width:650px){dialog{bottom:var(--keyboard-inset,0px);max-height:min(84dvh,calc(var(--visual-height,100dvh) - 12px))}}
+
+.record-value{color:var(--signal);font-size:17px;font-weight:520;white-space:pre-wrap;overflow-wrap:anywhere}.correction-value{font-size:18px;color:var(--accent);overflow-wrap:anywhere}.draft-card{box-shadow:none;padding:15px}.draft-card h2{color:var(--signal)}.draft-card .reflection{font-size:14px}.record.task>div{min-width:0}.record.task>button{flex:none}.results>.panel{min-width:0}

@@ -3,7 +3,8 @@ import { normalizePreferences } from '../shared/preferences/index.mjs';
 import { createDialog } from '../shared/dialog/index.mjs';
 import { el,button,friendlyError } from '../shared/ui/index.mjs';
 import { createDayStore } from '../entities/day/index.mjs';
-import { logActivity,captureForm } from '../features/log-activity/index.mjs';
+import { logActivity,captureForm,correctionForm } from '../features/log-activity/index.mjs';
+import { geminiInbox } from '../features/review-inbox/index.mjs';
 import { createCommitment,changeCommitment,commitmentForm } from '../features/manage-commitment/index.mjs';
 import { prepareCapture,approveCapture,askForm,proposalReview } from '../features/ask-yutori/index.mjs';
 import { workspace } from '../widgets/workspace/index.mjs';
@@ -41,7 +42,7 @@ export function mount(transport,launchView=async()=> ''){
   finally{mutating=false;sheet.busy(false);render();}
  }
  /** @param {string} id */
- function capture(id){const s=snapshot(),a=s?.activities.find(x=>x.id===id);if(!s||!a||!s.writesEnabled||s.day>s.today)return;sheet.open(a.name,captureForm(a,s.day,s.today,draft=>mutate(()=>logActivity(client,draft))));}
+ function capture(id){const s=snapshot(),a=s?.activities.find(x=>x.id===id);if(!s||!s.writesEnabled||s.day>s.today)return;if(!id){quickAdd();return;}if(!a)return;sheet.open(a.name,captureForm(a,s.day,s.today,draft=>mutate(()=>logActivity(client,draft))));}
  function task(){const s=snapshot();if(!s?.writesEnabled||!s.tasksEnabled)return;sheet.open('New commitment',commitmentForm(s.day,draft=>mutate(()=>createCommitment(client,draft))));}
  function openAsk(){const s=snapshot();if(!s||mutating)return;if(!s.ai||!s.writesEnabled){sheet.open('Ask YUTORI',el('p','Optional AI capture is off. Use local Find or manual capture.'));return;}
   sheet.open('Ask YUTORI',askForm(async text=>{if(mutating)return;mutating=true;sheet.busy(true);
@@ -51,10 +52,17 @@ export function mount(transport,launchView=async()=> ''){
    }catch(error){sheet.message(friendlyError(error));}finally{mutating=false;sheet.busy(false);}
   },s.mode));
  }
+ /** @param {string} id */
+ function correct(id){const s=snapshot(),event=s?.events.find(e=>e.id===id);if(!s?.writesEnabled||!event||mutating)return;const name=s.activities.find(a=>a.id===event.activity)?.name||event.activity;sheet.open('Correct observation',correctionForm(event,name,reason=>mutate(()=>client.call('capture.void',{id,reason}))));}
+ async function openGemini(){const s=snapshot();if(!s||mutating)return;sheet.open('Gemini draft inbox',el('p','Loading drafts…','sub'));sheet.busy(true);
+  try{const data=await client.call('inbox.gemini.list',{});sheet.busy(false);sheet.open('Gemini draft inbox',geminiInbox(data,s.writesEnabled,draft=>{
+   const confirm=el('div','','results');confirm.append(el('h2',draft.activity+' · '+String(draft.value)),el('p','Date: '+draft.date),el('p','Evidence: '+draft.evidence,'reflection'),el('p','Confirm only if this actually happened.','sub'),button('Approve observation',()=>{void mutate(()=>client.call('inbox.gemini.approve',{id:draft.id,revision:draft.revision}));},'primary'),button('Back to drafts',()=>{void openGemini();}));sheet.open('Approve draft',confirm);
+  },()=>{void openGemini();}));}catch(error){sheet.message(friendlyError(error));}finally{sheet.busy(false);}
+ }
  function openWorkspace(){const s=snapshot();if(s&&!mutating)sheet.open('Find / Ask YUTORI',workspace(s,routes,navigate,capture,openAsk));}
  function quickAdd(){const s=snapshot();if(!s?.writesEnabled||mutating)return;const list=el('div','','results');
   if(s.tasksEnabled)list.append(button('New commitment',task,'result'));
-  if(s.day<=s.today)for(const a of s.activities.filter(a=>a.quick||a.type==='TEXT'))list.append(button(a.name,()=>capture(a.id),'result'));
+  if(s.day<=s.today)for(const a of [...s.activities].sort((a,b)=>Number(b.quick)-Number(a.quick)||a.name.localeCompare(b.name)))list.append(button(a.name,()=>capture(a.id),'result'));
   if(s.ai)list.append(button('Ask YUTORI',openAsk,'result'));if(!list.childElementCount)list.append(el('p','No eligible quick-capture options on this date.'));sheet.open('Quick Add',list);
  }
  function render(){
@@ -66,7 +74,7 @@ export function mount(transport,launchView=async()=> ''){
   nav.replaceChildren(...routes.map(r=>{const b=button(r.label,()=>navigate(r.id));b.disabled=mutating;b.setAttribute('aria-current',r.id===route?'page':'false');return b;}));
   if(!s){mode.textContent='Waiting for data';main.replaceChildren(el('section',state.error||'Opening your space…','panel'));return;}
   scope.value=s.day;mode.textContent=s.mode==='demo'?'FICTIONAL · SESSION ONLY':'PRIVATE · STAGING';
-  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));});
+  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority,correct):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));},()=>{void openGemini();});
   if(!ready){for(const b of Array.from(view.querySelectorAll('button,input,select,textarea')))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
   main.replaceChildren(...(state.phase==='stale'||state.phase==='loading'?[el('p',state.phase==='stale'?'Previous snapshot · refresh required':'Refreshing evidence…','notice')]:[]),view);
  }

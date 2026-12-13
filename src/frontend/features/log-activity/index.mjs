@@ -23,3 +23,12 @@ export function captureForm(activity,date,today,onSave){
  return form;
 }
 
+
+/** @param {import('../../../contracts/api.mjs').Snapshot['events'][number]} event @param {string} name @param {(reason:string)=>Promise<void>} save */
+export function correctionForm(event,name,save){
+ const form=el('form'),reason=el('textarea'),submit=submitButton('Exclude this observation');
+ reason.required=true;reason.maxLength=240;reason.rows=3;
+ form.append(el('p',name+' · '+String(event.value)+' '+event.unit,'correction-value'),el('p','The original record and reason remain in the ledger. This observation will no longer contribute to totals or trends. To correct a value, exclude it and log the correct one.','sub'),field('Why exclude this record?',reason),submit);
+ form.addEventListener('submit',async e=>{e.preventDefault();if(submit.disabled||!reason.value.trim())return;submit.disabled=true;reason.disabled=true;try{await save(reason.value);}finally{submit.disabled=false;}});
+ return form;
+}

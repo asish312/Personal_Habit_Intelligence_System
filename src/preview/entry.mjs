@@ -25,6 +25,7 @@ export function previewTransport(today=localDay()){
  /** @type {Snapshot['tasks']} */const tasks=[{id:'demo-task-001',title:'Make progress on one learning goal',date:today,status:'OPEN',priority:'P1',revision:'1'},{id:'demo-task-002',title:'Plan a quiet family evening',date:today,status:'OPEN',priority:'P2',revision:'1'}];
  /** @type {Map<string,{signature:string,id:string}>} */const keys=new Map();
  /** @type {Map<string,Operation>} */const proposals=new Map();let revision=1;
+ const demoDraft={id:'demo-gemini-001',activity:'READING',date:today,value:15,notes:'Fictional entry',evidence:'Example explicit owner report: read for 15 minutes.',revision:'demo-draft-revision-1'};let draftAccepted=false;
  /** @param {Snapshot['activities'][number]} a @param {string} day */
  function aggregate(a,day){const rows=events.filter(e=>e.activity===a.id&&e.date===day&&!voided.has(e.id));const numbers=rows.flatMap(r=>typeof r.value==='number'?[r.value]:[]);return {count:rows.length,value:rows.length===0?null:a.aggregation==='SUM'?numbers.reduce((x,y)=>x+y,0):rows.at(-1)?.value??null};}
  /** @param {Capture} input */
@@ -46,7 +47,7 @@ export function previewTransport(today=localDay()){
    else if(task)operations.push({action:'task',id:demoId(),title:task[1],date:input.day});
    for(const op of operations)proposals.set(op.id,op);return {message:operations.length?'Fictional local rule. Review before saving.':'Try “read 20 minutes” or “task: water the plants”.',operations};},
    confirm(ids){return {results:ids.map(id=>{const op=proposals.get(id);if(!op)return {id,ok:false,receipt:null,code:'EXPIRED'};try{const receipt=op.action==='log'?append({requestId:id,activityId:op.activity,date:op.date,value:op.value,notes:op.notes}):create({requestId:id,title:op.title,date:op.date});return {id,ok:true,receipt,code:null};}catch(_){return {id,ok:false,receipt:null,code:'REJECTED'};}})};}},
-  inbox:{reconcile(){throw new Fault('FORBIDDEN');},listGemini(){return {enabled:false,drafts:[],invalid:0,accepted:0};},approveGemini(){throw new Fault('FORBIDDEN');}}
+  inbox:{reconcile(){throw new Fault('FORBIDDEN');},listGemini(){return {enabled:true,drafts:draftAccepted?[]:[demoDraft],invalid:0,accepted:draftAccepted?1:0};},approveGemini(input){if(input.id!==demoDraft.id||input.revision!==demoDraft.revision)throw new Fault('CONFLICT');const receipt=append({requestId:'GEMINI:'+demoDraft.id,activityId:demoDraft.activity,date:demoDraft.date,value:demoDraft.value,notes:demoDraft.notes});draftAccepted=true;return receipt;}}
  });
  return async raw=>app(raw);
 }

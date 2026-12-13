@@ -8,9 +8,13 @@ function append_(t,obj){
   range.setValues([row]);
 }
 function patch_(t,row,obj){
-  const targets=Object.entries(obj).map(([key,value])=>{const i=t.h.indexOf(key);if(i<0)throw Error('Unknown field '+key);return {range:t.s.getRange(row,i+1),value:ySafeCell_(value)};});
-  if(targets.some(target=>target.range.getFormula()))throw Error('Write would overwrite a formula.');
-  for(const target of targets)target.range.setValue(target.value);
+  const targets=Object.entries(obj).map(([key,value])=>{const i=t.h.indexOf(key);if(i<0)throw Error('Unknown field '+key);return {col:i+1,value:ySafeCell_(value)};});
+  if(!targets.length)return;
+  const start=Math.min(...targets.map(t=>t.col)),end=Math.max(...targets.map(t=>t.col));
+  const range=t.s.getRange(row,start,1,end-start+1);
+  if(range.getFormulas()[0].some(Boolean))throw Error('Write would overwrite a formula.');
+  const values=range.getValues()[0];for(const target of targets)values[target.col-start]=target.value;
+  range.setValues([values]);
 }
 function context_(){const db=db_();const cfg=Object.fromEntries(table_(db,'Control_Center',['config_key','config_value']).rows.filter(r=>r.config_key).map(r=>[r.config_key,r.config_value]));const tz=String(cfg.TIME_ZONE||db.getSpreadsheetTimeZone());const today=Utilities.formatDate(new Date(),tz,'yyyy-MM-dd');return {db,cfg,tz,today,activities:yActivities_(table_(db,'Activity_Config',['activity_id','activity_name','input_type','aggregation_rule']).rows,cfg)};}
 function date_(v,tz){if(v instanceof Date)return Utilities.formatDate(v,tz,'yyyy-MM-dd');if(typeof v==='number')return new Date(Date.UTC(1899,11,30)+v*86400000).toISOString().slice(0,10);return String(v).slice(0,10);}

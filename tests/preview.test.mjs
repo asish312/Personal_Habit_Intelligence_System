@@ -17,4 +17,13 @@ assert.equal((await client.call('intelligence.confirm',{ids:[pid]})).results[0].
 const task=initial.tasks[0];
 assert.equal((await client.call('commitment.status',{id:task.id,status:'COMPLETED',expectedRevision:task.revision})).duplicate,false);
 await assert.rejects(()=>client.call('commitment.status',{id:task.id,status:'OPEN',expectedRevision:task.revision}));
-console.log('12 fictional preview end-to-end contract assertions passed');
+const target=(await client.call('today.get',{day:null})).events.find(e=>e.value===0);
+assert.equal((await client.call('capture.void',{id:target.id,reason:'Duplicate'})).duplicate,false);
+assert.equal((await client.call('capture.void',{id:target.id,reason:'Duplicate'})).duplicate,true);
+assert.equal((await client.call('today.get',{day:null})).events.some(e=>e.id===target.id),false);
+const draftList=await client.call('inbox.gemini.list',{});assert.equal(draftList.drafts.length,1);
+const g=draftList.drafts[0];await assert.rejects(()=>client.call('inbox.gemini.approve',{id:g.id,revision:'changed'}));
+assert.equal((await client.call('inbox.gemini.approve',{id:g.id,revision:g.revision})).duplicate,false);
+assert.equal((await client.call('inbox.gemini.approve',{id:g.id,revision:g.revision})).duplicate,true);
+assert.equal((await client.call('inbox.gemini.list',{})).drafts.length,0);
+console.log('20 fictional preview end-to-end contract assertions passed');

@@ -27,14 +27,14 @@ function confirmedActivityReceipt_(c, id) {
 }
 
 /** Caller must hold the script mutation lock. */
-function insertEvent_(c, input, source, id) {
+function insertEvent_(c, input, source, id, sourceMeta) {
   const req = yValidate_(input, c.activities, c.today);
   const table = eventTable_(c), key = yRequestId_(id);
   const prior = table.rows.find(row => row.idempotency_key === key);
   if (prior) {
     let payload;
     try { payload = JSON.parse(prior.payload_json); } catch (_) {}
-    if (!payload || JSON.stringify(payload.request) !== JSON.stringify(req)) {
+    if (!payload || JSON.stringify(payload.request) !== JSON.stringify(req) || (sourceMeta && JSON.stringify(payload.sourceMeta)!==JSON.stringify(sourceMeta))) {
       throw Error('Request ID already used for another record.');
     }
     if (prior.quality_status !== 'VALID') throw Error('Prior observation needs review.');
@@ -50,7 +50,7 @@ function insertEvent_(c, input, source, id) {
     value_number:req.type === 'NUMBER' ? req.value : req.type === 'CHECK' ? (req.value === 'COMPLETED' ? 1 : 0) : '',
     value_text:typeof req.value === 'string' ? req.value : req.notes,
     unit:req.unit, source, captured_at:now, quality_status:'VALID',
-    schema_version:String(c.cfg.SCHEMA_VERSION || '1.0.0'), payload_json:JSON.stringify({request:req})
+    schema_version:String(c.cfg.SCHEMA_VERSION || '1.0.0'), payload_json:JSON.stringify({request:req,...(sourceMeta?{sourceMeta}:{})})
   });
   table.s.getRange(table.s.getLastRow(), table.h.indexOf('local_date')+1).setNumberFormat('yyyy-mm-dd');
   SpreadsheetApp.flush();
@@ -87,7 +87,6 @@ function voidObservation_(id, reason) {
     return {ok:true,id,duplicate:false};
   });
 }
-function captureReceiptByKey_(c,key) {
-  const row=eventTable_(c).rows.find(r=>r.idempotency_key===key);
-  return row?{id:String(row.event_id),status:String(row.quality_status)}:null;
+function geminiReceiptKeys_(c) {
+  return new Set(eventTable_(c).rows.filter(r=>String(r.idempotency_key||'').startsWith('GEMINI:')).map(r=>String(r.idempotency_key)));
 }
