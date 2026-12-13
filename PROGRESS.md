@@ -50,3 +50,8 @@ Maintain this file with implementation commits, test results, known gaps and mig
 - Added staging-only guard, safe setup and read-only validateStagingWorkbook; owner-only manifest. Setup disables writes/AI/legacy commands and removes legacy 1 kg target. No live sheet changed.
 - Branch review: main active; feat/phis-v1-foundation has 46 unique commits (tip da7df002f6173658dfae854dfa60e9aea3d56027), license-gpl-v3 has 2 (tip 94a241e4a2a05bbe2b65114c562c5df16aeba5ff). Preserve tips before deletion. Target sole branch master; connector cannot rename/delete refs. No new branch created.
 - Private staging setup only; no production certification. See docs/DEPLOYMENT.md.
+
+### Deployment package checks
+- Copy-ready deployment/Index.html bundles all 7 JS modules and 2 stylesheets; concatenated frontend and all 5 backend modules parse successfully.
+- 10 backend core, 12 living-rule, and 15 simulated staging assertions passed in isolated JS execution (37 total). The staging test uses synthetic Sheets/service mocks, not a deployed Google runtime. Added tests/staging.test.cjs for reproducibility.
+- No real workbook writes, live Google authorization, formula recalculation or actual Gemini requests verified. Public Pages enabled previously but live URL unverified. Start owner-only staging; production gate remains open.
