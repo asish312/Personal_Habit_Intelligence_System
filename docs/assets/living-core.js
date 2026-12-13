@@ -32,5 +32,20 @@ function nextAction(state){
  if(activity)return {kind:'activity',title:activity.name,detail:'Not recorded on this date. Log only what actually happened.',id:activity.id};
  return {kind:'clear',title:'Make room for life',detail:'Nothing else needs a prompt right now. You can still record an observation.'};
 }
-const api={balance,scene,propose,nextAction};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.YutoriRules=api;
+function workspacePrefs(raw){
+ const p=raw&&typeof raw==='object'?raw:{};
+ return {floating:p.floating===true,assistantMotion:p.assistantMotion!==false,priority:['balanced','commitments','rhythm','off'].includes(p.priority)?p.priority:'balanced'};
+}
+function workspaceNext(state,priority='balanced'){
+ if(priority==='off')return null;
+ if(state.day!==state.today||state.writesEnabled===false)return nextAction(state);
+ if(priority==='rhythm'){
+   const n=nextAction({...state,tasks:[]});
+   return n.kind==='activity'?n:nextAction(state);
+ }
+ if(priority==='commitments')return nextAction({...state,activities:[]});
+ return nextAction(state);
+}
+function canFloat(p,state){return p.floating===true&&!!state?.ai&&state.writesEnabled!==false;}
+const api={balance,scene,propose,nextAction,workspacePrefs,workspaceNext,canFloat};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.YutoriRules=api;
 })(globalThis);

@@ -16,3 +16,8 @@
 4. Archive unique tips and delete obsolete branches through GitHub UI; keep main. [Roadmap](PRIORITIES.md) is the sole detailed plan. Deferred 3D research remains in [The Little World](docs/THE_LITTLE_WORLD.md).
 
 No live workbook, credentials, deployment, or real Gemini requests are part of this repository change.
+
+## Mobile refinement — 2026-12-13
+- Adapted latest FINORA workspace and preference isolation pattern (reference commit 138b0054ef597cd30f2cf9dc495edbdc45f4e00d). Compact mobile header; bottom-sheet Find / Ask and Quick Add; opt-in static companion shortcut, independent processing motion and local next-action preference. No new animated character, new sheet or automatic AI calls.
+- Removed duplicate inline Ask cards; preserved manual capture and configuration gates. Added keyboard result navigation and dialog focus restoration. Private bundle regenerated.
+- Added preference/priority checks. Browser and live Apps Script verification still pending.

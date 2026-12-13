@@ -4,3 +4,33 @@
 .hero-art .crystal{filter:drop-shadow(0 0 9px #a9e6db55) drop-shadow(0 0 25px #bda6f42e)}.hero{background:radial-gradient(ellipse at 82% 54%,#5b565326,transparent 60%),linear-gradient(125deg,#121724,#05070a 55%,#221a2a)}.metric:nth-child(3n+1){background:linear-gradient(150deg,#8ec6ce13,#0005)}.metric:nth-child(3n+2){background:linear-gradient(150deg,#ba9de415,#0005)}.metric:nth-child(3n){background:linear-gradient(150deg,#d8bd8e13,#0005)}.calendar-tools{display:flex;gap:9px;align-items:center;justify-content:space-between}.calendar-tools button{min-height:34px;padding:5px 12px}.calendar-tools input{width:auto;min-height:34px;padding:4px 8px;font-size:12px}.calendar-tools .eyebrow{margin-right:auto}@media(max-width:700px){.top-actions button{white-space:nowrap;font-size:12px}.top .mode{font-size:9px}.columns{display:flex;flex-direction:column}.columns>.stack{display:contents}.columns>.stack:first-child>section:first-child{order:0}.columns>.stack:last-child>section:first-child{order:1}.columns>.stack:last-child>section:nth-child(2){order:2}.columns>.stack:first-child>section:nth-child(2){order:3}.columns>.stack:last-child>section:last-child{order:4}.hero-art{opacity:.95}.calendar-tools .eyebrow{display:none}.calendar-tools{justify-content:space-between}.calendar-tools button{padding:4px 10px}}
 /* Compact local workspace, without another navigation tab. */
 .workspace-brief button{margin-top:10px}.workspace-brief h2{margin:5px 0}.workspace-tabs{display:flex;gap:8px;margin:10px 0 16px}.workspace-tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.workspace-results{display:grid;gap:6px;margin-top:12px;max-height:45vh;overflow:auto}.workspace-result{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px}.workspace-result small{white-space:nowrap;opacity:.7}.workspace-result span{overflow-wrap:anywhere}.top-actions{flex-wrap:wrap;justify-content:flex-end}#workspaceLauncher{white-space:nowrap}
+
+/* Mobile-first calm workspace. Fixed actions stay above navigation and safe area. */
+[hidden]{display:none!important}
+#workspaceLauncher{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+#workspaceLauncher kbd{font:inherit;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 4px}
+.floating-actions{position:fixed;z-index:7;right:max(24px,env(safe-area-inset-right));bottom:24px;display:flex;align-items:center;gap:10px}
+.floating-actions button{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;padding:0;background:#151a23;box-shadow:0 8px 24px #000a}
+#quickAdd{background:var(--gold);color:#101218;border:1px solid var(--gold)}
+#quickAdd .icon{width:24px;height:24px}
+#floatingCompanion{color:var(--gold)}
+#dialog[data-kind="workspace"] .workspace-tabs button{flex:1}
+#dialog[data-kind="workspace"] .workspace-results{max-height:unset;overflow:visible}
+#dialog[data-kind="workspace"] .workspace-tabs{position:sticky;top:0;background:#10131b;z-index:1}
+#dialog[data-kind="workspace"] #aiForm button{margin-top:12px}
+#dialog[data-kind="workspace"] #aiForm button:disabled .icon{animation:assistantBreathe 1.3s ease-in-out infinite}
+@keyframes assistantBreathe{50%{opacity:.45;transform:scale(.85)}}
+.assistant-motion-off #dialog .icon{animation:none!important}
+@media(max-width:700px){
+ .top{align-items:center;gap:6px}.top>div:first-child{min-width:0}.top-actions{flex-wrap:nowrap;gap:5px}
+ #workspaceLauncher{padding:0 9px;font-size:12px;min-width:0}#workspaceLauncher .icon{width:15px;height:15px}
+ #workspaceLauncher kbd,#motion{display:none}.top-actions #refresh{min-width:44px}
+ .floating-actions{right:max(14px,env(safe-area-inset-right));bottom:calc(70px + env(safe-area-inset-bottom))}
+ .shell{padding-bottom:calc(155px + env(safe-area-inset-bottom))}
+ .mobile-nav{z-index:5!important}
+ .mobile-nav button{min-width:0;font-size:10px}.mobile-nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ #dialog[data-kind="workspace"],#dialog[data-kind="quickadd"]{position:fixed;inset:auto 0 var(--keyboard-inset,0px) 0;margin:0;width:100%;max-width:none;max-height:min(84dvh,calc(var(--visual-height,100dvh) - 12px));border-radius:22px 22px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+ #dialog[data-kind="workspace"]::before,#dialog[data-kind="quickadd"]::before{content:"";display:block;width:36px;height:4px;border-radius:4px;background:#ffffff45;margin:0 auto 10px}
+ #dialog input,#dialog select,#dialog textarea{font-size:16px}
+}
+@media(max-width:350px){#workspaceLauncher{padding:0 7px}.mobile-brand{font-size:14px}}

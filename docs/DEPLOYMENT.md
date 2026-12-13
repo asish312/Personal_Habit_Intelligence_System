@@ -47,3 +47,7 @@ This is additive staging over five legacy tabs, not a five-table migration. Lega
 ## Single branch policy
 
 Keep `main` as the sole active branch and Pages source (`main /docs`). On 2026-12-13 the two obsolete branch tips were `feat/phis-v1-foundation` at `da7df002f6173658dfae854dfa60e9aea3d56027` and `license-gpl-v3` at `94a241e4a2a05bbe2b65114c562c5df16aeba5ff`. Preserve unique history with tags in GitHub before deleting branches. The available connector does not support deleting refs; the owner must remove those two branches in the GitHub Branches UI. Do not rename main or create a new branch.
+
+## Mobile workspace
+
+The compact header Find / Ask opens a keyboard-aware bottom sheet on phones and a centered dialog on desktop. Ctrl/Cmd+K toggles it; Escape closes when idle, arrow keys navigate Find results and Enter activates a result without invoking AI. Quick Add opens available manual capture types or optional Ask. App Settings → Companion & life priorities controls browser-local floating shortcut (off by default), assistant processing motion and next-action preference. Neither local preference nor visible shortcut overrides server-side AI or write flags. Actual Safari keyboard, focus, safe-area and touch acceptance remain open.
