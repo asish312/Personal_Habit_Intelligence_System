@@ -38,3 +38,7 @@ For updates, replace all changed files from the same commit, then Deploy > Manag
 Run npm run build to regenerate the three artifacts; npm run validate checks types, boundaries, behavior and artifact parity. GitHub CI also runs Chromium browser smoke tests. For GitHub Pages, use main /docs. The single demo is https://asish312.github.io/YUTORI/ and the previous /next/ URL redirects there. The public preview cannot access private Sheets.
 
 Actual owner authentication, live workbook formula behavior and iOS Safari still need private trial verification. STAGING_ONLY is a guard, not proof that the workbook is a copy.
+
+## Dashboard remains blank although RPC logs OK
+
+Update both Gateway.gs and Index.html from the same commit, save, and deploy a new version. The private transport now uses yutoriRpcJson and parses JSON in the browser. If loading fails, the screen shows a safe error code and, where available, the correlation ID; UI_RENDER_FAILED means data arrived but rendering failed. Do not rerun workbook preparation or alter access permissions to address a browser response failure. Private transport tests simulate Google callbacks; real Apps Script acceptance still requires the owner to open the deployed app.

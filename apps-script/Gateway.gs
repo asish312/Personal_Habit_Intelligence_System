@@ -817,3 +817,4 @@ return Object.freeze({ContractError,record,text,date,boolean,finite,count,oneOf,
 return load("src/backend/adapters/apps-script/entry.mjs");
 })();
 function yutoriRpc(request){return YutoriGateway.handle(request);}
+function yutoriRpcJson(request){return JSON.stringify(yutoriRpc(request));}

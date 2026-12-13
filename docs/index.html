@@ -1251,6 +1251,7 @@ function requestId(value) {
 return Object.freeze({ContractError,record,text,date,boolean,finite,count,oneOf,nullable,array,object,scalar,requestId});
 });
 define("src/frontend/entities/day/index.mjs",function(load){
+const { ApiError } = load("src/frontend/shared/api/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Snapshot} Snapshot */
 /** @typedef {{snapshot:Snapshot|null,phase:'idle'|'loading'|'ready'|'stale'|'error',requestedDay:string|null,error:string|null}} DayState */
 /** @param {import('../../shared/api/index.mjs').Client} client */
@@ -1276,18 +1277,34 @@ function createDayStore(client) {
     async load(day) {
       const current = ++generation;
       publish({ ...state, phase: 'loading', requestedDay: day, error: null });
+      /** @type {Snapshot} */
+      let snapshot;
       try {
-        const snapshot = await client.call('today.get', { day });
+        snapshot = await client.call('today.get', { day });
         if (current !== generation) return false;
         if (day !== null && snapshot.day !== day) throw new Error('Mismatched snapshot scope');
-        publish({ snapshot, phase: 'ready', requestedDay: snapshot.day, error: null });
-        return true;
-      } catch (_) {
+      } catch (error) {
         if (current !== generation) return false;
         publish({
           ...state,
           phase: state.snapshot ? 'stale' : 'error',
-          error: 'Could not refresh. Retry before making changes.'
+          error:
+            error instanceof ApiError
+              ? 'Could not load data (' + error.code + '). Reference: ' + error.correlationId
+              : 'Could not load the selected date. Retry before making changes.'
+        });
+        return false;
+      }
+      try {
+        publish({ snapshot, phase: 'ready', requestedDay: snapshot.day, error: null });
+        return true;
+      } catch (_) {
+        // A rendering exception must not masquerade as a failed Sheets request.
+        publish({
+          snapshot: null,
+          phase: 'error',
+          requestedDay: day,
+          error: 'Data received, but the dashboard could not render (UI_RENDER_FAILED).'
         });
         return false;
       }
@@ -1673,15 +1690,22 @@ function createClient(transport) {
     async call(route, input) {
       const schema = contract(route);
       const request = schema.input(input);
-      const raw = record(await transport({ version: '1', route, input: request }));
-      if (raw.ok === false) {
-        const rejected = failure(raw);
-        throw new ApiError(rejected.error.code, rejected.correlationId);
+      const response = await transport({ version: '1', route, input: request });
+      let correlationId = 'unavailable';
+      try {
+        const raw = record(response);
+        correlationId = requestId(raw.correlationId);
+        if (raw.ok === false) {
+          const rejected = failure(raw);
+          throw new ApiError(rejected.error.code, correlationId);
+        }
+        if (raw.ok !== true || Object.keys(raw).length !== 3)
+          throw new ApiError('INVALID_RESPONSE', correlationId);
+        return schema.output(raw.data);
+      } catch (error) {
+        if (error instanceof ApiError) throw error;
+        throw new ApiError('INVALID_RESPONSE', correlationId);
       }
-      if (raw.ok !== true || Object.keys(raw).length !== 3)
-        throw new ApiError('INVALID_RESPONSE', 'unavailable');
-      requestId(raw.correlationId);
-      return schema.output(raw.data);
     }
   };
 }
@@ -1862,7 +1886,8 @@ function searchRank(term, label, aliases = '') {
 return Object.freeze({shiftDay,formatDay,unitLabel,formatValue,applicable,coverage,searchRank});
 });
 define("src/frontend/shared/transport/index.mjs",function(load){
-/** @typedef {{withSuccessHandler:(fn:(result:unknown)=>void)=>GasRun,withFailureHandler:(fn:(error:unknown)=>void)=>GasRun,yutoriRpc:(request:unknown)=>void}} GasRun */
+const { ApiError } = load("src/frontend/shared/api/index.mjs");
+/** @typedef {{withSuccessHandler:(fn:(result:unknown)=>void)=>GasRun,withFailureHandler:(fn:(error:unknown)=>void)=>GasRun,yutoriRpcJson:(request:unknown)=>void}} GasRun */
 /** @returns {import('../api/index.mjs').Transport} */
 function privateTransport() {
   return (request) =>
@@ -1870,25 +1895,34 @@ function privateTransport() {
       const w = /** @type {Window & {google?:{script?:{run?:GasRun}}}} */ (window);
       const run = w.google?.script?.run;
       if (!run) {
-        reject(new Error('Private transport missing'));
+        reject(new ApiError('TRANSPORT_MISSING', 'unavailable'));
         return;
       }
-      // A timeout is not proof of failure. The draft retains its request ID for replay.
-      const timer = window.setTimeout(() => reject(new Error('Response timeout')), 45000);
+      // Serialize across the Apps Script iframe boundary; decode in this browser realm.
+      // A timeout is not proof of failure. Retain the same request ID for replay.
+      const timer = window.setTimeout(
+        () => reject(new ApiError('TRANSPORT_TIMEOUT', 'unavailable')),
+        45000
+      );
       try {
         run
           .withSuccessHandler((value) => {
             clearTimeout(timer);
-            resolve(value);
+            try {
+              if (typeof value !== 'string') throw new Error('Expected JSON text');
+              resolve(JSON.parse(value));
+            } catch (_) {
+              reject(new ApiError('INVALID_RESPONSE', 'unavailable'));
+            }
           })
           .withFailureHandler(() => {
             clearTimeout(timer);
-            reject(new Error('Private request failed'));
+            reject(new ApiError('TRANSPORT_FAILED', 'unavailable'));
           })
-          .yutoriRpc(request);
-      } catch (error) {
+          .yutoriRpcJson(request);
+      } catch (_) {
         clearTimeout(timer);
-        reject(error);
+        reject(new ApiError('TRANSPORT_FAILED', 'unavailable'));
       }
     });
 }
@@ -2248,8 +2282,17 @@ function mount(transport, launchView = async () => '') {
     renderNav(nav, route, mutating, navigate);
     reset.disabled = !ready;
     if (!s) {
-      mode.textContent = 'Waiting for data';
-      main.replaceChildren(el('section', state.error || 'Opening your space…', 'panel'));
+      mode.textContent = state.phase === 'error' ? 'Connection issue' : 'Waiting for data';
+      const panel = el('section', '', 'panel');
+      panel.append(el('p', state.error || 'Opening your space…'));
+      if (state.phase === 'error') {
+        panel.append(
+          button('Retry connection', () => {
+            void store.load(state.requestedDay);
+          })
+        );
+      }
+      main.replaceChildren(panel);
       return;
     }
     scope.value = s.day;
@@ -2315,7 +2358,7 @@ function mount(transport, launchView = async () => '') {
             el(
               'p',
               state.phase === 'stale'
-                ? 'Previous snapshot · refresh required'
+                ? state.error || 'Previous snapshot · refresh required'
                 : 'Refreshing evidence…',
               'notice'
             )

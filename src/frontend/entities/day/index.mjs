@@ -1,3 +1,4 @@
+import { ApiError } from '../../shared/api/index.mjs';
 /** @typedef {import('../../../contracts/api.mjs').Snapshot} Snapshot */
 /** @typedef {{snapshot:Snapshot|null,phase:'idle'|'loading'|'ready'|'stale'|'error',requestedDay:string|null,error:string|null}} DayState */
 /** @param {import('../../shared/api/index.mjs').Client} client */
@@ -23,18 +24,34 @@ export function createDayStore(client) {
     async load(day) {
       const current = ++generation;
       publish({ ...state, phase: 'loading', requestedDay: day, error: null });
+      /** @type {Snapshot} */
+      let snapshot;
       try {
-        const snapshot = await client.call('today.get', { day });
+        snapshot = await client.call('today.get', { day });
         if (current !== generation) return false;
         if (day !== null && snapshot.day !== day) throw new Error('Mismatched snapshot scope');
-        publish({ snapshot, phase: 'ready', requestedDay: snapshot.day, error: null });
-        return true;
-      } catch (_) {
+      } catch (error) {
         if (current !== generation) return false;
         publish({
           ...state,
           phase: state.snapshot ? 'stale' : 'error',
-          error: 'Could not refresh. Retry before making changes.'
+          error:
+            error instanceof ApiError
+              ? 'Could not load data (' + error.code + '). Reference: ' + error.correlationId
+              : 'Could not load the selected date. Retry before making changes.'
+        });
+        return false;
+      }
+      try {
+        publish({ snapshot, phase: 'ready', requestedDay: snapshot.day, error: null });
+        return true;
+      } catch (_) {
+        // A rendering exception must not masquerade as a failed Sheets request.
+        publish({
+          snapshot: null,
+          phase: 'error',
+          requestedDay: day,
+          error: 'Data received, but the dashboard could not render (UI_RENDER_FAILED).'
         });
         return false;
       }

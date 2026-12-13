@@ -57,7 +57,7 @@ export function server(files) {
     '// Generated from src/ by scripts/build.mjs. Do not edit.\nvar YutoriGateway=(function(){\n' +
     prelude() +
     part(files) +
-    'return load("src/backend/adapters/apps-script/entry.mjs");\n})();\nfunction yutoriRpc(request){return YutoriGateway.handle(request);}\n'
+    'return load("src/backend/adapters/apps-script/entry.mjs");\n})();\nfunction yutoriRpc(request){return YutoriGateway.handle(request);}\nfunction yutoriRpcJson(request){return JSON.stringify(yutoriRpc(request));}\n'
   );
 }
 export function browser(core, ui, extra, entry) {

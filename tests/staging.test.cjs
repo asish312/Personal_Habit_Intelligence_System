@@ -135,7 +135,7 @@ const api = {
 const app = new Function(
   ...Object.keys(api),
   src +
-    '\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture,confirmOperations,rhythmEvidence_,yutoriRpc};'
+    '\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture,confirmOperations,rhythmEvidence_,yutoriRpc,yutoriRpcJson};'
 )(...Object.values(api));
 const set = (k, v) => {
   config.find((r) => r[0] === k)[1] = v;
@@ -223,6 +223,9 @@ props.STAGING_ONLY = 'TRUE';
 const snapshot = rpc('today.get', { day: null });
 assert.equal(snapshot.ok, true);
 assert.equal(snapshot.data.mode, 'live');
+const wire = app.yutoriRpcJson({ version: '1', route: 'today.get', input: { day: null } });
+assert.equal(typeof wire, 'string');
+assert.deepEqual(JSON.parse(wire).data, snapshot.data);
 const command = {
   requestId: 'rpc-reading-01',
   activityId: 'READING',

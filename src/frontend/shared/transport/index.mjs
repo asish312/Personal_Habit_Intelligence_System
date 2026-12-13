@@ -1,4 +1,5 @@
-/** @typedef {{withSuccessHandler:(fn:(result:unknown)=>void)=>GasRun,withFailureHandler:(fn:(error:unknown)=>void)=>GasRun,yutoriRpc:(request:unknown)=>void}} GasRun */
+import { ApiError } from '../api/index.mjs';
+/** @typedef {{withSuccessHandler:(fn:(result:unknown)=>void)=>GasRun,withFailureHandler:(fn:(error:unknown)=>void)=>GasRun,yutoriRpcJson:(request:unknown)=>void}} GasRun */
 /** @returns {import('../api/index.mjs').Transport} */
 export function privateTransport() {
   return (request) =>
@@ -6,25 +7,34 @@ export function privateTransport() {
       const w = /** @type {Window & {google?:{script?:{run?:GasRun}}}} */ (window);
       const run = w.google?.script?.run;
       if (!run) {
-        reject(new Error('Private transport missing'));
+        reject(new ApiError('TRANSPORT_MISSING', 'unavailable'));
         return;
       }
-      // A timeout is not proof of failure. The draft retains its request ID for replay.
-      const timer = window.setTimeout(() => reject(new Error('Response timeout')), 45000);
+      // Serialize across the Apps Script iframe boundary; decode in this browser realm.
+      // A timeout is not proof of failure. Retain the same request ID for replay.
+      const timer = window.setTimeout(
+        () => reject(new ApiError('TRANSPORT_TIMEOUT', 'unavailable')),
+        45000
+      );
       try {
         run
           .withSuccessHandler((value) => {
             clearTimeout(timer);
-            resolve(value);
+            try {
+              if (typeof value !== 'string') throw new Error('Expected JSON text');
+              resolve(JSON.parse(value));
+            } catch (_) {
+              reject(new ApiError('INVALID_RESPONSE', 'unavailable'));
+            }
           })
           .withFailureHandler(() => {
             clearTimeout(timer);
-            reject(new Error('Private request failed'));
+            reject(new ApiError('TRANSPORT_FAILED', 'unavailable'));
           })
-          .yutoriRpc(request);
-      } catch (error) {
+          .yutoriRpcJson(request);
+      } catch (_) {
         clearTimeout(timer);
-        reject(error);
+        reject(new ApiError('TRANSPORT_FAILED', 'unavailable'));
       }
     });
 }

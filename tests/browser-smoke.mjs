@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
+import { previewTransport } from '../src/preview/entry.mjs';
 const html = readFileSync('docs/index.html');
+const privateHtml = readFileSync('apps-script/Index.html');
 const server = createServer((req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(html);
+  res.end(req.url === '/private' ? privateHtml : html);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const url = 'http://127.0.0.1:' + server.address().port;
@@ -44,6 +46,38 @@ try {
     await page.close();
     console.log('Browser smoke passed at ' + width + 'px');
   }
+  // Exercise the generated private HTML with a mock of google.script.run.
+  const mock = await previewTransport('2026-12-13')({
+    version: '1',
+    route: 'today.get',
+    input: { day: null }
+  });
+  mock.data.mode = 'live';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.addInitScript((payload) => {
+    const runner = {
+      withSuccessHandler(fn) {
+        this.success = fn;
+        return this;
+      },
+      withFailureHandler(fn) {
+        this.failure = fn;
+        return this;
+      },
+      yutoriRpcJson() {
+        this.success(window.location.search ? '{invalid' : payload);
+      }
+    };
+    window.google = { script: { run: runner } };
+  }, JSON.stringify(mock));
+  await page.goto(url + '/private');
+  await page.locator('.coverage-orbit').waitFor();
+  assert.equal(await page.getByText('PRIVATE · WRITES ON').count(), 1);
+  await page.goto(url + '/private?invalid=1');
+  await page.getByText(/Could not load data \(INVALID_RESPONSE\)/).waitFor();
+  await page.getByRole('button', { name: 'Retry connection' }).waitFor();
+  await page.close();
+  console.log('Private HTML transport success and failure paths passed');
 } finally {
   await browser.close();
   server.close();

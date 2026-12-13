@@ -18,15 +18,22 @@ export function createClient(transport) {
     async call(route, input) {
       const schema = contract(route);
       const request = schema.input(input);
-      const raw = record(await transport({ version: '1', route, input: request }));
-      if (raw.ok === false) {
-        const rejected = failure(raw);
-        throw new ApiError(rejected.error.code, rejected.correlationId);
+      const response = await transport({ version: '1', route, input: request });
+      let correlationId = 'unavailable';
+      try {
+        const raw = record(response);
+        correlationId = requestId(raw.correlationId);
+        if (raw.ok === false) {
+          const rejected = failure(raw);
+          throw new ApiError(rejected.error.code, correlationId);
+        }
+        if (raw.ok !== true || Object.keys(raw).length !== 3)
+          throw new ApiError('INVALID_RESPONSE', correlationId);
+        return schema.output(raw.data);
+      } catch (error) {
+        if (error instanceof ApiError) throw error;
+        throw new ApiError('INVALID_RESPONSE', correlationId);
       }
-      if (raw.ok !== true || Object.keys(raw).length !== 3)
-        throw new ApiError('INVALID_RESPONSE', 'unavailable');
-      requestId(raw.correlationId);
-      return schema.output(raw.data);
     }
   };
 }

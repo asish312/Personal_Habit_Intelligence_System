@@ -300,8 +300,17 @@ export function mount(transport, launchView = async () => '') {
     renderNav(nav, route, mutating, navigate);
     reset.disabled = !ready;
     if (!s) {
-      mode.textContent = 'Waiting for data';
-      main.replaceChildren(el('section', state.error || 'Opening your space…', 'panel'));
+      mode.textContent = state.phase === 'error' ? 'Connection issue' : 'Waiting for data';
+      const panel = el('section', '', 'panel');
+      panel.append(el('p', state.error || 'Opening your space…'));
+      if (state.phase === 'error') {
+        panel.append(
+          button('Retry connection', () => {
+            void store.load(state.requestedDay);
+          })
+        );
+      }
+      main.replaceChildren(panel);
       return;
     }
     scope.value = s.day;
@@ -367,7 +376,7 @@ export function mount(transport, launchView = async () => '') {
             el(
               'p',
               state.phase === 'stale'
-                ? 'Previous snapshot · refresh required'
+                ? state.error || 'Previous snapshot · refresh required'
                 : 'Refreshing evidence…',
               'notice'
             )
