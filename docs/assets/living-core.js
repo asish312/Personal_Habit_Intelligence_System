@@ -22,5 +22,15 @@ else if(/\bmorning reset\b/i.test(part)&&/\b(finished|completed|done)\b/i.test(p
 else {m=part.match(/(\d+(?:\.\d+)?)\s*(minutes?|mins?|hours?|hrs?|h|litres?|liters?|l|ml|steps?|kg)\b/i);if(m){let v=Number(m[1]),u=m[2].toLowerCase();if(/read/i.test(part)&&/^(m|h)/.test(u)&&u!=='ml'){id='READING';value=u[0]==='h'?v*60:v;}else if(/meditat/i.test(part)&&/^(m|h)/.test(u)&&u!=='ml'){id='MEDITATION';value=u[0]==='h'?v*60:v;}else if(/study|studied|focus|deep work|certification/i.test(part)&&/^(m|h)/.test(u)&&u!=='ml'){id='DEEP_WORK';value=u[0]==='h'?v*60:v;}else if(/sleep|slept/i.test(part)&&/^(m|h)/.test(u)&&u!=='ml'){id='SLEEP_LOG';value=u[0]==='h'?v:v/60;}else if(/water/i.test(part)&&/^(l|ml)/.test(u)){id='WATER_INTAKE';value=u==='ml'?v/1000:v;}else if(/steps?/i.test(part)&&/^steps?/.test(u)){id='STEPS_DAILY';value=v;}else if(/weight|weigh/i.test(part)&&u==='kg'){id='WEIGHT_CHECK';value=v;}}}
 const a=lookup(id);if(!a||day>today||typeof value==='number'&&(!Number.isFinite(value)||value<(a.minimum??0)||value>(a.maximum??1e6))||a.type==='SELECT'&&!a.options.includes(value)){unmatched.push(original);continue;}operations.push({action:'log',id:makeId(),activity:id,value,date:day});}
 return {operations,unmatched,message:unmatched.length?'Some phrases were not understood: '+unmatched.join(' • ')+'. Review the recognized updates only.':'Local rules recognized these updates. Review before saving.'};}
-const api={balance,scene,propose};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.YutoriRules=api;
+/** Evidence-only next step. Unrecorded is not missed. */
+function nextAction(state){
+ if(state.day!==state.today)return {kind:'otherday',title:'Explore this date',detail:'Review observations or commitments without a daily prompt.'};
+ if(state.writesEnabled===false)return {kind:'readonly',title:'Your space is read-only',detail:'Enable writes only after the private workbook preflight.'};
+ const due=state.tasks.filter(t=>t.status==='OPEN'&&(!t.date||t.date<=state.day)).sort((a,b)=>String(a.priority||'P9').localeCompare(String(b.priority||'P9'))||String(a.date||'9999').localeCompare(String(b.date||'9999')));
+ if(state.tasksEnabled!==false&&due.length)return {kind:'task',title:due[0].title,detail:due.length+' open commitment'+(due.length===1?'':'s')+' · choose what matters',id:due[0].id};
+ const activity=state.activities.find(a=>a.quick&&!has(a.value)&&(!a.days||String(a.days).split(',').map(x=>x.trim()).includes(String(new Date(state.day+'T12:00:00Z').getUTCDay()||7))));
+ if(activity)return {kind:'activity',title:activity.name,detail:'Not recorded on this date. Log only what actually happened.',id:activity.id};
+ return {kind:'clear',title:'Make room for life',detail:'Nothing else needs a prompt right now. You can still record an observation.'};
+}
+const api={balance,scene,propose,nextAction};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.YutoriRules=api;
 })(globalThis);
