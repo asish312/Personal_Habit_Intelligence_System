@@ -8,7 +8,7 @@
 - Complete pilot capture-to-insight path: activity capture, stable request replay, commitment revision checks, journal, local Find, optional AI proposal approval and historical Observatory.
 - Named workbook operations now own Raw_Events, Commitments and Manual_Entry; read models compose their projections. Setup/diagnostics are explicit exceptions. Apps Script runtime remains global and the typed adapter is transitional.
 - Historical read with date bounds, accepted evidence, null gaps and incompatible-unit rejection. Formula-target writes are checked before mutation.
-- Reproducible private and public artifacts; prior UI retained behind NEXT_UI_ENABLED. CI checks strict types, import policy, behavior and artifact parity.
+- Reproducible private and public artifacts; obsolete UI subsequently retired; rollback uses version history. CI checks strict types, import policy, behavior and artifact parity.
 - Shortcut launch accepts only navigation intent; no background write endpoint, Apple Health ingestion or unattended triggers.
 - [Deployment](docs/DEPLOYMENT.md) · [ADRs](docs/architecture/ADR-001-google-native-pilot.md) · [Product pilot](docs/architecture/PRODUCT-PILOT.md) · [Adversarial review](docs/architecture/ADVERSARIAL-REVIEW.md).
 
@@ -28,3 +28,6 @@ Branch policy: keep main; obsolete branches need manual archive/delete (connecto
 
 ## Quiet Observatory UI
 - Adaptive desktop rail and mobile navigation; date ribbon; evidence-based coverage orbit; ranked Find and explicit Ask handoff; observed chart axes and calendar drill-down; calmer Life Desk, Journal and Settings. No workbook/schema change. Presentation, source parity and browser smoke acceptance tracked in CI.
+
+## Deployment cleanup
+One copy-ready apps-script/ folder, one active UI, one generated public preview. Removed obsolete frontend assets, redundant deployment directory, old build/package scripts and legacy-only test. Retained shared source, current domain tests and historical decisions. No workbook data changed.

@@ -2,30 +2,32 @@
 
 **Make room for life.**
 
-Personal intelligence for the things that matter — without turning life into a spreadsheet chore or a scorecard.
+Personal intelligence for what matters, without turning life into a scorecard.
 
-[Try Architecture 2.0 (fictional preview)](https://asish312.github.io/YUTORI/next/) · [Private pilot deployment](docs/DEPLOYMENT.md) · [Product roadmap](PRIORITIES.md)
+[Open the interactive preview](https://asish312.github.io/YUTORI/) · [Deploy your private app](docs/DEPLOYMENT.md)
 
-- Living Day: one next useful action and configured observations.
-- Personal Observatory: real 7/30/90-day evidence, coverage and observed-only statistics.
-- Life Desk and Journal: commitments and optional reflection.
-- Find / Ask: local command workspace, optional consented Gemini capture and explicit approval.
-- iPhone-first: compact bottom navigation, Quick Add, optional companion shortcut and owner-authenticated Shortcut launch.
+## One deployment folder
 
-## Architecture 2.0
+**Copy everything inside [apps-script/](apps-script/) to your Apps Script project.** It already contains the generated Index.html and Gateway.gs. There is no second deployment folder, fallback UI or build step for manual installation.
 
-Google Apps Script + private Google Sheets, shared runtime contracts and checked ES modules. Vertical backend slices, named persistence operations, FSD frontend, separate server state and device preferences, isolated fictional preview. Build artifacts are generated; edit `src/` rather than generated HTML. Existing pilot is retained as a reversible deployment path.
+| Folder | Purpose |
+| --- | --- |
+| apps-script/ | All files required for private deployment |
+| src/ | Modular application source, shared contracts and demo runtime |
+| docs/ | Public fictional preview and documentation |
+| scripts/ | Development-only build and boundary checks |
+| tests/ | Automated validation |
 
-- [Architecture decisions](docs/architecture/ADR-001-google-native-pilot.md) · [Boundaries](docs/architecture/ADR-002-boundaries.md) · [Integrity](docs/architecture/ADR-003-integrity.md)
-- [Adversarial review](docs/architecture/ADVERSARIAL-REVIEW.md) · [30-day pilot](docs/architecture/PRODUCT-PILOT.md) · [Current status](PROGRESS.md)
-- `npm install` · `npm run validate` · `npm run package`
+Use your existing Google Sheets workbook. Start with manual capture, observation history, commitments and reflections. Optional Gemini uses the existing Manual_Entry sheet; Shortcuts comes last. No additional spreadsheet design or infrastructure.
 
-**Status:** owner-only staging pilot. Source and matching artifacts are checked in; no live migration, automatic Health ingestion, real Gemini acceptance or production certification. Public preview is session-only fictional data. Never commit personal data or secrets.
+## Development
 
-## License
+`npm install` · `npm run build` · `npm run validate`
 
-[GNU GPL-3.0-only](LICENSE).
+Edit source in src/ or backend domain files in apps-script/. Generated apps-script/Index.html, apps-script/Gateway.gs and docs/index.html must be rebuilt together using npm run build. The old /next/ public URL redirects to the single current demo.
 
-Web-first pilot: [Gemini draft workflow](docs/GEMINI_DRAFT_WORKFLOW.md). Reuse the existing Manual_Entry tab for optional direct/scheduled Gemini proposals; owner review is required. First deploy the original workbook with Gemini disabled. iPhone Shortcuts is intentionally deferred.
+[UI experience](docs/UI_EXPERIENCE.md) · [Gemini workflow](docs/GEMINI_DRAFT_WORKFLOW.md) · [Architecture decisions](docs/architecture/ADR-002-boundaries.md) · [Progress](PROGRESS.md)
 
-Explore [Quiet Observatory UI](docs/UI_EXPERIENCE.md) and the [interactive demo](https://asish312.github.io/YUTORI/next/).
+Private deployment remains an owner-only staging pilot. Public preview uses fictional session-only records. Never commit real personal data or secrets.
+
+[GPL-3.0-only](LICENSE).

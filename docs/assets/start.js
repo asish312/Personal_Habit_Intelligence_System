@@ -1,1 +1,0 @@
-try{setMotion(localStorage.getItem('yutori-motion')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){setMotion(!matchMedia('(prefers-reduced-motion: reduce)').matches)}nav();load();

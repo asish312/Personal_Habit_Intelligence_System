@@ -9,6 +9,6 @@ const core=part(read(corePaths)),ui=part(read(uiPaths)),demo=part(read([...backe
 const shell=readFileSync('src/frontend/app/shell.html','utf8'),css=readFileSync('src/frontend/app/styles.css','utf8');
 const privateScript=browser(core,ui,'','load("src/frontend/app/private-entry.mjs");'),publicScript=browser(core,ui,demo,'load("src/preview/entry.mjs").startPreview();'),gateway=server(read([...contracts,...backend]));
 new Function(privateScript);new Function(publicScript);new Function(gateway);
-const outputs={'deployment/next/Gateway.gs':gateway,'deployment/next/NextIndex.html':page(shell,css,privateScript,'private'),'docs/next/index.html':page(shell,css,publicScript,'demo')};
+const outputs={'apps-script/Gateway.gs':gateway,'apps-script/Index.html':page(shell,css,privateScript,'private'),'docs/index.html':page(shell,css,publicScript,'demo')};
 for(const [path,content] of Object.entries(outputs)){if(process.argv.includes('--write')){mkdirSync(path.slice(0,path.lastIndexOf('/')),{recursive:true});writeFileSync(path,content);}else if(readFileSync(path,'utf8')!==content)throw Error('Stale generated output '+path);}
-console.log('Architecture 2.0 build '+(process.argv.includes('--write')?'generated':'verified'));
+console.log('YUTORI build '+(process.argv.includes('--write')?'generated':'verified'));

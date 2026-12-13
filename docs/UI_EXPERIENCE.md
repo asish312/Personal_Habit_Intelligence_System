@@ -5,3 +5,5 @@ Sources: https://www.nngroup.com/articles/progressive-disclosure/ ; https://www.
 Acceptance: strict types, import boundaries, preview contract tests, deterministic presentation tests, generated bundle parity. Manual browser acceptance at 320/390/768/1024/1440 widths and actual Apps Script trial remain required. Do not mistake synthetic tests for browser acceptance or WCAG certification.
 
 Secondary screens now group commitments by due date and status, provide a dedicated reflection page, and use categorized settings panels. Observatory adds observed-scale axis labels and weekday-aligned evidence calendar including missing days. A pinned Playwright Chromium CI job checks five viewport widths, capture, calendar drill-down, navigation, settings and JavaScript errors. No production browser/device claim until results are observed.
+
+Deployment consolidation: apps-script/ contains both generated private artifacts. docs/index.html is the only active public demo; /next/ redirects. No legacy runtime fallback.
