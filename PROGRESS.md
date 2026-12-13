@@ -21,3 +21,7 @@ No live workbook, credentials, deployment, or real Gemini requests are part of t
 - Adapted latest FINORA workspace and preference isolation pattern (reference commit 138b0054ef597cd30f2cf9dc495edbdc45f4e00d). Compact mobile header; bottom-sheet Find / Ask and Quick Add; opt-in static companion shortcut, independent processing motion and local next-action preference. No new animated character, new sheet or automatic AI calls.
 - Removed duplicate inline Ask cards; preserved manual capture and configuration gates. Added keyboard result navigation and dialog focus restoration. Private bundle regenerated.
 - Added preference/priority checks. Browser and live Apps Script verification still pending.
+
+## Architecture direction — Google-native, value-first
+- Accepted decision: [ADR-001](docs/architecture/ADR-001-google-native-pilot.md) and [30-day product pilot](docs/architecture/PRODUCT-PILOT.md).
+- Main contains hardened staging mutations, preliminary modular contracts/ports and revision/history groundwork. The new frontend/runtime is not yet integrated or deployed; keep existing pilot as rollback. Actual Shortcut transport, strict typecheck, build/CI and live workbook acceptance are still open.
