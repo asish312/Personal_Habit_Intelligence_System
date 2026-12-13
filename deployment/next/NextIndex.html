@@ -26,9 +26,12 @@ body{background:radial-gradient(ellipse at 80% 0,#233249 0,transparent 42%),radi
 .brief-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}.brief-intro{display:grid;gap:10px}.hero-copy{color:var(--muted);font-size:14px}.coverage-orbit{width:142px;height:142px;display:grid;place-items:center;border:0;border-radius:50%;padding:9px;background:conic-gradient(var(--signal) var(--coverage),#ffffff12 0);box-shadow:0 0 35px #8ce1c51a}.orbit-center{width:100%;height:100%;border-radius:50%;background:var(--panel);display:grid;place-content:center;gap:2px}.orbit-center strong{font-size:25px;line-height:1.1}.orbit-center small{font-size:12px}.next-action{border-top:1px solid var(--line);padding-top:15px}.next-action button{border-color:var(--accent)}
 .metric{position:relative;gap:4px;padding:14px;background:linear-gradient(150deg,#ffffff06,transparent),#080e16;min-height:112px;align-content:center}.metric[data-recorded=true]{border-left:3px solid var(--signal)}.metric-label{font-size:13px;color:var(--muted)}.metric strong{font-variant-numeric:tabular-nums;line-height:1.3;font-size:22px}.metric[data-recorded=false] strong{font-size:16px;color:var(--muted)}.history-panel .record:last-child{border:0}.record.task{gap:12px}.record.task small{font-size:11px;color:var(--muted)}
 .nav-link{display:flex;align-items:center;justify-content:center;gap:9px}.nav-link svg{flex:none}.nav-link[aria-current=page] svg{filter:drop-shadow(0 0 7px #e6c99c55)}.evidence-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.evidence-day{min-height:44px;padding:5px;font-size:12px;color:var(--muted)}.evidence-day[data-observed=true]{color:var(--signal);background:#8ce1c515;border-color:#8ce1c559}.ask-result{border-color:#b4a4e775}.workspace{display:grid;gap:12px}.result{align-items:center}.result small{max-width:42%;overflow-wrap:anywhere;text-align:right;flex:0 1 auto}.feedback:empty{min-height:0}.feedback:not(:empty){padding:6px 0}button{transition:background .15s,border-color .15s,box-shadow .15s}button:active:not(:disabled){box-shadow:0 0 0 3px #8ce1c52a}.metric:hover:not(:disabled),.result:hover:not(:disabled){background:#8ce1c511}
-@media(min-width:1024px){#app{padding:22px 28px 100px calc(var(--nav-width) + 38px)}nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:var(--nav-width);flex-direction:column;justify-content:flex-start;align-items:stretch;padding:100px 12px 18px;background:#0b111a;border-top:0;border-right:1px solid var(--line);gap:8px}nav button{flex:0 0 auto;justify-content:flex-start;text-align:left;padding:12px;min-height:52px}nav::before{content:'YOUR SPACE';position:absolute;top:39px;left:25px;color:var(--muted);font-size:11px;letter-spacing:.18em}.floating{bottom:24px}.today-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.today-grid>.brief{grid-column:1/-1}.today-grid .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.today-grid .history-panel{max-height:620px;overflow:auto}.date-ribbon{max-width:560px}.evidence-map{grid-template-columns:repeat(14,minmax(0,1fr))}}
+@media(min-width:1024px){#app{padding:22px 28px 100px calc(var(--nav-width) + 38px)}nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:var(--nav-width);flex-direction:column;justify-content:flex-start;align-items:stretch;padding:100px 12px 18px;background:#0b111a;border-top:0;border-right:1px solid var(--line);gap:8px}nav button{flex:0 0 auto;justify-content:flex-start;text-align:left;padding:12px;min-height:52px}nav::before{content:'YOUR SPACE';position:absolute;top:39px;left:25px;color:var(--muted);font-size:11px;letter-spacing:.18em}.floating{bottom:24px}.today-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.today-grid>.brief{grid-column:1/-1}.today-grid .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.today-grid .history-panel{max-height:620px;overflow:auto}.date-ribbon{max-width:560px} .evidence-map{max-width:700px}}
 @media(max-width:650px){.brand{gap:7px}.brand-mark{width:32px;height:32px;font-size:24px}.brand strong{font-size:16px}.brand small{font-size:9px;padding:3px 6px}.tagline{font-size:10px}.top{padding:4px 0 12px;align-items:flex-start}.top-actions{gap:4px}.top-actions button{font-size:12px;padding:7px 8px}.scopebar{margin:12px 0 8px}.scopebar input{font-size:13px;max-width:132px;padding:6px}.scopebar button{padding:7px}.date-ribbon{gap:3px}.date-pill{min-height:48px}.brief-overview{gap:12px}.coverage-orbit{width:100px;height:100px;padding:6px}.orbit-center strong{font-size:19px}.orbit-center small{font-size:10px}.brief h1{font-size:27px}.hero-copy{font-size:12px}.nav-link{flex-direction:column;gap:2px;min-height:52px}.nav-link svg{width:20px;height:20px}.floating{bottom:calc(86px + env(safe-area-inset-bottom))}.metric strong{font-size:20px}.evidence-day{padding:4px;font-size:11px}.brief{padding:17px}}
 @media(max-width:360px){.brand-mark{display:none}.brief h1{font-size:24px}.coverage-orbit{width:88px;height:88px}.brand small{font-size:8px}.scope-label strong{font-size:15px}}
+
+.page-intro{background:radial-gradient(ellipse at 90% 0,#37536155,transparent 65%),var(--panel);padding:28px}.page-intro .primary{justify-self:start}.desk-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}.task-info{display:grid;gap:4px;min-width:0}.task-info strong{font-weight:550}.task-info small{color:var(--muted)}.journal-intro{min-height:150px;align-content:center}.reflection{line-height:1.75}.calendar-label{font-size:11px;text-align:center;color:var(--muted);padding:6px 0}.date-shell[hidden]{display:none}.coverage-orbit:hover{box-shadow:0 0 40px #8ce1c53a}.page-intro h1{max-width:760px}
+@media(max-width:650px){.page-intro{padding:18px}.desk-grid{grid-template-columns:1fr}.task-info strong{font-size:14px}}
 </style></head><body><div id="app"><noscript>YUTORI requires JavaScript.</noscript></div><script>// Generated from src/ by scripts/build-next.mjs. Do not edit.
 (function(){
 const factories=Object.create(null),modules=Object.create(null),active=new Set();
@@ -602,35 +605,49 @@ return Object.freeze({});
 });
 define("src/frontend/pages/journal/index.mjs",function(load){
 const { el,button } = load("src/frontend/shared/ui/index.mjs");
+const { formatDay } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture */
 function journalPage(snapshot,capture){
-  const page=el('section','','panel');page.append(el('h1','Journal'));
-  for(const a of snapshot.activities.filter(a=>a.type==='TEXT')){
-    page.append(el('h2',a.name),el('p',a.value===null||a.value===''?'Nothing recorded yet.':String(a.value),'reflection'));
-    const action=button('Write reflection',()=>capture(a.id));action.disabled=!snapshot.writesEnabled||snapshot.day>snapshot.today;page.append(action);
-  }
-  return page;
+ const page=el('div','','page'),header=el('section','','panel page-intro journal-intro');header.append(el('span',formatDay(snapshot.day,{dateStyle:'long'}),'eyebrow'),el('h1','A quiet space for reflection.'),el('p','Write what you want to remember, not what you think you should have done.','hero-copy'));page.append(header);
+ const activities=snapshot.activities.filter(a=>a.type==='TEXT');
+ for(const a of activities){
+  const panel=el('section','','panel');panel.append(el('h2',a.name),el('p',a.value===null||a.value===''?'Nothing recorded yet.':String(a.value),'reflection'));
+  const action=button(a.count?'Add another reflection':'Write reflection',()=>capture(a.id),'primary');action.disabled=!snapshot.writesEnabled||snapshot.day>snapshot.today;panel.append(action,el('p','Latest accepted entry for this date. Earlier observations remain in Today.','sub'));page.append(panel);
+ }
+ if(!activities.length)page.append(el('section','No text activity enabled. Configure one in Activity_Config when needed.','panel'));
+ return page;
 }
-
 
 return Object.freeze({journalPage});
 });
 define("src/frontend/pages/life/index.mjs",function(load){
 const { el,button } = load("src/frontend/shared/ui/index.mjs");
+const { formatDay } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} add @param {(id:string,status:'OPEN'|'COMPLETED',revision:string)=>void} toggle */
 function lifePage(snapshot,add,toggle){
-  const page=el('section','','panel');page.append(el('h1','Life Desk'));
-  const create=button('New commitment',add,'primary');create.disabled=!snapshot.writesEnabled||!snapshot.tasksEnabled;page.append(create);
-  for(const t of snapshot.tasks){
-    const row=el('div','','record task');row.append(el('span',t.title+' · '+(t.date||'Backlog')));
-    const next=t.status==='OPEN'?'COMPLETED':'OPEN';
-    if(t.status==='OPEN'||t.status==='COMPLETED'){const action=button(next==='OPEN'?'Reopen':'Complete',()=>toggle(t.id,next,t.revision));action.disabled=!snapshot.writesEnabled||!snapshot.tasksEnabled;row.append(action);}else row.append(el('small',t.status));
-    page.append(row);
+ const page=el('div','','page'),header=el('section','','panel page-intro');
+ header.append(el('span','LIFE DESK','eyebrow'),el('h1','Make room for what matters.'),el('p','One responsibility at a time.','sub'));
+ const create=button('New commitment',add,'primary');create.disabled=!snapshot.writesEnabled||!snapshot.tasksEnabled;header.append(create);page.append(header);
+ const due=snapshot.tasks.filter(t=>t.status==='OPEN'&&t.date&&t.date<=snapshot.day),
+  later=snapshot.tasks.filter(t=>t.status==='OPEN'&&(!t.date||t.date>snapshot.day)),
+  completed=snapshot.tasks.filter(t=>t.status==='COMPLETED'),
+  other=snapshot.tasks.filter(t=>!['OPEN','COMPLETED'].includes(t.status));
+ const groups=[{title:'Due by selected date',rows:due},{title:'Upcoming & backlog',rows:later},{title:'Completed in scope',rows:completed},{title:'Other statuses',rows:other}];
+ const grid=el('div','','desk-grid');
+ for(const group of groups){
+  if(group.title==='Other statuses'&&!group.rows.length)continue;
+  const panel=el('section','','panel');panel.append(el('h2',group.title+' · '+group.rows.length));
+  for(const t of group.rows){
+   const row=el('div','','record task'),info=el('div','','task-info');info.append(el('strong',t.title),el('small',(t.date?formatDay(t.date,{month:'short',day:'numeric',year:'numeric'}):'Backlog')+(t.priority?' · '+t.priority:'')));
+   row.append(info);
+   if(t.status==='OPEN'||t.status==='COMPLETED'){const next=t.status==='OPEN'?'COMPLETED':'OPEN';const action=button(next==='OPEN'?'Reopen':'Complete',()=>toggle(t.id,next,t.revision));action.disabled=!snapshot.writesEnabled||!snapshot.tasksEnabled;row.append(action);}else row.append(el('small',t.status));
+   panel.append(row);
   }
-  if(!snapshot.tasks.length)page.append(el('p','No commitments in this scope.'));
-  return page;
+  if(!group.rows.length)panel.append(el('p','Nothing here in this scope.','sub'));
+  grid.append(panel);
+ }
+ page.append(grid);return page;
 }
-
 
 return Object.freeze({lifePage});
 });
@@ -640,22 +657,25 @@ const { el,field,button } = load("src/frontend/shared/ui/index.mjs");
 /** @param {Series} data @param {(day:string)=>void} openDay */
 function chart(data,openDay){
  const wrap=el('div','','chart'),values=data.points.flatMap(p=>p.value===null?[]:[p.value]);
- if(!values.length){wrap.append(el('p','No recorded values in this range.'));return wrap;}
- const low=Math.min(...values),high=Math.max(...values),span=high-low||1;
+ const low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):1,span=high-low||1;
  const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 200');svg.setAttribute('role','img');svg.setAttribute('aria-label','Observed values by date; gaps are missing observations.');
  /** @type {string[]} */let path=[];/** @type {string[][]} */const segments=[];
  data.points.forEach((point,i)=>{
   if(point.value===null){if(path.length)segments.push(path);path=[];return;}
-  const x=16+i*568/Math.max(1,data.points.length-1),y=178-(point.value-low)/span*150;
+  const x=66+i*518/Math.max(1,data.points.length-1),y=high===low?100:178-(point.value-low)/span*150;
   path.push((path.length?'L':'M')+x+' '+y);
   const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));dot.setAttribute('r','3.5');dot.setAttribute('fill','currentColor');const title=document.createElementNS(ns,'title');title.textContent=point.date+': '+point.value+' '+data.unit;dot.append(title);svg.append(dot);
  });if(path.length)segments.push(path);
  for(const segment of segments){const line=document.createElementNS(ns,'path');line.setAttribute('d',segment.join(' '));line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');line.setAttribute('fill','none');svg.prepend(line);}
- wrap.append(svg,el('p',data.points[0].date+' — '+data.points.at(-1)?.date,'sub'));
+ if(values.length){
+  const ticks=high===low?[low]:[low,low+span/2,high];
+  for(const tick of ticks){const y=high===low?100:178-(tick-low)/span*150;const line=document.createElementNS(ns,'line');line.setAttribute('x1','66');line.setAttribute('x2','584');line.setAttribute('y1',String(y));line.setAttribute('y2',String(y));line.setAttribute('stroke','currentColor');line.setAttribute('opacity','.18');svg.prepend(line);const label=document.createElementNS(ns,'text');label.setAttribute('x','56');label.setAttribute('y',String(y+4));label.setAttribute('text-anchor','end');label.setAttribute('fill','currentColor');label.setAttribute('font-size','11');label.textContent=tick.toLocaleString(undefined,{maximumFractionDigits:1});svg.append(label);}
+  wrap.append(svg,el('p',data.points[0].date+' — '+data.points.at(-1)?.date+' · '+data.unit+' · observed range','sub'));
+ }else wrap.append(el('p','No recorded values in this range.','notice'));
  const stats=el('div','','signal-strip');
  for(const [label,value] of [['Coverage',data.observedDays+' / '+data.points.length],['Observed mean',data.mean===null?'—':data.mean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit],['Range',data.minimum===null?'—':data.minimum+' – '+data.maximum]]){const item=el('div');item.append(el('strong',value),el('small',label));stats.append(item);}
  wrap.append(stats);
- const map=el('div','','evidence-map');map.setAttribute('aria-label','Recorded date coverage');for(const point of data.points){const day=button(point.date.slice(-2),()=>openDay(point.date),'evidence-day');day.dataset.observed=String(point.value!==null);day.title=point.date+' · '+(point.value===null?'Not recorded':String(point.value)+' '+data.unit);day.setAttribute('aria-label',day.title);map.append(day);}wrap.append(el('h2','Evidence calendar'),el('p','Filled dates contain recorded values. Select a date to inspect its records.','sub'),map);
+ const map=el('div','','evidence-map');map.setAttribute('aria-label','Recorded date coverage');for(const label of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])map.append(el('span',label,'calendar-label'));const offset=(new Date(data.points[0].date+'T12:00:00Z').getUTCDay()+6)%7;for(let i=0;i<offset;i++)map.append(el('span'));for(const point of data.points){const day=button(point.date.slice(-2),()=>openDay(point.date),'evidence-day');day.dataset.observed=String(point.value!==null);day.title=point.date+' · '+(point.value===null?'Not recorded':String(point.value)+' '+data.unit);day.setAttribute('aria-label',day.title);map.append(day);}wrap.append(el('h2','Evidence calendar'),el('p','Filled dates contain recorded values. Select a date to inspect its records.','sub'),map);
  const week=data.points.slice(-7),previous=data.points.slice(-14,-7);
  const recorded=week.flatMap(p=>p.value===null?[]:[p.value]),prior=previous.flatMap(p=>p.value===null?[]:[p.value]);
  const review=el('section','','panel');review.append(el('span','WEEKLY REVIEW · SELECTED ACTIVITY','eyebrow'),el('h2','Evidence from your last seven days'),el('p',recorded.length+' of '+week.length+' days recorded. Missing dates are not treated as zero.','sub'));
@@ -687,18 +707,21 @@ define("src/frontend/pages/settings/index.mjs",function(load){
 const { el,button,field } = load("src/frontend/shared/ui/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/preferences/index.mjs').Preferences} prefs @param {(patch:Partial<import('../../shared/preferences/index.mjs').Preferences>)=>void} change @param {()=>void} reconcile @param {()=>void} gemini */
 function settingsPage(snapshot,prefs,change,reconcile,gemini){
- const page=el('section','','panel');page.append(el('h1','App Settings'),el('h2','Companion & life priorities'),el('p','Device preferences never enable server-side AI or writes.','sub'));
+ const page=el('div','','page'),header=el('section','','panel page-intro');header.append(el('span','YOUR SPACE','eyebrow'),el('h1','Settings'),el('p','Preferences on this device do not change the workbook or enable AI.','sub'));page.append(header);
+ const grid=el('div','','desk-grid'),appearance=el('section','','panel'),life=el('section','','panel'),data=el('section','','panel');
+ appearance.append(el('h2','Appearance'),el('p','Quiet by design.','sub'));
  const motion=button('Motion: '+(prefs.motion?'On':'Off'),()=>change({motion:!prefs.motion}));motion.setAttribute('aria-pressed',String(prefs.motion));
+ const theme=button('Theme: '+prefs.theme,()=>change({theme:prefs.theme==='obsidian'?'moonstone':'obsidian'}));appearance.append(theme,motion);
+ life.append(el('h2','Life & companion'),el('p','Choose whether the next step should focus on commitments or observations.','sub'));
  const companion=button('Floating companion: '+(prefs.companion?'Shown when available':'Hidden'),()=>change({companion:!prefs.companion}));companion.setAttribute('aria-pressed',String(prefs.companion));
- const theme=button('Theme: '+prefs.theme,()=>change({theme:prefs.theme==='obsidian'?'moonstone':'obsidian'})),priority=el('select');
+ const priority=el('select');
  for(const [key,label] of [['balanced','Balanced'],['commitments','Commitments only'],['rhythm','Rhythm first'],['off','No prompt']]){const option=el('option',label);option.value=key;priority.append(option);}priority.value=prefs.priority;
- priority.addEventListener('change',()=>{if(priority.value==='balanced'||priority.value==='commitments'||priority.value==='rhythm'||priority.value==='off')change({priority:priority.value});});
- page.append(motion,companion,theme,field('Next-action preference',priority),el('h2','Data & intelligence'),el('p','Mode: '+snapshot.mode+' · writes '+(snapshot.writesEnabled?'enabled':'disabled')+' · AI '+(snapshot.ai?'enabled':'disabled')));
- const review=button('Gemini draft inbox',gemini,'primary');page.append(review,el('p','Review Gemini drafts in your existing Manual_Entry tab. Nothing is accepted automatically.','sub'));
- if(snapshot.mode==='live'){const inbox=button('Process READY manual inbox',reconcile);inbox.disabled=!snapshot.writesEnabled;page.append(inbox);}
- return page;
+ priority.addEventListener('change',()=>{if(priority.value==='balanced'||priority.value==='commitments'||priority.value==='rhythm'||priority.value==='off')change({priority:priority.value});});life.append(field('Next-action preference',priority),companion);
+ data.append(el('h2','Data & intelligence'),el('p','Mode: '+snapshot.mode+' · writes '+(snapshot.writesEnabled?'enabled':'disabled')+' · AI '+(snapshot.ai?'enabled':'disabled'),'notice'));
+ const review=button('Gemini draft inbox',gemini);data.append(review,el('p','Optional. Review drafts from the existing Manual_Entry tab before they become records.','sub'));
+ if(snapshot.mode==='live'){const inbox=button('Process READY manual inbox',reconcile);inbox.disabled=!snapshot.writesEnabled;data.append(inbox);}
+ grid.append(appearance,life,data);page.append(grid);return page;
 }
-
 
 return Object.freeze({settingsPage});
 });

@@ -3,22 +3,25 @@ import { el,field,button } from '../../shared/ui/index.mjs';
 /** @param {Series} data @param {(day:string)=>void} openDay */
 function chart(data,openDay){
  const wrap=el('div','','chart'),values=data.points.flatMap(p=>p.value===null?[]:[p.value]);
- if(!values.length){wrap.append(el('p','No recorded values in this range.'));return wrap;}
- const low=Math.min(...values),high=Math.max(...values),span=high-low||1;
+ const low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):1,span=high-low||1;
  const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 200');svg.setAttribute('role','img');svg.setAttribute('aria-label','Observed values by date; gaps are missing observations.');
  /** @type {string[]} */let path=[];/** @type {string[][]} */const segments=[];
  data.points.forEach((point,i)=>{
   if(point.value===null){if(path.length)segments.push(path);path=[];return;}
-  const x=16+i*568/Math.max(1,data.points.length-1),y=178-(point.value-low)/span*150;
+  const x=66+i*518/Math.max(1,data.points.length-1),y=high===low?100:178-(point.value-low)/span*150;
   path.push((path.length?'L':'M')+x+' '+y);
   const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));dot.setAttribute('r','3.5');dot.setAttribute('fill','currentColor');const title=document.createElementNS(ns,'title');title.textContent=point.date+': '+point.value+' '+data.unit;dot.append(title);svg.append(dot);
  });if(path.length)segments.push(path);
  for(const segment of segments){const line=document.createElementNS(ns,'path');line.setAttribute('d',segment.join(' '));line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');line.setAttribute('fill','none');svg.prepend(line);}
- wrap.append(svg,el('p',data.points[0].date+' — '+data.points.at(-1)?.date,'sub'));
+ if(values.length){
+  const ticks=high===low?[low]:[low,low+span/2,high];
+  for(const tick of ticks){const y=high===low?100:178-(tick-low)/span*150;const line=document.createElementNS(ns,'line');line.setAttribute('x1','66');line.setAttribute('x2','584');line.setAttribute('y1',String(y));line.setAttribute('y2',String(y));line.setAttribute('stroke','currentColor');line.setAttribute('opacity','.18');svg.prepend(line);const label=document.createElementNS(ns,'text');label.setAttribute('x','56');label.setAttribute('y',String(y+4));label.setAttribute('text-anchor','end');label.setAttribute('fill','currentColor');label.setAttribute('font-size','11');label.textContent=tick.toLocaleString(undefined,{maximumFractionDigits:1});svg.append(label);}
+  wrap.append(svg,el('p',data.points[0].date+' — '+data.points.at(-1)?.date+' · '+data.unit+' · observed range','sub'));
+ }else wrap.append(el('p','No recorded values in this range.','notice'));
  const stats=el('div','','signal-strip');
  for(const [label,value] of [['Coverage',data.observedDays+' / '+data.points.length],['Observed mean',data.mean===null?'—':data.mean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit],['Range',data.minimum===null?'—':data.minimum+' – '+data.maximum]]){const item=el('div');item.append(el('strong',value),el('small',label));stats.append(item);}
  wrap.append(stats);
- const map=el('div','','evidence-map');map.setAttribute('aria-label','Recorded date coverage');for(const point of data.points){const day=button(point.date.slice(-2),()=>openDay(point.date),'evidence-day');day.dataset.observed=String(point.value!==null);day.title=point.date+' · '+(point.value===null?'Not recorded':String(point.value)+' '+data.unit);day.setAttribute('aria-label',day.title);map.append(day);}wrap.append(el('h2','Evidence calendar'),el('p','Filled dates contain recorded values. Select a date to inspect its records.','sub'),map);
+ const map=el('div','','evidence-map');map.setAttribute('aria-label','Recorded date coverage');for(const label of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])map.append(el('span',label,'calendar-label'));const offset=(new Date(data.points[0].date+'T12:00:00Z').getUTCDay()+6)%7;for(let i=0;i<offset;i++)map.append(el('span'));for(const point of data.points){const day=button(point.date.slice(-2),()=>openDay(point.date),'evidence-day');day.dataset.observed=String(point.value!==null);day.title=point.date+' · '+(point.value===null?'Not recorded':String(point.value)+' '+data.unit);day.setAttribute('aria-label',day.title);map.append(day);}wrap.append(el('h2','Evidence calendar'),el('p','Filled dates contain recorded values. Select a date to inspect its records.','sub'),map);
  const week=data.points.slice(-7),previous=data.points.slice(-14,-7);
  const recorded=week.flatMap(p=>p.value===null?[]:[p.value]),prior=previous.flatMap(p=>p.value===null?[]:[p.value]);
  const review=el('section','','panel');review.append(el('span','WEEKLY REVIEW · SELECTED ACTIVITY','eyebrow'),el('h2','Evidence from your last seven days'),el('p',recorded.length+' of '+week.length+' days recorded. Missing dates are not treated as zero.','sub'));

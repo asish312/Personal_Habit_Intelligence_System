@@ -25,3 +25,6 @@ Branch policy: keep main; obsolete branches need manual archive/delete (connecto
 
 ## Simplified base trial
 - One existing workbook only; Gemini draft review reuses Manual_Entry and existing Control_Center flags. No separate workbook or draft tab. Starter workbook recommendation superseded. Keep existing historical data/formulas, deploy manual capture and charts first. No new automation enabled.
+
+## Quiet Observatory UI
+- Adaptive desktop rail and mobile navigation; date ribbon; evidence-based coverage orbit; ranked Find and explicit Ask handoff; observed chart axes and calendar drill-down; calmer Life Desk, Journal and Settings. No workbook/schema change. Presentation, source parity and browser smoke acceptance tracked in CI.

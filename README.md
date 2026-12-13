@@ -27,3 +27,5 @@ Google Apps Script + private Google Sheets, shared runtime contracts and checked
 [GNU GPL-3.0-only](LICENSE).
 
 Web-first pilot: [Gemini draft workflow](docs/GEMINI_DRAFT_WORKFLOW.md). Reuse the existing Manual_Entry tab for optional direct/scheduled Gemini proposals; owner review is required. First deploy the original workbook with Gemini disabled. iPhone Shortcuts is intentionally deferred.
+
+Explore [Quiet Observatory UI](docs/UI_EXPERIENCE.md) and the [interactive demo](https://asish312.github.io/YUTORI/next/).
