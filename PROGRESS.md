@@ -44,3 +44,9 @@ Maintain this file with implementation commits, test results, known gaps and mig
 - Added owner-only Apps Script modules, private HTML build script, explicit staging setup guard, validated manual entry/task/inbox endpoints and optional Gemini capture with expiring server-held proposals. This is an additive legacy staging adapter, not the final five-tab migration.
 - Public preview rule assertions: 12 passed against committed JS in isolated execution. Earlier local core suite: 10 passed on rerun; new committed backend test file added. Device/browser integration, formula parity, Apps Script/Gemini and Pages publication remain unverified.
 - No private workbook, personal data or API keys committed. No live deployments or migrations performed. 
+
+## Staging deployment readiness review (2026-12-13)
+- Uploaded legacy workbook reopened: 17 tabs, required legacy headers match, 26 Raw_Events, 2 commitments, 13 submitted Manual_Entry rows, no duplicate nonblank raw idempotency keys. Formula parity remains open.
+- Added staging-only guard, safe setup and read-only validateStagingWorkbook; owner-only manifest. Setup disables writes/AI/legacy commands and removes legacy 1 kg target. No live sheet changed.
+- Branch review: main active; feat/phis-v1-foundation has 46 unique commits (tip da7df002f6173658dfae854dfa60e9aea3d56027), license-gpl-v3 has 2 (tip 94a241e4a2a05bbe2b65114c562c5df16aeba5ff). Preserve tips before deletion. Target sole branch master; connector cannot rename/delete refs. No new branch created.
+- Private staging setup only; no production certification. See docs/DEPLOYMENT.md.
