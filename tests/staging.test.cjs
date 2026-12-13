@@ -10,9 +10,9 @@ for(const [name,header] of Object.entries(H)){
 const config=sheets.Control_Center.data;
 for(const [k,v] of Object.entries({SYSTEM_ENABLED:true,DRY_RUN_MODE:false,GEMINI_ENABLED:true,FEATURE_TASKS_FOCUS_ENABLED:true,TIME_ZONE:"Asia/Kolkata",SCHEMA_VERSION:"1.0.0",FEATURE_HEALTH_METRICS_ENABLED:true}))config.push([k,v]);
 sheets.Activity_Config.data.push(["WEIGHT_CHECK","HEALTH","Weight",true,0,1440,"1,2,3,4,5,6,7",1,"KG",0,"NORMAL","FEATURE_HEALTH_METRICS_ENABLED",1,"v1"]);
-const props={OWNER_EMAIL:"owner@example.test",WORKBOOK_ID:"synthetic",STAGING_ONLY:"TRUE"};let id=0,active="owner@example.test";
-const api={PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>{props[k]=v}})},Session:{getActiveUser:()=>({getEmail:()=>active}),getScriptTimeZone:()=>"Asia/Kolkata"},SpreadsheetApp:{openById:()=>({getSheetByName:n=>sheets[n],getSpreadsheetTimeZone:()=>"Asia/Kolkata"}),flush(){}},Utilities:{formatDate:()=>"2026-12-13",getUuid:()=>`test-uuid-${++id}`},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},console:{log(){}}};
-const app=new Function(...Object.keys(api),src+"\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture};")(...Object.values(api));
+const props={OWNER_EMAIL:"owner@example.test",WORKBOOK_ID:"synthetic",STAGING_ONLY:"TRUE"};let id=0,active="owner@example.test";const cache=new Map();
+const api={CacheService:{getUserCache:()=>({get:k=>cache.get(k)??null})},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>{props[k]=v}})},Session:{getActiveUser:()=>({getEmail:()=>active}),getScriptTimeZone:()=>"Asia/Kolkata"},SpreadsheetApp:{openById:()=>({getSheetByName:n=>sheets[n],getSpreadsheetTimeZone:()=>"Asia/Kolkata"}),flush(){}},Utilities:{formatDate:()=>"2026-12-13",getUuid:()=>`test-uuid-${++id}`},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},console:{log(){}}};
+const app=new Function(...Object.keys(api),src+"\nreturn {prepareStagingWorkbook,validateStagingWorkbook,saveActivity,saveTask,setTaskStatus,getState,reconcileInbox,proposeCapture,confirmOperations};")(...Object.values(api));
 const set=(k,v)=>{config.find(r=>r[0]===k)[1]=v};
 app.prepareStagingWorkbook();let report=app.validateStagingWorkbook();
 assert.equal(report.ok,true);assert.equal(report.writesEnabled,false);assert.equal(report.aiEnabled,false);assert.equal(report.configuredActivities,5);
@@ -26,6 +26,13 @@ const task=app.saveTask({id:"test-task-01",title:"Synthetic task",date:"2026-12-
 app.setTaskStatus(task.id,"COMPLETED");assert.equal(app.getState().tasks.find(t=>t.id===task.id).status,"COMPLETED");
 app.setTaskStatus(task.id,"OPEN");assert.equal(app.getState().tasks.find(t=>t.id===task.id).status,"OPEN");
 assert.throws(()=>app.proposeCapture("test"));
+assert.equal(app.getState().writesEnabled,true);
+set("GEMINI_ENABLED",true);set("AI_CAPTURE_ENABLED",true);props.GEMINI_API_KEY="synthetic-not-a-real-key";
+cache.set('proposal:task-proposal-1',JSON.stringify({id:'task-proposal-1',action:'task',title:'Batch commitment',date:'2026-12-13'}));
+const receipt=app.confirmOperations(['task-proposal-1','missing-proposal']);assert.equal(receipt.results[0].ok,true);assert.equal(receipt.results[1].ok,false);
+assert.equal(app.confirmOperations(['task-proposal-1']).results[0].receipt.duplicate,true);
+assert.throws(()=>app.confirmOperations(['task-proposal-1','task-proposal-1']));
+assert.throws(()=>app.confirmOperations([]));set("AI_CAPTURE_ENABLED",false);assert.throws(()=>app.confirmOperations(['task-proposal-1']));
 active="other@example.test";assert.throws(()=>app.getState());
 active="owner@example.test";props.STAGING_ONLY="FALSE";assert.throws(()=>app.getState());
-console.log("15 simulated staging assertions passed");
+console.log("Simulated staging and batch receipt assertions passed");
