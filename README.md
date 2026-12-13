@@ -25,3 +25,5 @@ Google Apps Script + private Google Sheets, shared runtime contracts and checked
 ## License
 
 [GNU GPL-3.0-only](LICENSE).
+
+Web-first pilot: [Gemini draft workflow](docs/GEMINI_DRAFT_WORKFLOW.md). Use the separate draft sheet for direct/scheduled Gemini proposals; owner review is required. iPhone Shortcuts is intentionally deferred.

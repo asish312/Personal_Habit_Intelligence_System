@@ -17,3 +17,8 @@
 Live owner authorization and workbook compatibility; actual iPhone/Safari; measured latency; source/aggregation versioning and formula parity; correction and recovery; real Gemini; recurring schedules and automatic capture. The 30-day pilot is the product value gate. No private workbook was modified and no real deployment or provider call was made.
 
 Branch policy: keep main; obsolete branches need manual archive/delete (connector has no delete-ref operation). Preserve their unique history first.
+
+## Web-first release update
+- All enabled activity definitions available in Quick Add; searchable/filterable daily observations, auditable exclusion (VOIDED), weekly descriptive comparison, separate Gemini draft review and explicit approval.
+- Source evidence retained and draft revision checked. Single-range row patches and blank-number rejection. No external schedule installed or live workbook migration performed.
+- Starter spreadsheets supplied separately to owner. Google Sheets conversion, live deployment and actual account authorization remain acceptance gates. Shortcuts deferred.

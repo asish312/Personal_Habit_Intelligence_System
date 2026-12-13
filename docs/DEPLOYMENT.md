@@ -78,3 +78,6 @@ Keep `main` as the sole active branch and Pages source (`main /docs`). On 2026-1
 ## Mobile workspace
 
 The compact header Find / Ask opens a keyboard-aware bottom sheet on phones and a centered dialog on desktop. Ctrl/Cmd+K toggles it; Escape closes when idle, arrow keys navigate Find results and Enter activates a result without invoking AI. Quick Add opens available manual capture types or optional Ask. App Settings → Companion & life priorities controls browser-local floating shortcut (off by default), assistant processing motion and next-action preference. Neither local preference nor visible shortcut overrides server-side AI or write flags. Actual Safari keyboard, focus, safe-area and touch acceptance remain open.
+
+## Web-first pilot: external Gemini drafts
+See [Gemini draft workflow](GEMINI_DRAFT_WORKFLOW.md). Use two separate native Google Sheets workbooks. The current private package includes the new correction and draft-review routes; redeploy matching source, gateway and HTML. Existing records are not migrated by this release. Row patching uses one range write, rejects formula targets, and script locks serialize YUTORI mutations; Google Sheets is not a transactional database. Direct outside edits can bypass these protections.

@@ -18,6 +18,15 @@ function chart(data){
  const stats=el('div','','signal-strip');
  for(const [label,value] of [['Coverage',data.observedDays+' / '+data.points.length],['Observed mean',data.mean===null?'—':data.mean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit],['Range',data.minimum===null?'—':data.minimum+' – '+data.maximum]]){const item=el('div');item.append(el('strong',value),el('small',label));stats.append(item);}
  wrap.append(stats);
+ const week=data.points.slice(-7),previous=data.points.slice(-14,-7);
+ const recorded=week.flatMap(p=>p.value===null?[]:[p.value]),prior=previous.flatMap(p=>p.value===null?[]:[p.value]);
+ const review=el('section','','panel');review.append(el('span','WEEKLY REVIEW · SELECTED ACTIVITY','eyebrow'),el('h2','Evidence from your last seven days'),el('p',recorded.length+' of '+week.length+' days recorded. Missing dates are not treated as zero.','sub'));
+ if(recorded.length>=4&&previous.length===7&&prior.length>=4){
+  const currentMean=recorded.reduce((a,b)=>a+b,0)/recorded.length,priorMean=prior.reduce((a,b)=>a+b,0)/prior.length,delta=currentMean-priorMean;
+  review.append(el('p','Observed daily mean: '+currentMean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit+' vs '+priorMean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit+' in the preceding week ('+prior.length+'/7 days).'));
+  review.append(el('p','Difference: '+(delta>0?'+':'')+delta.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit+'. This is descriptive evidence, not a judgment or a causal explanation.','sub'));
+ }else review.append(el('p',previous.length!==7?'Select a 30- or 90-day window to compare the previous week.':'Not enough observed days in both weeks for a useful comparison.','sub'));
+ wrap.append(review);
  const detail=el('details'),summary=el('summary','View daily evidence');detail.append(summary);
  for(const point of data.points)detail.append(el('p',point.date+' · '+(point.value===null?'Not recorded':point.value+' '+data.unit)+' · '+point.count+' records','record'));wrap.append(detail);return wrap;
 }

@@ -13,7 +13,7 @@ function patch_(t,row,obj){
   const start=Math.min(...targets.map(t=>t.col)),end=Math.max(...targets.map(t=>t.col));
   const range=t.s.getRange(row,start,1,end-start+1);
   if(range.getFormulas()[0].some(Boolean))throw Error('Write would overwrite a formula.');
-  const values=range.getValues()[0];for(const target of targets)values[target.col-start]=target.value;
+  const values=range.getValues()[0].map(ySafeCell_);for(const target of targets)values[target.col-start]=target.value;
   range.setValues([values]);
 }
 function context_(){const db=db_();const cfg=Object.fromEntries(table_(db,'Control_Center',['config_key','config_value']).rows.filter(r=>r.config_key).map(r=>[r.config_key,r.config_value]));const tz=String(cfg.TIME_ZONE||db.getSpreadsheetTimeZone());const today=Utilities.formatDate(new Date(),tz,'yyyy-MM-dd');return {db,cfg,tz,today,activities:yActivities_(table_(db,'Activity_Config',['activity_id','activity_name','input_type','aggregation_rule']).rows,cfg)};}

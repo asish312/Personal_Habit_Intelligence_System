@@ -80,7 +80,7 @@ function voidObservation_(id, reason) {
     const keys=['quality_status','payload_json'],cols=keys.map(k=>table.h.indexOf(k)+1),start=Math.min(...cols),end=Math.max(...cols);
     const range=table.s.getRange(row._row,start,1,end-start+1);
     if(range.getFormulas()[0].some(Boolean))throw Error('Write would overwrite a formula.');
-    const values=range.getValues()[0];
+    const values=range.getValues()[0].map(ySafeCell_);
     values[cols[0]-start]='VOIDED';
     values[cols[1]-start]=JSON.stringify({...payload,void:{reason,at:new Date().toISOString(),source:'OWNER_WEB'}});
     range.setValues([values]);SpreadsheetApp.flush();
