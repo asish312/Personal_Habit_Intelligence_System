@@ -12,3 +12,7 @@ declare function reconcileInbox():unknown;
 
 
 declare function rhythmEvidence_(activityId:string,end:string,days:number):unknown;
+
+declare function voidObservation_(id:string,reason:string):unknown;
+declare function listGeminiDrafts_():unknown;
+declare function approveGeminiDraft_(id:string,revision:string):unknown;

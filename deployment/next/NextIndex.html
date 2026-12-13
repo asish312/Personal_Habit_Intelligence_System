@@ -45,6 +45,9 @@ const snapshot = object({
 });
 const receipt = object({ id, duplicate: boolean });
 const logInput = object({ requestId: id, activityId: text(1, 64), date, value: scalar, notes: text(0, 1000) });
+const voidInput = object({id,reason:text(1,240)});
+const geminiDraft = object({id:text(8,100),activity:text(1,64),date,value:scalar,notes:text(0,1000),evidence:text(1,500),revision:text(1,12000)});
+const geminiDraftList = object({enabled:boolean,drafts:array(geminiDraft,50),invalid:count,accepted:count});
 const taskInput = object({ requestId: id, title: label, date: dayOrEmpty });
 const statusInput = object({ id, expectedRevision: text(0, 100), status });
 const proposalLog = object({ action: oneOf('log'), id, activity: text(1, 64), date, value: scalar, notes: text(0, 1000) });
@@ -64,6 +67,9 @@ const api = Object.freeze({
   'today.get': route(object({ day: nullable(date) }), snapshot),
   'observatory.get': route(historyInput,historyOutput),
   'capture.log': route(logInput, receipt),
+  'capture.void': route(voidInput, receipt),
+  'inbox.gemini.list': route(object({}),geminiDraftList),
+  'inbox.gemini.approve': route(object({id:text(8,100),revision:text(1,12000)}),receipt),
   'commitment.create': route(taskInput, receipt),
   'commitment.status': route(statusInput, object({ duplicate: boolean })),
   'intelligence.propose': route(object({ text: text(1, 2000), day: date }), object({ message: text(0, 500), operations: array(operation, 8) })),

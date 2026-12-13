@@ -1,6 +1,6 @@
 // Synthetic Apps Script adapter checks. No Google services or personal workbook.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const src=['Core','Repository','Service','Capture','Commitments','Today','Observatory','Inbox','AI','Setup'].map(n=>fs.readFileSync(path.join(__dirname,'../apps-script',n+'.gs'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(__dirname,'../deployment/next/Gateway.gs'),'utf8');
+const src=['Core','Repository','Service','Capture','Commitments','Today','Observatory','Inbox','GeminiInbox','AI','Setup'].map(n=>fs.readFileSync(path.join(__dirname,'../apps-script',n+'.gs'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(__dirname,'../deployment/next/Gateway.gs'),'utf8');
 const H={Control_Center:"config_key config_value data_type category description updated_at updated_by",Activity_Config:"activity_id domain activity_name enabled schedule_start_minute schedule_end_minute applicable_days target_value target_unit grace_period_minutes rest_day_policy feature_flag max_runs_per_day config_version notes",Raw_Events:"event_id idempotency_key occurred_at local_date event_type domain activity_id metric_code value_number value_text unit source source_record_id captured_at quality_status schema_version payload_json",Commitments:"task_id local_date title domain priority estimated_minutes actual_minutes status carried_forward_from source created_at updated_at notes",Manual_Entry:"entry_id local_date occurred_at event_type domain activity_id metric_code value_number value_text unit source notes validation_status validation_message submission_status linked_event_id updated_at"};
 const sheets={};
 for(const [name,header] of Object.entries(H)){
@@ -48,6 +48,15 @@ assert.equal(rpc('capture.log',command).data.duplicate,false);assert.equal(rpc('
 assert.equal(rpc('capture.log',{...command,value:5}).error.code,'CONFLICT');
 assert.equal(rpc('capture.log',{...command,extra:true}).error.code,'INVALID');
 assert.equal(rpc('observatory.get',{activityId:'READING',end:'2026-12-13',days:7}).data.points[6].value,20);
+const target=rpc('today.get',{day:null}).data.events.find(e=>e.value===0);
+assert.equal(rpc('capture.void',{id:target.id,reason:'Duplicate log'}).data.duplicate,false);
+assert.equal(rpc('capture.void',{id:target.id,reason:'Duplicate log'}).data.duplicate,true);
+assert.equal(rpc('capture.void',{id:target.id,reason:'Changed reason'}).error.code,'CONFLICT');
+assert.equal(rpc('today.get',{day:null}).data.events.some(e=>e.id===target.id),false);
+assert.equal(rpc('inbox.gemini.list',{}).data.enabled,false);
+props.GEMINI_INBOX_ENABLED='TRUE';props.GEMINI_INBOX_WORKBOOK_ID='synthetic';
+assert.equal(rpc('inbox.gemini.list',{}).error.code,'INVALID');
+delete props.GEMINI_INBOX_ENABLED;delete props.GEMINI_INBOX_WORKBOOK_ID;
 assert.equal(rpc('__proto__',{}).error.code,'INVALID');
 active="other@example.test";assert.equal(rpc('today.get',{day:null}).error.code,'UNAUTHORIZED');assert.throws(()=>app.getState());
 active="owner@example.test";props.STAGING_ONLY="FALSE";assert.throws(()=>app.getState());

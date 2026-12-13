@@ -60,3 +60,34 @@ function insertEvent_(c, input, source, id) {
 function saveActivity(input) {
   return mutation_('activity.save', c => insertEvent_(c, input, 'WEB_MANUAL', input.id));
 }
+
+/** Explicit owner correction: retain original row and request, exclude from all accepted projections.
+ * The contiguous quality/payload block is one Sheets range write; reject formula targets. */
+function voidObservation_(id, reason) {
+  return mutation_('activity.void', c => {
+    id=yRequestId_(id); reason=yText_(reason,240);
+    const table=eventTable_(c), row=table.rows.find(r=>r.event_id===id);
+    if(!row)throw Error('Unknown observation.');
+    if(row.quality_status==='VOIDED') {
+      let previous;try{previous=JSON.parse(row.payload_json);}catch(_){}
+      if(previous && previous.void && previous.void.reason===reason)return {ok:true,id,duplicate:true};
+      throw Error('Observation already used for another correction.');
+    }
+    if(row.quality_status!=='VALID'||String(row.source||'').startsWith('TEST'))throw Error('Invalid observation for correction.');
+    let payload;try{payload=JSON.parse(row.payload_json);}catch(_){throw Error('Invalid original observation payload.');}
+    if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('Invalid original observation payload.');
+    if(Object.prototype.hasOwnProperty.call(payload,'void'))throw Error('Invalid original correction metadata.');
+    const keys=['quality_status','payload_json'],cols=keys.map(k=>table.h.indexOf(k)+1),start=Math.min(...cols),end=Math.max(...cols);
+    const range=table.s.getRange(row._row,start,1,end-start+1);
+    if(range.getFormulas()[0].some(Boolean))throw Error('Write would overwrite a formula.');
+    const values=range.getValues()[0];
+    values[cols[0]-start]='VOIDED';
+    values[cols[1]-start]=JSON.stringify({...payload,void:{reason,at:new Date().toISOString(),source:'OWNER_WEB'}});
+    range.setValues([values]);SpreadsheetApp.flush();
+    return {ok:true,id,duplicate:false};
+  });
+}
+function captureReceiptByKey_(c,key) {
+  const row=eventTable_(c).rows.find(r=>r.idempotency_key===key);
+  return row?{id:String(row.event_id),status:String(row.quality_status)}:null;
+}

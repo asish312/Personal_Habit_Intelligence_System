@@ -35,14 +35,14 @@ function legacy(fn) {
     throw new Fault('UNAVAILABLE');
   }
 }
-/** @typedef {{getState:(day:string|null)=>unknown, saveActivity:(input:{id:string,activity:string,date:string,value:string|number,notes:string})=>unknown, saveTask:(input:{id:string,title:string,date:string})=>unknown, setTaskStatus:(id:string,status:'OPEN'|'COMPLETED',revision:string)=>unknown, proposeCapture:(text:string,day:string)=>unknown, confirmOperations:(ids:string[])=>unknown, reconcileInbox:()=>unknown, rhythmEvidence:(activityId:string,end:string,days:number)=>unknown}} LegacyServices */
+/** @typedef {{getState:(day:string|null)=>unknown, saveActivity:(input:{id:string,activity:string,date:string,value:string|number,notes:string})=>unknown, saveTask:(input:{id:string,title:string,date:string})=>unknown, setTaskStatus:(id:string,status:'OPEN'|'COMPLETED',revision:string)=>unknown, proposeCapture:(text:string,day:string)=>unknown, confirmOperations:(ids:string[])=>unknown, reconcileInbox:()=>unknown, voidObservation:(id:string,reason:string)=>unknown, listGeminiDrafts:()=>unknown, approveGeminiDraft:(id:string,revision:string)=>unknown, rhythmEvidence:(activityId:string,end:string,days:number)=>unknown}} LegacyServices */
 /** @param {LegacyServices} services @param {import('../../platform/gateway.mjs').Guard} guard @returns {import('../../composition/index.mjs').Dependencies} */
 export function legacyDependencies(services, guard) {
   return {
     guard,
     today: { readDay: day => normalizeSnapshot(legacy(()=>services.getState(day))) },
     observatory: { read: input => legacy(()=>services.rhythmEvidence(input.activityId,input.end,input.days)) },
-    capture: { append: input => receipt(legacy(()=>services.saveActivity({id:input.requestId,activity:input.activityId,date:input.date,value:input.value,notes:input.notes}))) },
+    capture: { append: input => receipt(legacy(()=>services.saveActivity({id:input.requestId,activity:input.activityId,date:input.date,value:input.value,notes:input.notes}))),voidObservation:input=>receipt(legacy(()=>services.voidObservation(input.id,input.reason))) },
     commitments: {
       create: input => receipt(legacy(()=>services.saveTask({id:input.requestId,title:input.title,date:input.date}))),
       setStatus: input => {const row=record(legacy(()=>services.setTaskStatus(input.id,input.status,input.expectedRevision)));if(row.ok!==true)throw new Error('Status not acknowledged');return {duplicate:row.duplicate===true};}
@@ -57,7 +57,7 @@ export function legacyDependencies(services, guard) {
         return {results:list(row.results).map(r=>{const v=record(r);return {id:v.id,ok:v.ok,receipt:v.ok===true?receipt(v.receipt):null,code:v.ok===true?null:typeof v.message==='string'&&/expired/i.test(v.message)?'EXPIRED':'REJECTED'};})};
       }
     },
-    inbox: { reconcile: ()=>legacy(()=>services.reconcileInbox()) }
+    inbox: { reconcile: ()=>legacy(()=>services.reconcileInbox()),listGemini:()=>legacy(()=>services.listGeminiDrafts()),approveGemini:input=>receipt(legacy(()=>services.approveGeminiDraft(input.id,input.revision))) }
   };
 }
 

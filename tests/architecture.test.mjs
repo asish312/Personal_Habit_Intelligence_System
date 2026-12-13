@@ -11,10 +11,10 @@ const audit=[],ledger=new Map();let allowed=true,limited=false,reads=0;
 const deps={
   guard:{authorize(){if(!allowed)throw new Fault('UNAUTHORIZED');},consume(){if(limited)throw new Fault('RATE_LIMITED');},id:()=> 'test-correlation-id',now:()=>1,log:x=>audit.push(x)},
   today:{readDay:()=>{reads++;return sample;}},
-  capture:{append:input=>{const prior=ledger.get(input.requestId);if(prior&&JSON.stringify(prior)!==JSON.stringify(input))throw new Fault('CONFLICT');ledger.set(input.requestId,input);return {id:input.requestId,duplicate:!!prior};}},
+  capture:{append:input=>{const prior=ledger.get(input.requestId);if(prior&&JSON.stringify(prior)!==JSON.stringify(input))throw new Fault('CONFLICT');ledger.set(input.requestId,input);return {id:input.requestId,duplicate:!!prior};},voidObservation:input=>({id:input.id,duplicate:false})},
   commitments:{create:()=>({id:'task-test-01',duplicate:false}),setStatus:()=>({duplicate:false})},
   intelligence:{propose:()=>({message:'Review',operations:[]}),confirm:ids=>({results:ids.map(id=>({id,ok:false,receipt:null,code:'EXPIRED'}))})},
-  inbox:{reconcile:()=>({accepted:0,rejected:0})},
+  inbox:{reconcile:()=>({accepted:0,rejected:0}),listGemini:()=>({enabled:false,drafts:[],invalid:0,accepted:0}),approveGemini:()=>{throw new Fault('FORBIDDEN');}},
   observatory:{read:input=>({activityId:input.activityId,unit:'MINUTES',aggregation:'SUM',points:Array.from({length:input.days},(_,i)=>({date:new Date(Date.parse(input.end+'T00:00:00Z')-(input.days-1-i)*86400000).toISOString().slice(0,10),value:i===0?0:i===1?20:null,count:i<2?1:0}))})}
 };
 const app=createApplication(deps);

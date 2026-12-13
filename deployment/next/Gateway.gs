@@ -24,7 +24,7 @@ function consume(route) {
 }
 function handle(/** @type {unknown} */ raw) {
   const app=createApplication(legacyDependencies({
-    getState,saveActivity,saveTask,setTaskStatus,proposeCapture,confirmOperations,reconcileInbox,rhythmEvidence:rhythmEvidence_
+    getState,saveActivity,saveTask,setTaskStatus,proposeCapture,confirmOperations,reconcileInbox,rhythmEvidence:rhythmEvidence_,voidObservation:voidObservation_,listGeminiDrafts:listGeminiDrafts_,approveGeminiDraft:approveGeminiDraft_
   },{
     authorize:()=>{let props;try{props=owner_();}catch(_){throw new Fault('UNAUTHORIZED');}if(props.getProperty('NEXT_UI_ENABLED')!=='TRUE'||props.getProperty('STAGING_ONLY')!=='TRUE')throw new Fault('FORBIDDEN');},
     consume,id:()=>Utilities.getUuid(),now:()=>Date.now(),
@@ -74,14 +74,14 @@ function legacy(fn) {
     throw new Fault('UNAVAILABLE');
   }
 }
-/** @typedef {{getState:(day:string|null)=>unknown, saveActivity:(input:{id:string,activity:string,date:string,value:string|number,notes:string})=>unknown, saveTask:(input:{id:string,title:string,date:string})=>unknown, setTaskStatus:(id:string,status:'OPEN'|'COMPLETED',revision:string)=>unknown, proposeCapture:(text:string,day:string)=>unknown, confirmOperations:(ids:string[])=>unknown, reconcileInbox:()=>unknown, rhythmEvidence:(activityId:string,end:string,days:number)=>unknown}} LegacyServices */
+/** @typedef {{getState:(day:string|null)=>unknown, saveActivity:(input:{id:string,activity:string,date:string,value:string|number,notes:string})=>unknown, saveTask:(input:{id:string,title:string,date:string})=>unknown, setTaskStatus:(id:string,status:'OPEN'|'COMPLETED',revision:string)=>unknown, proposeCapture:(text:string,day:string)=>unknown, confirmOperations:(ids:string[])=>unknown, reconcileInbox:()=>unknown, voidObservation:(id:string,reason:string)=>unknown, listGeminiDrafts:()=>unknown, approveGeminiDraft:(id:string,revision:string)=>unknown, rhythmEvidence:(activityId:string,end:string,days:number)=>unknown}} LegacyServices */
 /** @param {LegacyServices} services @param {import('../../platform/gateway.mjs').Guard} guard @returns {import('../../composition/index.mjs').Dependencies} */
 function legacyDependencies(services, guard) {
   return {
     guard,
     today: { readDay: day => normalizeSnapshot(legacy(()=>services.getState(day))) },
     observatory: { read: input => legacy(()=>services.rhythmEvidence(input.activityId,input.end,input.days)) },
-    capture: { append: input => receipt(legacy(()=>services.saveActivity({id:input.requestId,activity:input.activityId,date:input.date,value:input.value,notes:input.notes}))) },
+    capture: { append: input => receipt(legacy(()=>services.saveActivity({id:input.requestId,activity:input.activityId,date:input.date,value:input.value,notes:input.notes}))),voidObservation:input=>receipt(legacy(()=>services.voidObservation(input.id,input.reason))) },
     commitments: {
       create: input => receipt(legacy(()=>services.saveTask({id:input.requestId,title:input.title,date:input.date}))),
       setStatus: input => {const row=record(legacy(()=>services.setTaskStatus(input.id,input.status,input.expectedRevision)));if(row.ok!==true)throw new Error('Status not acknowledged');return {duplicate:row.duplicate===true};}
@@ -96,7 +96,7 @@ function legacyDependencies(services, guard) {
         return {results:list(row.results).map(r=>{const v=record(r);return {id:v.id,ok:v.ok,receipt:v.ok===true?receipt(v.receipt):null,code:v.ok===true?null:typeof v.message==='string'&&/expired/i.test(v.message)?'EXPIRED':'REJECTED'};})};
       }
     },
-    inbox: { reconcile: ()=>legacy(()=>services.reconcileInbox()) }
+    inbox: { reconcile: ()=>legacy(()=>services.reconcileInbox()),listGemini:()=>legacy(()=>services.listGeminiDrafts()),approveGemini:input=>receipt(legacy(()=>services.approveGeminiDraft(input.id,input.revision))) }
   };
 }
 
@@ -125,16 +125,20 @@ return Object.freeze({createApplication});
 });
 define("src/backend/modules/capture/index.mjs",function(load){
 const { api } = load("src/contracts/api.mjs");
-/** @typedef {{append:(input:import('../../../contracts/api.mjs').Input<'capture.log'>)=>unknown}} CapturePort */
+/** @typedef {{append:(input:import('../../../contracts/api.mjs').Input<'capture.log'>)=>unknown, voidObservation:(input:import('../../../contracts/api.mjs').Input<'capture.void'>)=>unknown}} CapturePort */
 /** @param {CapturePort} port */
 function captureRoutes(port) {
-  return { 'capture.log': /** @param {unknown} raw */ raw => {
-    const input = api['capture.log'].input(raw);
-    const result = port.append(input);
-    try { return api['capture.log'].output(result); } catch (_) { throw new Error('Invalid capture receipt'); }
-  }};
+  return {
+    'capture.log': /** @param {unknown} raw */ raw => {
+      const input=api['capture.log'].input(raw),result=port.append(input);
+      try{return api['capture.log'].output(result);}catch(_){throw new Error('Invalid capture receipt');}
+    },
+    'capture.void': /** @param {unknown} raw */ raw => {
+      const input=api['capture.void'].input(raw),result=port.voidObservation(input);
+      try{return api['capture.void'].output(result);}catch(_){throw new Error('Invalid correction receipt');}
+    }
+  };
 }
-
 
 return Object.freeze({captureRoutes});
 });
@@ -162,16 +166,24 @@ return Object.freeze({commitmentRoutes});
 });
 define("src/backend/modules/inbox/index.mjs",function(load){
 const { api } = load("src/contracts/api.mjs");
-/** @typedef {{reconcile:()=>unknown}} InboxPort */
+/** @typedef {{reconcile:()=>unknown,listGemini:()=>unknown,approveGemini:(input:import('../../../contracts/api.mjs').Input<'inbox.gemini.approve'>)=>unknown}} InboxPort */
 /** @param {InboxPort} port */
 function inboxRoutes(port) {
-  return { 'inbox.reconcile': /** @param {unknown} raw */ raw => {
-    api['inbox.reconcile'].input(raw);
-    const result = port.reconcile();
-    try { return api['inbox.reconcile'].output(result); } catch (_) { throw new Error('Invalid inbox receipt'); }
-  }};
+  return {
+    'inbox.reconcile': /** @param {unknown} raw */ raw => {
+      api['inbox.reconcile'].input(raw);const result=port.reconcile();
+      try{return api['inbox.reconcile'].output(result);}catch(_){throw new Error('Invalid inbox receipt');}
+    },
+    'inbox.gemini.list': /** @param {unknown} raw */ raw => {
+      api['inbox.gemini.list'].input(raw);const result=port.listGemini();
+      try{return api['inbox.gemini.list'].output(result);}catch(_){throw new Error('Invalid draft list');}
+    },
+    'inbox.gemini.approve': /** @param {unknown} raw */ raw => {
+      const input=api['inbox.gemini.approve'].input(raw),result=port.approveGemini(input);
+      try{return api['inbox.gemini.approve'].output(result);}catch(_){throw new Error('Invalid draft receipt');}
+    }
+  };
 }
-
 
 return Object.freeze({inboxRoutes});
 });
@@ -316,6 +328,9 @@ const snapshot = object({
 });
 const receipt = object({ id, duplicate: boolean });
 const logInput = object({ requestId: id, activityId: text(1, 64), date, value: scalar, notes: text(0, 1000) });
+const voidInput = object({id,reason:text(1,240)});
+const geminiDraft = object({id:text(8,100),activity:text(1,64),date,value:scalar,notes:text(0,1000),evidence:text(1,500),revision:text(1,12000)});
+const geminiDraftList = object({enabled:boolean,drafts:array(geminiDraft,50),invalid:count,accepted:count});
 const taskInput = object({ requestId: id, title: label, date: dayOrEmpty });
 const statusInput = object({ id, expectedRevision: text(0, 100), status });
 const proposalLog = object({ action: oneOf('log'), id, activity: text(1, 64), date, value: scalar, notes: text(0, 1000) });
@@ -335,6 +350,9 @@ const api = Object.freeze({
   'today.get': route(object({ day: nullable(date) }), snapshot),
   'observatory.get': route(historyInput,historyOutput),
   'capture.log': route(logInput, receipt),
+  'capture.void': route(voidInput, receipt),
+  'inbox.gemini.list': route(object({}),geminiDraftList),
+  'inbox.gemini.approve': route(object({id:text(8,100),revision:text(1,12000)}),receipt),
   'commitment.create': route(taskInput, receipt),
   'commitment.status': route(statusInput, object({ duplicate: boolean })),
   'intelligence.propose': route(object({ text: text(1, 2000), day: date }), object({ message: text(0, 500), operations: array(operation, 8) })),
