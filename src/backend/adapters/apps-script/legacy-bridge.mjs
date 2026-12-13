@@ -3,35 +3,68 @@ import { Fault } from '../../platform/fault.mjs';
 /** @param {unknown} value @param {string[]} keys */
 function pick(value, keys) {
   const row = record(value);
-  return Object.fromEntries(keys.map(key => [key, row[key]]));
+  return Object.fromEntries(keys.map((key) => [key, row[key]]));
 }
 /** @param {unknown} value @returns {unknown[]} */
-function list(value) { if (!Array.isArray(value)) throw new Error('Invalid legacy collection'); return value; }
+function list(value) {
+  if (!Array.isArray(value)) throw new Error('Invalid legacy collection');
+  return value;
+}
 /** @param {unknown} value */
 export function normalizeSnapshot(value) {
   const row = record(value);
   return {
-    ...pick(row,['mode','day','today','intention','writesEnabled','tasksEnabled','ai']),
-    activities: list(row.activities).map(a=>pick(a,['id','name','type','unit','aggregation','options','target','value','count','quick','ai','minimum','maximum','days','aliases','dimension'])),
-    tasks: list(row.tasks).map(t=>pick(t,['id','title','date','status','priority','revision'])),
-    events: list(row.events).map(e=>pick(e,['id','activity','value','unit','source']))
+    ...pick(row, ['mode', 'day', 'today', 'intention', 'writesEnabled', 'tasksEnabled', 'ai']),
+    activities: list(row.activities).map((a) =>
+      pick(a, [
+        'id',
+        'name',
+        'type',
+        'unit',
+        'aggregation',
+        'options',
+        'target',
+        'value',
+        'count',
+        'quick',
+        'ai',
+        'minimum',
+        'maximum',
+        'days',
+        'aliases',
+        'dimension'
+      ])
+    ),
+    tasks: list(row.tasks).map((t) =>
+      pick(t, ['id', 'title', 'date', 'status', 'priority', 'revision'])
+    ),
+    events: list(row.events).map((e) => pick(e, ['id', 'activity', 'value', 'unit', 'source']))
   };
 }
 /** @param {unknown} value */
 function receipt(value) {
   const row = record(value);
-  if(row.ok!==true)throw new Error('Write not acknowledged');
+  if (row.ok !== true) throw new Error('Write not acknowledged');
   return { id: row.id, duplicate: row.duplicate === true };
 }
 /** @template T @param {()=>T} fn @returns {T} */
 function legacy(fn) {
-  try { return fn(); } catch (error) {
+  try {
+    return fn();
+  } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (/^Owner-only access\.$/.test(message)) throw new Fault('UNAUTHORIZED');
-    if (/^(Writes disabled|Tasks disabled|AI capture (?:is )?disabled)/i.test(message)) throw new Fault('FORBIDDEN');
-    if (/rate limit|Daily AI limit|quota unavailable/i.test(message)) throw new Fault('RATE_LIMITED');
+    if (/^(Writes disabled|Tasks disabled|AI capture (?:is )?disabled)/i.test(message))
+      throw new Fault('FORBIDDEN');
+    if (/rate limit|Daily AI limit|quota unavailable/i.test(message))
+      throw new Fault('RATE_LIMITED');
     if (/already used|Commitment revision changed/i.test(message)) throw new Fault('CONFLICT');
-    if (/^(Invalid|Unknown|Choose|Enter|Value outside|Use YYYY|Activity date|Task not found)/i.test(message)) throw new Fault('INVALID');
+    if (
+      /^(Invalid|Unknown|Choose|Enter|Value outside|Use YYYY|Activity date|Task not found)/i.test(
+        message
+      )
+    )
+      throw new Fault('INVALID');
     throw new Fault('UNAVAILABLE');
   }
 }
@@ -40,24 +73,80 @@ function legacy(fn) {
 export function legacyDependencies(services, guard) {
   return {
     guard,
-    today: { readDay: day => normalizeSnapshot(legacy(()=>services.getState(day))) },
-    observatory: { read: input => legacy(()=>services.rhythmEvidence(input.activityId,input.end,input.days)) },
-    capture: { append: input => receipt(legacy(()=>services.saveActivity({id:input.requestId,activity:input.activityId,date:input.date,value:input.value,notes:input.notes}))),voidObservation:input=>receipt(legacy(()=>services.voidObservation(input.id,input.reason))) },
-    commitments: {
-      create: input => receipt(legacy(()=>services.saveTask({id:input.requestId,title:input.title,date:input.date}))),
-      setStatus: input => {const row=record(legacy(()=>services.setTaskStatus(input.id,input.status,input.expectedRevision)));if(row.ok!==true)throw new Error('Status not acknowledged');return {duplicate:row.duplicate===true};}
+    today: { readDay: (day) => normalizeSnapshot(legacy(() => services.getState(day))) },
+    observatory: {
+      read: (input) =>
+        legacy(() => services.rhythmEvidence(input.activityId, input.end, input.days))
     },
-    intelligence: {
-      propose: input => {
-        const row=record(legacy(()=>services.proposeCapture(input.text,input.day)));
-        return {message:row.message,operations:list(row.operations).map(op=>{const v=record(op);return v.action==='log'?pick(v,['action','id','activity','date','value','notes']):pick(v,['action','id','title','date']);})};
-      },
-      confirm: ids => {
-        const row=record(legacy(()=>services.confirmOperations(ids)));
-        return {results:list(row.results).map(r=>{const v=record(r);return {id:v.id,ok:v.ok,receipt:v.ok===true?receipt(v.receipt):null,code:v.ok===true?null:typeof v.message==='string'&&/expired/i.test(v.message)?'EXPIRED':'REJECTED'};})};
+    capture: {
+      append: (input) =>
+        receipt(
+          legacy(() =>
+            services.saveActivity({
+              id: input.requestId,
+              activity: input.activityId,
+              date: input.date,
+              value: input.value,
+              notes: input.notes
+            })
+          )
+        ),
+      voidObservation: (input) =>
+        receipt(legacy(() => services.voidObservation(input.id, input.reason)))
+    },
+    commitments: {
+      create: (input) =>
+        receipt(
+          legacy(() =>
+            services.saveTask({ id: input.requestId, title: input.title, date: input.date })
+          )
+        ),
+      setStatus: (input) => {
+        const row = record(
+          legacy(() => services.setTaskStatus(input.id, input.status, input.expectedRevision))
+        );
+        if (row.ok !== true) throw new Error('Status not acknowledged');
+        return { duplicate: row.duplicate === true };
       }
     },
-    inbox: { reconcile: ()=>legacy(()=>services.reconcileInbox()),listGemini:()=>legacy(()=>services.listGeminiDrafts()),approveGemini:input=>receipt(legacy(()=>services.approveGeminiDraft(input.id,input.revision))) }
+    intelligence: {
+      propose: (input) => {
+        const row = record(legacy(() => services.proposeCapture(input.text, input.day)));
+        return {
+          message: row.message,
+          operations: list(row.operations).map((op) => {
+            const v = record(op);
+            return v.action === 'log'
+              ? pick(v, ['action', 'id', 'activity', 'date', 'value', 'notes'])
+              : pick(v, ['action', 'id', 'title', 'date']);
+          })
+        };
+      },
+      confirm: (ids) => {
+        const row = record(legacy(() => services.confirmOperations(ids)));
+        return {
+          results: list(row.results).map((r) => {
+            const v = record(r);
+            return {
+              id: v.id,
+              ok: v.ok,
+              receipt: v.ok === true ? receipt(v.receipt) : null,
+              code:
+                v.ok === true
+                  ? null
+                  : typeof v.message === 'string' && /expired/i.test(v.message)
+                    ? 'EXPIRED'
+                    : 'REJECTED'
+            };
+          })
+        };
+      }
+    },
+    inbox: {
+      reconcile: () => legacy(() => services.reconcileInbox()),
+      listGemini: () => legacy(() => services.listGeminiDrafts()),
+      approveGemini: (input) =>
+        receipt(legacy(() => services.approveGeminiDraft(input.id, input.revision)))
+    }
   };
 }
-

@@ -3,16 +3,23 @@ import { api } from '../../../contracts/api.mjs';
 /** @param {CommitmentsPort} port */
 export function commitmentRoutes(port) {
   return {
-    'commitment.create': /** @param {unknown} raw */ raw => {
+    'commitment.create': /** @param {unknown} raw */ (raw) => {
       const input = api['commitment.create'].input(raw);
       const result = port.create(input);
-      try { return api['commitment.create'].output(result); } catch (_) { throw new Error('Invalid commitment receipt'); }
+      try {
+        return api['commitment.create'].output(result);
+      } catch (_) {
+        throw new Error('Invalid commitment receipt');
+      }
     },
-    'commitment.status': /** @param {unknown} raw */ raw => {
+    'commitment.status': /** @param {unknown} raw */ (raw) => {
       const input = api['commitment.status'].input(raw);
       const result = port.setStatus(input);
-      try { return api['commitment.status'].output(result); } catch (_) { throw new Error('Invalid status receipt'); }
+      try {
+        return api['commitment.status'].output(result);
+      } catch (_) {
+        throw new Error('Invalid status receipt');
+      }
     }
   };
 }
-

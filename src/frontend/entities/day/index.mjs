@@ -3,38 +3,66 @@
 /** @param {import('../../shared/api/index.mjs').Client} client */
 export function createDayStore(client) {
   /** @type {DayState} */
-  let state={snapshot:null,phase:'idle',requestedDay:null,error:null};
-  let generation=0;
+  let state = { snapshot: null, phase: 'idle', requestedDay: null, error: null };
+  let generation = 0;
   /** @type {Set<(state:DayState)=>void>} */
-  const listeners=new Set();
+  const listeners = new Set();
   /** @param {DayState} next */
-  function publish(next){state=next;for(const listener of listeners)listener(state);}
+  function publish(next) {
+    state = next;
+    for (const listener of listeners) listener(state);
+  }
   return {
-    get:()=>state,
+    get: () => state,
     /** @param {(state:DayState)=>void} listener */
-    subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);},
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     /** @param {string|null} day */
-    async load(day){
-      const current=++generation;
-      publish({...state,phase:'loading',requestedDay:day,error:null});
-      try{
-        const snapshot=await client.call('today.get',{day});
-        if(current!==generation)return false;
-        if(day!==null&&snapshot.day!==day)throw new Error('Mismatched snapshot scope');
-        publish({snapshot,phase:'ready',requestedDay:snapshot.day,error:null});return true;
-      }catch(_){
-        if(current!==generation)return false;
-        publish({...state,phase:state.snapshot?'stale':'error',error:'Could not refresh. Retry before making changes.'});return false;
+    async load(day) {
+      const current = ++generation;
+      publish({ ...state, phase: 'loading', requestedDay: day, error: null });
+      try {
+        const snapshot = await client.call('today.get', { day });
+        if (current !== generation) return false;
+        if (day !== null && snapshot.day !== day) throw new Error('Mismatched snapshot scope');
+        publish({ snapshot, phase: 'ready', requestedDay: snapshot.day, error: null });
+        return true;
+      } catch (_) {
+        if (current !== generation) return false;
+        publish({
+          ...state,
+          phase: state.snapshot ? 'stale' : 'error',
+          error: 'Could not refresh. Retry before making changes.'
+        });
+        return false;
       }
     },
-    invalidate(){generation++;publish({...state,phase:state.snapshot?'stale':'idle'});}
+    invalidate() {
+      generation++;
+      publish({ ...state, phase: state.snapshot ? 'stale' : 'idle' });
+    }
   };
 }
 /** @param {Snapshot} snapshot */
-export function evidence(snapshot){
-  const observed=snapshot.activities.filter(a=>a.value!==null&&a.value!=='');
-  const due=snapshot.tasks.filter(t=>t.status==='OPEN'&&(!t.date||t.date<=snapshot.day));
-  const next=due.slice().sort((a,b)=>(a.priority||'P9').localeCompare(b.priority||'P9')||(a.date||'9999').localeCompare(b.date||'9999'))[0]??null;
-  return {observed:observed.length,configured:snapshot.activities.length,due:due.length,next};
+export function evidence(snapshot) {
+  const observed = snapshot.activities.filter((a) => a.value !== null && a.value !== '');
+  const due = snapshot.tasks.filter(
+    (t) => t.status === 'OPEN' && (!t.date || t.date <= snapshot.day)
+  );
+  const next =
+    due
+      .slice()
+      .sort(
+        (a, b) =>
+          (a.priority || 'P9').localeCompare(b.priority || 'P9') ||
+          (a.date || '9999').localeCompare(b.date || '9999')
+      )[0] ?? null;
+  return {
+    observed: observed.length,
+    configured: snapshot.activities.length,
+    due: due.length,
+    next
+  };
 }
-

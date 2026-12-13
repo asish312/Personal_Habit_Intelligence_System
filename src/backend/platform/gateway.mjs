@@ -6,7 +6,7 @@ import { Fault } from './fault.mjs';
 /** @param {Record<string,Handler>} handlers @param {Guard} guard */
 export function createGateway(handlers, guard) {
   const allowed = Object.freeze(Object.assign(Object.create(null), handlers));
-  return /** @param {unknown} raw */ raw => {
+  return /** @param {unknown} raw */ (raw) => {
     const start = guard.now();
     const correlationId = guard.id();
     let route = 'unresolved';
@@ -21,12 +21,25 @@ export function createGateway(handlers, guard) {
       outcome = 'OK';
       return { ok: true, correlationId, data };
     } catch (error) {
-      outcome = error instanceof Fault ? error.code : error instanceof ContractError ? 'INVALID' : 'INTERNAL';
+      outcome =
+        error instanceof Fault
+          ? error.code
+          : error instanceof ContractError
+            ? 'INVALID'
+            : 'INTERNAL';
       return { ok: false, correlationId, error: { code: outcome } };
     } finally {
-      try { guard.log({ event: 'yutori.rpc', route, correlationId, outcome, durationMs: Math.max(0, guard.now() - start) }); }
-      catch (_) { /* Logging cannot turn a committed mutation into a failed response. */ }
+      try {
+        guard.log({
+          event: 'yutori.rpc',
+          route,
+          correlationId,
+          outcome,
+          durationMs: Math.max(0, guard.now() - start)
+        });
+      } catch (_) {
+        /* Logging cannot turn a committed mutation into a failed response. */
+      }
     }
   };
 }
-

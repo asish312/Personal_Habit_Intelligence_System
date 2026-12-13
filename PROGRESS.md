@@ -31,3 +31,6 @@ Branch policy: keep main; obsolete branches need manual archive/delete (connecto
 
 ## Deployment cleanup
 One copy-ready apps-script/ folder, one active UI, one generated public preview. Removed obsolete frontend assets, redundant deployment directory, old build/package scripts and legacy-only test. Retained shared source, current domain tests and historical decisions. No workbook data changed.
+
+## Formatting
+Formatted authored Apps Script, ES modules, CSS, declarations, scripts and tests; regenerated all active artifacts. CI enforces formatting as well as contract, behavior, browser and build checks.

@@ -22,7 +22,7 @@ Use your existing Google Sheets workbook. Start with manual capture, observation
 
 ## Development
 
-`npm install` · `npm run build` · `npm run validate`
+`npm install` · `npm run format` · `npm run build` · `npm run validate`
 
 Edit source in src/ or backend domain files in apps-script/. Generated apps-script/Index.html, apps-script/Gateway.gs and docs/index.html must be rebuilt together using npm run build. The old /next/ public URL redirects to the single current demo.
 
@@ -31,3 +31,5 @@ Edit source in src/ or backend domain files in apps-script/. Generated apps-scri
 Private deployment remains an owner-only staging pilot. Public preview uses fictional session-only records. Never commit real personal data or secrets.
 
 [GPL-3.0-only](LICENSE).
+
+Source formatting uses pinned Prettier with a preferred 100-character line width. CI rejects unformatted authored code. Generated HTML and Gateway are rebuilt, not hand-edited; their consistency is checked separately.

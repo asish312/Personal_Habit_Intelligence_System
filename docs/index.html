@@ -1,76 +1,1085 @@
-<!doctype html><html lang="en" data-runtime="demo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>YUTORI — Make room for life</title><style>:root{color-scheme:dark;--bg:#080a0e;--panel:#121821;--line:#2b3540;--text:#f0f2f4;--muted:#aeb8c4;--accent:#e4c79a;--signal:#8fdbc4;font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
-:root[data-theme=moonstone]{--bg:#10141d;--panel:#1b2430;--line:#394a5c;--accent:#c5c2ef}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#1c2736 0,transparent 50%),var(--bg);color:var(--text);min-height:100vh}
-[hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;background:#ffffff05;border:1px solid var(--line);border-radius:11px;padding:10px 14px}button:hover{border-color:var(--accent)}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
-input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;min-height:44px;max-width:100%}textarea{resize:vertical}h1,h2,p{margin:0}h1{font-size:clamp(25px,4.5vw,40px);letter-spacing:-.045em;line-height:1.15;font-weight:520}h2{font-size:19px;font-weight:550}small,.sub,.eyebrow{color:var(--muted)}.eyebrow{font-size:10px;letter-spacing:.17em;font-weight:650}.sub{font-size:13px}
-#app{max-width:1120px;margin:auto;padding:24px 28px 120px}.top,.scopebar{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{display:grid;min-width:0}.brand strong{letter-spacing:.28em;font-size:20px;color:var(--accent);font-weight:480}.brand small{font-size:10px}.top-actions{display:flex;gap:8px;flex:none}.scopebar{margin:18px 0 8px}.scopebar input{width:auto}.feedback{color:var(--signal);font-size:13px;min-height:23px;overflow-wrap:anywhere}
-main,.page{display:grid;gap:14px}.panel{display:grid;gap:13px;padding:22px;border:1px solid var(--line);background:linear-gradient(135deg,#ffffff06,transparent),var(--panel);border-radius:20px;min-width:0}.brief{background:radial-gradient(ellipse at 95% 15%,#3b526144,transparent 65%),var(--panel);padding:30px}.signal-strip{display:flex;flex-wrap:wrap;gap:22px}.signal-strip>div{display:grid;min-width:80px}.signal-strip strong{font-size:24px;font-weight:520;color:var(--signal)}.signal-strip small{font-size:12px}.next-action{border-top:1px solid var(--line);padding-top:15px;display:grid;gap:8px;justify-items:start}.next-action h2{color:var(--accent)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.metric{display:grid;gap:8px;text-align:left;min-height:104px;background:#0003}.metric strong{font-size:20px;font-weight:550;overflow-wrap:anywhere}.metric small{font-size:11px}.record{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.task{display:flex;align-items:center;justify-content:space-between;gap:10px}.reflection{white-space:pre-wrap;overflow-wrap:anywhere}.primary{background:var(--accent);color:#10141b;border-color:var(--accent);font-weight:600}.notice{color:var(--accent);font-size:13px}
-nav{display:flex;gap:6px;position:fixed;bottom:0;left:0;right:0;justify-content:center;background:#0b1018f5;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:3}nav button{flex:0 1 150px;border:0;color:var(--muted)}nav button[aria-current=page]{color:var(--accent);background:#e4c79a12}.floating{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px}.fab{height:52px;width:52px;padding:0;border-radius:50%;background:var(--accent);color:var(--bg);font-size:30px;box-shadow:0 10px 22px #0008}.fab.companion{background:var(--panel);color:var(--accent);font-size:22px}
-dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:20px;width:min(520px,calc(100% - 24px));max-height:88vh;padding:20px;overflow:auto}dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.dialog-body,form,.results,.field{display:grid;gap:10px}.field{font-size:13px;color:var(--muted);gap:5px}.result{display:flex;justify-content:space-between;gap:10px;text-align:left}.result small{flex:none}.proposal{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.proposal input{width:20px;min-height:20px}.controls{display:flex;gap:12px}.controls>*{flex:1;min-width:0}.chart{display:grid;gap:12px}.chart svg{display:block;width:100%;max-height:240px;color:var(--signal)}summary{cursor:pointer;padding:10px 0}.chart details{font-size:13px}
-@media(max-width:650px){#app{padding:14px 12px calc(145px + env(safe-area-inset-bottom))}.brand strong{font-size:16px}.top-actions button{padding:8px 10px;font-size:13px}.panel{padding:16px;border-radius:16px}.brief{padding:22px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:18px}nav{gap:2px}nav button{flex:1 1 0;min-width:0;font-size:11px;padding:8px 1px}.signal-strip{gap:15px}dialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:84dvh;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));overscroll-behavior:contain}dialog input,dialog select,dialog textarea{font-size:16px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}[data-motion=false] *{animation:none!important;transition:none!important}
+<!doctype html><html lang="en" data-runtime="demo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>YUTORI — Make room for life</title><style>:root {
+  color-scheme: dark;
+  --bg: #080a0e;
+  --panel: #121821;
+  --line: #2b3540;
+  --text: #f0f2f4;
+  --muted: #aeb8c4;
+  --accent: #e4c79a;
+  --signal: #8fdbc4;
+  font:
+    15px/1.55 system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+:root[data-theme='moonstone'] {
+  --bg: #10141d;
+  --panel: #1b2430;
+  --line: #394a5c;
+  --accent: #c5c2ef;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 70% 0, #1c2736 0, transparent 50%), var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: 44px;
+  cursor: pointer;
+  background: #ffffff05;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 14px;
+}
+button:hover {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+input,
+select,
+textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px;
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+}
+textarea {
+  resize: vertical;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(25px, 4.5vw, 40px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  font-weight: 520;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 550;
+}
+small,
+.sub,
+.eyebrow {
+  color: var(--muted);
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.17em;
+  font-weight: 650;
+}
+.sub {
+  font-size: 13px;
+}
+#app {
+  max-width: 1120px;
+  margin: auto;
+  padding: 24px 28px 120px;
+}
+.top,
+.scopebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand {
+  display: grid;
+  min-width: 0;
+}
+.brand strong {
+  letter-spacing: 0.28em;
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 480;
+}
+.brand small {
+  font-size: 10px;
+}
+.top-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.scopebar {
+  margin: 18px 0 8px;
+}
+.scopebar input {
+  width: auto;
+}
+.feedback {
+  color: var(--signal);
+  font-size: 13px;
+  min-height: 23px;
+  overflow-wrap: anywhere;
+}
+main,
+.page {
+  display: grid;
+  gap: 14px;
+}
+.panel {
+  display: grid;
+  gap: 13px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, #ffffff06, transparent), var(--panel);
+  border-radius: 20px;
+  min-width: 0;
+}
+.brief {
+  background: radial-gradient(ellipse at 95% 15%, #3b526144, transparent 65%), var(--panel);
+  padding: 30px;
+}
+.signal-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+.signal-strip > div {
+  display: grid;
+  min-width: 80px;
+}
+.signal-strip strong {
+  font-size: 24px;
+  font-weight: 520;
+  color: var(--signal);
+}
+.signal-strip small {
+  font-size: 12px;
+}
+.next-action {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.next-action h2 {
+  color: var(--accent);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.metric {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  min-height: 104px;
+  background: #0003;
+}
+.metric strong {
+  font-size: 20px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.metric small {
+  font-size: 11px;
+}
+.record {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.reflection {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.primary {
+  background: var(--accent);
+  color: #10141b;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.notice {
+  color: var(--accent);
+  font-size: 13px;
+}
+nav {
+  display: flex;
+  gap: 6px;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  background: #0b1018f5;
+  border-top: 1px solid var(--line);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  z-index: 3;
+}
+nav button {
+  flex: 0 1 150px;
+  border: 0;
+  color: var(--muted);
+}
+nav button[aria-current='page'] {
+  color: var(--accent);
+  background: #e4c79a12;
+}
+.floating {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+}
+.fab {
+  height: 52px;
+  width: 52px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 30px;
+  box-shadow: 0 10px 22px #0008;
+}
+.fab.companion {
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 22px;
+}
+dialog {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  width: min(520px, calc(100% - 24px));
+  max-height: 88vh;
+  padding: 20px;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(3px);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.dialog-body,
+form,
+.results,
+.field {
+  display: grid;
+  gap: 10px;
+}
+.field {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 5px;
+}
+.result {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.result small {
+  flex: none;
+}
+.proposal {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.proposal input {
+  width: 20px;
+  min-height: 20px;
+}
+.controls {
+  display: flex;
+  gap: 12px;
+}
+.controls > * {
+  flex: 1;
+  min-width: 0;
+}
+.chart {
+  display: grid;
+  gap: 12px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  color: var(--signal);
+}
+summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.chart details {
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  #app {
+    padding: 14px 12px calc(145px + env(safe-area-inset-bottom));
+  }
+  .brand strong {
+    font-size: 16px;
+  }
+  .top-actions button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .panel {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .brief {
+    padding: 22px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric strong {
+    font-size: 18px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 11px;
+    padding: 8px 1px;
+  }
+  .signal-strip {
+    gap: 15px;
+  }
+  dialog {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 84dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  dialog input,
+  dialog select,
+  dialog textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion='false'] * {
+  animation: none !important;
+  transition: none !important;
+}
 
+@media (max-width: 650px) {
+  dialog {
+    bottom: var(--keyboard-inset, 0px);
+    max-height: min(84dvh, calc(var(--visual-height, 100dvh) - 12px));
+  }
+}
 
-@media(max-width:650px){dialog{bottom:var(--keyboard-inset,0px);max-height:min(84dvh,calc(var(--visual-height,100dvh) - 12px))}}
-
-.record-value{color:var(--signal);font-size:17px;font-weight:520;white-space:pre-wrap;overflow-wrap:anywhere}.correction-value{font-size:18px;color:var(--accent);overflow-wrap:anywhere}.draft-card{box-shadow:none;padding:15px}.draft-card h2{color:var(--signal)}.draft-card .reflection{font-size:14px}.record.task>div{min-width:0}.record.task>button{flex:none}.results>.panel{min-width:0}
+.record-value {
+  color: var(--signal);
+  font-size: 17px;
+  font-weight: 520;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.correction-value {
+  font-size: 18px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.draft-card {
+  box-shadow: none;
+  padding: 15px;
+}
+.draft-card h2 {
+  color: var(--signal);
+}
+.draft-card .reflection {
+  font-size: 14px;
+}
+.record.task > div {
+  min-width: 0;
+}
+.record.task > button {
+  flex: none;
+}
+.results > .panel {
+  min-width: 0;
+}
 
 /* Quiet Observatory design system: one visual language, responsive shell. */
-:root{--bg:#080b10;--panel:#101820;--line:#2a3642;--accent:#e6c99c;--signal:#8ce1c5;--surface:#151f2a;--nav-width:206px}
-body{background:radial-gradient(ellipse at 80% 0,#233249 0,transparent 42%),radial-gradient(ellipse at 0 55%,#16332c33,transparent 50%),var(--bg)}
-#app{max-width:1440px}.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand-identity{display:grid;gap:1px}.brand strong{font-size:22px;line-height:1.2}.brand-mark{display:grid;place-items:center;color:var(--accent);font-size:32px;line-height:1;width:40px;height:40px;border:1px solid var(--line);border-radius:15px;background:#ffffff08}.tagline{font-size:12px;color:var(--muted)}.brand small{border:1px solid var(--line);padding:5px 8px;border-radius:99px;color:var(--signal)}
-.top{padding:8px 0 14px;border-bottom:1px solid var(--line)}.scopebar{justify-content:flex-start}.scope-label{display:grid;gap:0;margin-right:auto}.scope-label strong{font-size:18px}.scopebar input{min-width:0;max-width:155px}
-.date-shell{margin-bottom:8px}.date-ribbon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.date-pill{display:grid;place-items:center;padding:7px 0;position:relative;border-color:transparent}.date-pill small{font-size:11px}.date-pill strong{font-size:17px}.date-pill[aria-pressed=true]{background:#e6c99c17;border-color:var(--accent);color:var(--accent)}.date-pill[data-today=true]::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--signal);position:absolute;bottom:3px}
-.panel{background:linear-gradient(145deg,#ffffff05,transparent 55%),var(--panel);box-shadow:0 8px 28px #0002}.brief{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 88% 4%,#37536180,transparent 66%),linear-gradient(145deg,#1a242e,#101820)}
-.brief::before{content:'';position:absolute;inset:-35% -10% auto auto;width:430px;height:430px;z-index:-1;border:1px solid #b6dbd219;border-radius:50%;box-shadow:0 0 0 40px #b6dbd20a,0 0 0 80px #b6dbd207;pointer-events:none}
-.brief-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}.brief-intro{display:grid;gap:10px}.hero-copy{color:var(--muted);font-size:14px}.coverage-orbit{width:142px;height:142px;display:grid;place-items:center;border:0;border-radius:50%;padding:9px;background:conic-gradient(var(--signal) var(--coverage),#ffffff12 0);box-shadow:0 0 35px #8ce1c51a}.orbit-center{width:100%;height:100%;border-radius:50%;background:var(--panel);display:grid;place-content:center;gap:2px}.orbit-center strong{font-size:25px;line-height:1.1}.orbit-center small{font-size:12px}.next-action{border-top:1px solid var(--line);padding-top:15px}.next-action button{border-color:var(--accent)}
-.metric{position:relative;gap:4px;padding:14px;background:linear-gradient(150deg,#ffffff06,transparent),#080e16;min-height:112px;align-content:center}.metric[data-recorded=true]{border-left:3px solid var(--signal)}.metric-label{font-size:13px;color:var(--muted)}.metric strong{font-variant-numeric:tabular-nums;line-height:1.3;font-size:22px}.metric[data-recorded=false] strong{font-size:16px;color:var(--muted)}.history-panel .record:last-child{border:0}.record.task{gap:12px}.record.task small{font-size:11px;color:var(--muted)}
-.nav-link{display:flex;align-items:center;justify-content:center;gap:9px}.nav-link svg{flex:none}.nav-link[aria-current=page] svg{filter:drop-shadow(0 0 7px #e6c99c55)}.evidence-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.evidence-day{min-height:44px;padding:5px;font-size:12px;color:var(--muted)}.evidence-day[data-observed=true]{color:var(--signal);background:#8ce1c515;border-color:#8ce1c559}.ask-result{border-color:#b4a4e775}.workspace{display:grid;gap:12px}.result{align-items:center}.result small{max-width:42%;overflow-wrap:anywhere;text-align:right;flex:0 1 auto}.feedback:empty{min-height:0}.feedback:not(:empty){padding:6px 0}button{transition:background .15s,border-color .15s,box-shadow .15s}button:active:not(:disabled){box-shadow:0 0 0 3px #8ce1c52a}.metric:hover:not(:disabled),.result:hover:not(:disabled){background:#8ce1c511}
-@media(min-width:1024px){#app{padding:22px 28px 100px calc(var(--nav-width) + 38px)}nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:var(--nav-width);flex-direction:column;justify-content:flex-start;align-items:stretch;padding:100px 12px 18px;background:#0b111a;border-top:0;border-right:1px solid var(--line);gap:8px}nav button{flex:0 0 auto;justify-content:flex-start;text-align:left;padding:12px;min-height:52px}nav::before{content:'YOUR SPACE';position:absolute;top:39px;left:25px;color:var(--muted);font-size:11px;letter-spacing:.18em}.floating{bottom:24px}.today-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.today-grid>.brief{grid-column:1/-1}.today-grid .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.today-grid .history-panel{max-height:620px;overflow:auto}.date-ribbon{max-width:560px} .evidence-map{max-width:700px}}
-@media(max-width:650px){.brand{gap:7px}.brand-mark{width:32px;height:32px;font-size:24px}.brand strong{font-size:16px}.brand small{font-size:9px;padding:3px 6px}.tagline{font-size:10px}.top{padding:4px 0 12px;align-items:flex-start}.top-actions{gap:4px}.top-actions button{font-size:12px;padding:7px 8px}.scopebar{margin:12px 0 8px}.scopebar input{font-size:13px;max-width:132px;padding:6px}.scopebar button{padding:7px}.date-ribbon{gap:3px}.date-pill{min-height:48px}.brief-overview{gap:12px}.coverage-orbit{width:100px;height:100px;padding:6px}.orbit-center strong{font-size:19px}.orbit-center small{font-size:10px}.brief h1{font-size:27px}.hero-copy{font-size:12px}.nav-link{flex-direction:column;gap:2px;min-height:52px}.nav-link svg{width:20px;height:20px}.floating{bottom:calc(86px + env(safe-area-inset-bottom))}.metric strong{font-size:20px}.evidence-day{padding:4px;font-size:11px}.brief{padding:17px}}
-@media(max-width:360px){.brand-mark{display:none}.brief h1{font-size:24px}.coverage-orbit{width:88px;height:88px}.brand small{font-size:8px}.scope-label strong{font-size:15px}}
+:root {
+  --bg: #080b10;
+  --panel: #101820;
+  --line: #2a3642;
+  --accent: #e6c99c;
+  --signal: #8ce1c5;
+  --surface: #151f2a;
+  --nav-width: 206px;
+}
+body {
+  background:
+    radial-gradient(ellipse at 80% 0, #233249 0, transparent 42%),
+    radial-gradient(ellipse at 0 55%, #16332c33, transparent 50%), var(--bg);
+}
+#app {
+  max-width: 1440px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand-identity {
+  display: grid;
+  gap: 1px;
+}
+.brand strong {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-size: 32px;
+  line-height: 1;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #ffffff08;
+}
+.tagline {
+  font-size: 12px;
+  color: var(--muted);
+}
+.brand small {
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  border-radius: 99px;
+  color: var(--signal);
+}
+.top {
+  padding: 8px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.scopebar {
+  justify-content: flex-start;
+}
+.scope-label {
+  display: grid;
+  gap: 0;
+  margin-right: auto;
+}
+.scope-label strong {
+  font-size: 18px;
+}
+.scopebar input {
+  min-width: 0;
+  max-width: 155px;
+}
+.date-shell {
+  margin-bottom: 8px;
+}
+.date-ribbon {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.date-pill {
+  display: grid;
+  place-items: center;
+  padding: 7px 0;
+  position: relative;
+  border-color: transparent;
+}
+.date-pill small {
+  font-size: 11px;
+}
+.date-pill strong {
+  font-size: 17px;
+}
+.date-pill[aria-pressed='true'] {
+  background: #e6c99c17;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.date-pill[data-today='true']::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--signal);
+  position: absolute;
+  bottom: 3px;
+}
+.panel {
+  background: linear-gradient(145deg, #ffffff05, transparent 55%), var(--panel);
+  box-shadow: 0 8px 28px #0002;
+}
+.brief {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 4%, #37536180, transparent 66%),
+    linear-gradient(145deg, #1a242e, #101820);
+}
+.brief::before {
+  content: '';
+  position: absolute;
+  inset: -35% -10% auto auto;
+  width: 430px;
+  height: 430px;
+  z-index: -1;
+  border: 1px solid #b6dbd219;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 40px #b6dbd20a,
+    0 0 0 80px #b6dbd207;
+  pointer-events: none;
+}
+.brief-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+}
+.brief-intro {
+  display: grid;
+  gap: 10px;
+}
+.hero-copy {
+  color: var(--muted);
+  font-size: 14px;
+}
+.coverage-orbit {
+  width: 142px;
+  height: 142px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 9px;
+  background: conic-gradient(var(--signal) var(--coverage), #ffffff12 0);
+  box-shadow: 0 0 35px #8ce1c51a;
+}
+.orbit-center {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--panel);
+  display: grid;
+  place-content: center;
+  gap: 2px;
+}
+.orbit-center strong {
+  font-size: 25px;
+  line-height: 1.1;
+}
+.orbit-center small {
+  font-size: 12px;
+}
+.next-action {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.next-action button {
+  border-color: var(--accent);
+}
+.metric {
+  position: relative;
+  gap: 4px;
+  padding: 14px;
+  background: linear-gradient(150deg, #ffffff06, transparent), #080e16;
+  min-height: 112px;
+  align-content: center;
+}
+.metric[data-recorded='true'] {
+  border-left: 3px solid var(--signal);
+}
+.metric-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.metric strong {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  font-size: 22px;
+}
+.metric[data-recorded='false'] strong {
+  font-size: 16px;
+  color: var(--muted);
+}
+.history-panel .record:last-child {
+  border: 0;
+}
+.record.task {
+  gap: 12px;
+}
+.record.task small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.nav-link svg {
+  flex: none;
+}
+.nav-link[aria-current='page'] svg {
+  filter: drop-shadow(0 0 7px #e6c99c55);
+}
+.evidence-map {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.evidence-day {
+  min-height: 44px;
+  padding: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.evidence-day[data-observed='true'] {
+  color: var(--signal);
+  background: #8ce1c515;
+  border-color: #8ce1c559;
+}
+.ask-result {
+  border-color: #b4a4e775;
+}
+.workspace {
+  display: grid;
+  gap: 12px;
+}
+.result {
+  align-items: center;
+}
+.result small {
+  max-width: 42%;
+  overflow-wrap: anywhere;
+  text-align: right;
+  flex: 0 1 auto;
+}
+.feedback:empty {
+  min-height: 0;
+}
+.feedback:not(:empty) {
+  padding: 6px 0;
+}
+button {
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+button:active:not(:disabled) {
+  box-shadow: 0 0 0 3px #8ce1c52a;
+}
+.metric:hover:not(:disabled),
+.result:hover:not(:disabled) {
+  background: #8ce1c511;
+}
+@media (min-width: 1024px) {
+  #app {
+    padding: 22px 28px 100px calc(var(--nav-width) + 38px);
+  }
+  nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: var(--nav-width);
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 100px 12px 18px;
+    background: #0b111a;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    gap: 8px;
+  }
+  nav button {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 12px;
+    min-height: 52px;
+  }
+  nav::before {
+    content: 'YOUR SPACE';
+    position: absolute;
+    top: 39px;
+    left: 25px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+  .floating {
+    bottom: 24px;
+  }
+  .today-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .today-grid > .brief {
+    grid-column: 1/-1;
+  }
+  .today-grid .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .today-grid .history-panel {
+    max-height: 620px;
+    overflow: auto;
+  }
+  .date-ribbon {
+    max-width: 560px;
+  }
+  .evidence-map {
+    max-width: 700px;
+  }
+}
+@media (max-width: 650px) {
+  .brand {
+    gap: 7px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 24px;
+  }
+  .brand strong {
+    font-size: 16px;
+  }
+  .brand small {
+    font-size: 9px;
+    padding: 3px 6px;
+  }
+  .tagline {
+    font-size: 10px;
+  }
+  .top {
+    padding: 4px 0 12px;
+    align-items: flex-start;
+  }
+  .top-actions {
+    gap: 4px;
+  }
+  .top-actions button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  .scopebar {
+    margin: 12px 0 8px;
+  }
+  .scopebar input {
+    font-size: 13px;
+    max-width: 132px;
+    padding: 6px;
+  }
+  .scopebar button {
+    padding: 7px;
+  }
+  .date-ribbon {
+    gap: 3px;
+  }
+  .date-pill {
+    min-height: 48px;
+  }
+  .brief-overview {
+    gap: 12px;
+  }
+  .coverage-orbit {
+    width: 100px;
+    height: 100px;
+    padding: 6px;
+  }
+  .orbit-center strong {
+    font-size: 19px;
+  }
+  .orbit-center small {
+    font-size: 10px;
+  }
+  .brief h1 {
+    font-size: 27px;
+  }
+  .hero-copy {
+    font-size: 12px;
+  }
+  .nav-link {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 52px;
+  }
+  .nav-link svg {
+    width: 20px;
+    height: 20px;
+  }
+  .floating {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .metric strong {
+    font-size: 20px;
+  }
+  .evidence-day {
+    padding: 4px;
+    font-size: 11px;
+  }
+  .brief {
+    padding: 17px;
+  }
+}
+@media (max-width: 360px) {
+  .brand-mark {
+    display: none;
+  }
+  .brief h1 {
+    font-size: 24px;
+  }
+  .coverage-orbit {
+    width: 88px;
+    height: 88px;
+  }
+  .brand small {
+    font-size: 8px;
+  }
+  .scope-label strong {
+    font-size: 15px;
+  }
+}
 
-.page-intro{background:radial-gradient(ellipse at 90% 0,#37536155,transparent 65%),var(--panel);padding:28px}.page-intro .primary{justify-self:start}.desk-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}.task-info{display:grid;gap:4px;min-width:0}.task-info strong{font-weight:550}.task-info small{color:var(--muted)}.journal-intro{min-height:150px;align-content:center}.reflection{line-height:1.75}.calendar-label{font-size:11px;text-align:center;color:var(--muted);padding:6px 0}.date-shell[hidden]{display:none}.coverage-orbit:hover{box-shadow:0 0 40px #8ce1c53a}.page-intro h1{max-width:760px}
-@media(max-width:650px){.page-intro{padding:18px}.desk-grid{grid-template-columns:1fr}.task-info strong{font-size:14px}}
-</style></head><body><div id="app"><noscript>YUTORI requires JavaScript.</noscript></div><script>// Generated from src/ by scripts/build-next.mjs. Do not edit.
+.page-intro {
+  background: radial-gradient(ellipse at 90% 0, #37536155, transparent 65%), var(--panel);
+  padding: 28px;
+}
+.page-intro .primary {
+  justify-self: start;
+}
+.desk-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+}
+.task-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.task-info strong {
+  font-weight: 550;
+}
+.task-info small {
+  color: var(--muted);
+}
+.journal-intro {
+  min-height: 150px;
+  align-content: center;
+}
+.reflection {
+  line-height: 1.75;
+}
+.calendar-label {
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+  padding: 6px 0;
+}
+.date-shell[hidden] {
+  display: none;
+}
+.coverage-orbit:hover {
+  box-shadow: 0 0 40px #8ce1c53a;
+}
+.page-intro h1 {
+  max-width: 760px;
+}
+@media (max-width: 650px) {
+  .page-intro {
+    padding: 18px;
+  }
+  .desk-grid {
+    grid-template-columns: 1fr;
+  }
+  .task-info strong {
+    font-size: 14px;
+  }
+}
+</style></head><body><div id="app"><noscript>YUTORI requires JavaScript.</noscript></div><script>// Generated from src/ by scripts/build.mjs. Do not edit.
 (function(){
 const factories=Object.create(null),modules=Object.create(null),active=new Set();
 function define(id,factory){if(factories[id])throw Error("Duplicate module "+id);factories[id]=factory;}
 function load(id){if(active.has(id))throw Error("Circular module "+id);if(modules[id])return modules[id];if(!factories[id])throw Error("Unknown module "+id);active.add(id);try{return modules[id]=factories[id](load);}finally{active.delete(id);}}
 define("src/contracts/api.mjs",function(load){
-const { array, boolean, count, date, finite, nullable, object, oneOf, record, requestId, scalar, text, ContractError } = load("src/contracts/schema.mjs");
+const {
+  array,
+  boolean,
+  count,
+  date,
+  finite,
+  nullable,
+  object,
+  oneOf,
+  record,
+  requestId,
+  scalar,
+  text,
+  ContractError
+} = load("src/contracts/schema.mjs");
 /** @template I,O @typedef {{input: import('./schema.mjs').Decoder<I>, output: import('./schema.mjs').Decoder<O>}} Route */
 /** @template I,O @param {Route<I,O>['input']} input @param {Route<I,O>['output']} output @returns {Route<I,O>} */
-function route(input, output) { return Object.freeze({ input, output }); }
+function route(input, output) {
+  return Object.freeze({ input, output });
+}
 const label = text(1, 240);
 const id = requestId;
 const status = oneOf('OPEN', 'COMPLETED');
 /** @param {unknown} value @returns {string} */
-function dayOrEmpty(value) { return value === '' ? '' : date(value); }
+function dayOrEmpty(value) {
+  return value === '' ? '' : date(value);
+}
 const activity = object({
-  id: text(1, 64), name: label, type: oneOf('NUMBER','CHECK','SELECT','TEXT'),
-  unit: text(0, 80), aggregation: oneOf('SUM','LATEST','COUNT'),
-  options: array(text(1, 240), 100), target: nullable(finite), value: nullable(scalar),
-  count, quick: boolean, ai: boolean, minimum: finite, maximum: finite, days: text(0, 80),
-  aliases: text(0, 1000), dimension: text(0, 80)
+  id: text(1, 64),
+  name: label,
+  type: oneOf('NUMBER', 'CHECK', 'SELECT', 'TEXT'),
+  unit: text(0, 80),
+  aggregation: oneOf('SUM', 'LATEST', 'COUNT'),
+  options: array(text(1, 240), 100),
+  target: nullable(finite),
+  value: nullable(scalar),
+  count,
+  quick: boolean,
+  ai: boolean,
+  minimum: finite,
+  maximum: finite,
+  days: text(0, 80),
+  aliases: text(0, 1000),
+  dimension: text(0, 80)
 });
 const commitment = object({
-  id, title: label, date: dayOrEmpty, status: text(1, 40), priority: text(0, 40), revision: text(0, 100)
+  id,
+  title: label,
+  date: dayOrEmpty,
+  status: text(1, 40),
+  priority: text(0, 40),
+  revision: text(0, 100)
 });
-const event = object({ id, activity: text(1, 64), value: scalar, unit: text(0, 80), source: text(0, 80) });
+const event = object({
+  id,
+  activity: text(1, 64),
+  value: scalar,
+  unit: text(0, 80),
+  source: text(0, 80)
+});
 const snapshot = object({
-  mode: oneOf('demo','live'), day: date, today: date, intention: text(0, 500),
-  writesEnabled: boolean, tasksEnabled: boolean, ai: boolean,
-  activities: array(activity, 500), tasks: array(commitment, 2000), events: array(event, 80)
+  mode: oneOf('demo', 'live'),
+  day: date,
+  today: date,
+  intention: text(0, 500),
+  writesEnabled: boolean,
+  tasksEnabled: boolean,
+  ai: boolean,
+  activities: array(activity, 500),
+  tasks: array(commitment, 2000),
+  events: array(event, 80)
 });
 const receipt = object({ id, duplicate: boolean });
-const logInput = object({ requestId: id, activityId: text(1, 64), date, value: scalar, notes: text(0, 1000) });
-const voidInput = object({id,reason:text(1,240)});
-const geminiDraft = object({id:text(8,100),activity:text(1,64),date,value:scalar,notes:text(0,1000),evidence:text(1,500),revision:text(1,12000)});
-const geminiDraftList = object({enabled:boolean,drafts:array(geminiDraft,50),invalid:count,accepted:count});
+const logInput = object({
+  requestId: id,
+  activityId: text(1, 64),
+  date,
+  value: scalar,
+  notes: text(0, 1000)
+});
+const voidInput = object({ id, reason: text(1, 240) });
+const geminiDraft = object({
+  id: text(8, 100),
+  activity: text(1, 64),
+  date,
+  value: scalar,
+  notes: text(0, 1000),
+  evidence: text(1, 500),
+  revision: text(1, 12000)
+});
+const geminiDraftList = object({
+  enabled: boolean,
+  drafts: array(geminiDraft, 50),
+  invalid: count,
+  accepted: count
+});
 const taskInput = object({ requestId: id, title: label, date: dayOrEmpty });
 const statusInput = object({ id, expectedRevision: text(0, 100), status });
-const proposalLog = object({ action: oneOf('log'), id, activity: text(1, 64), date, value: scalar, notes: text(0, 1000) });
+const proposalLog = object({
+  action: oneOf('log'),
+  id,
+  activity: text(1, 64),
+  date,
+  value: scalar,
+  notes: text(0, 1000)
+});
 const proposalTask = object({ action: oneOf('task'), id, title: label, date: dayOrEmpty });
 /** @param {unknown} value */
 function operation(value) {
@@ -79,21 +1088,41 @@ function operation(value) {
   if (raw.action === 'task') return proposalTask(value);
   throw new ContractError();
 }
-const seriesPoint = object({date,value:nullable(finite),count});
-const historyInput = object({activityId:text(1,64),end:date,days:finite});
-const historyOutput = object({activityId:text(1,64),unit:text(0,80),aggregation:oneOf('SUM','LATEST','COUNT'),points:array(seriesPoint,90),observedDays:count,mean:nullable(finite),minimum:nullable(finite),maximum:nullable(finite)});
-const confirmation = object({ id, ok: boolean, receipt: nullable(receipt), code: nullable(oneOf('REJECTED','EXPIRED','UNAVAILABLE')) });
+const seriesPoint = object({ date, value: nullable(finite), count });
+const historyInput = object({ activityId: text(1, 64), end: date, days: finite });
+const historyOutput = object({
+  activityId: text(1, 64),
+  unit: text(0, 80),
+  aggregation: oneOf('SUM', 'LATEST', 'COUNT'),
+  points: array(seriesPoint, 90),
+  observedDays: count,
+  mean: nullable(finite),
+  minimum: nullable(finite),
+  maximum: nullable(finite)
+});
+const confirmation = object({
+  id,
+  ok: boolean,
+  receipt: nullable(receipt),
+  code: nullable(oneOf('REJECTED', 'EXPIRED', 'UNAVAILABLE'))
+});
 const api = Object.freeze({
   'today.get': route(object({ day: nullable(date) }), snapshot),
-  'observatory.get': route(historyInput,historyOutput),
+  'observatory.get': route(historyInput, historyOutput),
   'capture.log': route(logInput, receipt),
   'capture.void': route(voidInput, receipt),
-  'inbox.gemini.list': route(object({}),geminiDraftList),
-  'inbox.gemini.approve': route(object({id:text(8,100),revision:text(1,12000)}),receipt),
+  'inbox.gemini.list': route(object({}), geminiDraftList),
+  'inbox.gemini.approve': route(object({ id: text(8, 100), revision: text(1, 12000) }), receipt),
   'commitment.create': route(taskInput, receipt),
   'commitment.status': route(statusInput, object({ duplicate: boolean })),
-  'intelligence.propose': route(object({ text: text(1, 2000), day: date }), object({ message: text(0, 500), operations: array(operation, 8) })),
-  'intelligence.confirm': route(object({ ids: array(id, 8) }), object({ results: array(confirmation, 8) })),
+  'intelligence.propose': route(
+    object({ text: text(1, 2000), day: date }),
+    object({ message: text(0, 500), operations: array(operation, 8) })
+  ),
+  'intelligence.confirm': route(
+    object({ ids: array(id, 8) }),
+    object({ results: array(confirmation, 8) })
+  ),
   'inbox.reconcile': route(object({}), object({ accepted: count, rejected: count }))
 });
 /** @typedef {keyof typeof api} RouteName */
@@ -103,14 +1132,24 @@ const api = Object.freeze({
 /** @typedef {Output<'intelligence.propose'>} Proposal */
 const envelope = object({ version: oneOf('1'), route: text(1, 80), input: record });
 const failure = object({
-  ok: boolean, correlationId: id,
-  error: object({ code: oneOf('INVALID','UNAUTHORIZED','FORBIDDEN','CONFLICT','RATE_LIMITED','UNAVAILABLE','INTERNAL') })
+  ok: boolean,
+  correlationId: id,
+  error: object({
+    code: oneOf(
+      'INVALID',
+      'UNAUTHORIZED',
+      'FORBIDDEN',
+      'CONFLICT',
+      'RATE_LIMITED',
+      'UNAVAILABLE',
+      'INTERNAL'
+    )
+  })
 });
 /** @template {RouteName} K @param {K} name @returns {Route<Input<K>,Output<K>>} */
 function contract(name) {
   return /** @type {Route<Input<K>,Output<K>>} */ (/** @type {unknown} */ (api[name]));
 }
-
 
 return Object.freeze({api,envelope,failure,contract});
 });
@@ -118,19 +1157,24 @@ define("src/contracts/schema.mjs",function(load){
 /** Runtime decoders are the only wire-schema authority. No dependencies. */
 /** @template T @typedef {(input: unknown) => T} Decoder */
 class ContractError extends Error {
-  constructor() { super('Payload does not match the contract'); this.name = 'ContractError'; }
+  constructor() {
+    super('Payload does not match the contract');
+    this.name = 'ContractError';
+  }
 }
 /** @param {unknown} value @returns {Record<string, unknown>} */
 function record(value) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new ContractError();
+  if (value === null || typeof value !== 'object' || Array.isArray(value))
+    throw new ContractError();
   const proto = Object.getPrototypeOf(value);
   if (proto !== Object.prototype && proto !== null) throw new ContractError();
   return /** @type {Record<string, unknown>} */ (value);
 }
 /** @param {number} min @param {number} max @returns {Decoder<string>} */
 function text(min, max) {
-  return value => {
-    if (typeof value !== 'string' || value.length < min || value.length > max) throw new ContractError();
+  return (value) => {
+    if (typeof value !== 'string' || value.length < min || value.length > max)
+      throw new ContractError();
     return value;
   };
 }
@@ -160,16 +1204,18 @@ function count(value) {
 }
 /** @template {string} T @param {...T} allowed @returns {Decoder<T>} */
 function oneOf(...allowed) {
-  return value => {
-    if (typeof value !== 'string' || !allowed.some(x => x === value)) throw new ContractError();
+  return (value) => {
+    if (typeof value !== 'string' || !allowed.some((x) => x === value)) throw new ContractError();
     return /** @type {T} */ (value);
   };
 }
 /** @template T @param {Decoder<T>} decode @returns {Decoder<T|null>} */
-function nullable(decode) { return value => value === null ? null : decode(value); }
+function nullable(decode) {
+  return (value) => (value === null ? null : decode(value));
+}
 /** @template T @param {Decoder<T>} decode @param {number} max @returns {Decoder<T[]>} */
 function array(decode, max) {
-  return value => {
+  return (value) => {
     if (!Array.isArray(value) || value.length > max) throw new ContractError();
     return Array.from(value, decode);
   };
@@ -178,12 +1224,16 @@ function array(decode, max) {
  * @param {S} shape
  * @returns {Decoder<{[K in keyof S]: ReturnType<S[K]>}>} */
 function object(shape) {
-  return value => {
+  return (value) => {
     const input = record(value);
     const keys = Object.keys(shape);
-    if (Object.keys(input).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(input, key))) throw new ContractError();
+    if (
+      Object.keys(input).length !== keys.length ||
+      keys.some((key) => !Object.prototype.hasOwnProperty.call(input, key))
+    )
+      throw new ContractError();
     return /** @type {{[K in keyof S]: ReturnType<S[K]>}} */ (
-      Object.fromEntries(keys.map(key => [key, shape[key](input[key])]))
+      Object.fromEntries(keys.map((key) => [key, shape[key](input[key])]))
     );
   };
 }
@@ -198,7 +1248,6 @@ function requestId(value) {
   return id;
 }
 
-
 return Object.freeze({ContractError,record,text,date,boolean,finite,count,oneOf,nullable,array,object,scalar,requestId});
 });
 define("src/frontend/entities/day/index.mjs",function(load){
@@ -207,145 +1256,398 @@ define("src/frontend/entities/day/index.mjs",function(load){
 /** @param {import('../../shared/api/index.mjs').Client} client */
 function createDayStore(client) {
   /** @type {DayState} */
-  let state={snapshot:null,phase:'idle',requestedDay:null,error:null};
-  let generation=0;
+  let state = { snapshot: null, phase: 'idle', requestedDay: null, error: null };
+  let generation = 0;
   /** @type {Set<(state:DayState)=>void>} */
-  const listeners=new Set();
+  const listeners = new Set();
   /** @param {DayState} next */
-  function publish(next){state=next;for(const listener of listeners)listener(state);}
+  function publish(next) {
+    state = next;
+    for (const listener of listeners) listener(state);
+  }
   return {
-    get:()=>state,
+    get: () => state,
     /** @param {(state:DayState)=>void} listener */
-    subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);},
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     /** @param {string|null} day */
-    async load(day){
-      const current=++generation;
-      publish({...state,phase:'loading',requestedDay:day,error:null});
-      try{
-        const snapshot=await client.call('today.get',{day});
-        if(current!==generation)return false;
-        if(day!==null&&snapshot.day!==day)throw new Error('Mismatched snapshot scope');
-        publish({snapshot,phase:'ready',requestedDay:snapshot.day,error:null});return true;
-      }catch(_){
-        if(current!==generation)return false;
-        publish({...state,phase:state.snapshot?'stale':'error',error:'Could not refresh. Retry before making changes.'});return false;
+    async load(day) {
+      const current = ++generation;
+      publish({ ...state, phase: 'loading', requestedDay: day, error: null });
+      try {
+        const snapshot = await client.call('today.get', { day });
+        if (current !== generation) return false;
+        if (day !== null && snapshot.day !== day) throw new Error('Mismatched snapshot scope');
+        publish({ snapshot, phase: 'ready', requestedDay: snapshot.day, error: null });
+        return true;
+      } catch (_) {
+        if (current !== generation) return false;
+        publish({
+          ...state,
+          phase: state.snapshot ? 'stale' : 'error',
+          error: 'Could not refresh. Retry before making changes.'
+        });
+        return false;
       }
     },
-    invalidate(){generation++;publish({...state,phase:state.snapshot?'stale':'idle'});}
+    invalidate() {
+      generation++;
+      publish({ ...state, phase: state.snapshot ? 'stale' : 'idle' });
+    }
   };
 }
 /** @param {Snapshot} snapshot */
-function evidence(snapshot){
-  const observed=snapshot.activities.filter(a=>a.value!==null&&a.value!=='');
-  const due=snapshot.tasks.filter(t=>t.status==='OPEN'&&(!t.date||t.date<=snapshot.day));
-  const next=due.slice().sort((a,b)=>(a.priority||'P9').localeCompare(b.priority||'P9')||(a.date||'9999').localeCompare(b.date||'9999'))[0]??null;
-  return {observed:observed.length,configured:snapshot.activities.length,due:due.length,next};
+function evidence(snapshot) {
+  const observed = snapshot.activities.filter((a) => a.value !== null && a.value !== '');
+  const due = snapshot.tasks.filter(
+    (t) => t.status === 'OPEN' && (!t.date || t.date <= snapshot.day)
+  );
+  const next =
+    due
+      .slice()
+      .sort(
+        (a, b) =>
+          (a.priority || 'P9').localeCompare(b.priority || 'P9') ||
+          (a.date || '9999').localeCompare(b.date || '9999')
+      )[0] ?? null;
+  return {
+    observed: observed.length,
+    configured: snapshot.activities.length,
+    due: due.length,
+    next
+  };
 }
-
 
 return Object.freeze({createDayStore,evidence});
 });
 define("src/frontend/features/ask-yutori/index.mjs",function(load){
-const { el,field,submitButton,button } = load("src/frontend/shared/ui/index.mjs");
+const { el, field, submitButton, button } = load("src/frontend/shared/ui/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Proposal} Proposal */
 /** @param {import('../../shared/api/index.mjs').Client} client @param {import('../../../contracts/api.mjs').Input<'intelligence.propose'>} input */
-function prepareCapture(client,input){return client.call('intelligence.propose',input);}
+function prepareCapture(client, input) {
+  return client.call('intelligence.propose', input);
+}
 /** @param {import('../../shared/api/index.mjs').Client} client @param {string[]} ids */
-function approveCapture(client,ids){return client.call('intelligence.confirm',{ids});}
+function approveCapture(client, ids) {
+  return client.call('intelligence.confirm', { ids });
+}
 /** @param {(text:string)=>Promise<void>} prepare @param {'demo'|'live'} mode @param {string} [initial] */
-function askForm(prepare,mode,initial=''){
- const form=el('form'),input=el('textarea'),save=submitButton('Prepare a proposal');input.required=true;input.rows=4;input.maxLength=2000;input.value=initial.slice(0,2000);
- form.append(el('p',mode==='demo'?'Fictional local rules only. Try “read 20 minutes” or “task: water the plants”. No external provider.':'Only the explicit text and approved activity definitions go to the configured provider. Do not enter secrets. No record is written before confirmation.','sub'),field('What would you like to record?',input),save);
- form.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled)return;save.disabled=true;try{await prepare(input.value);}finally{save.disabled=false;}});
- return form;
+function askForm(prepare, mode, initial = '') {
+  const form = el('form'),
+    input = el('textarea'),
+    save = submitButton('Prepare a proposal');
+  input.required = true;
+  input.rows = 4;
+  input.maxLength = 2000;
+  input.value = initial.slice(0, 2000);
+  form.append(
+    el(
+      'p',
+      mode === 'demo'
+        ? 'Fictional local rules only. Try “read 20 minutes” or “task: water the plants”. No external provider.'
+        : 'Only the explicit text and approved activity definitions go to the configured provider. Do not enter secrets. No record is written before confirmation.',
+      'sub'
+    ),
+    field('What would you like to record?', input),
+    save
+  );
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (save.disabled) return;
+    save.disabled = true;
+    try {
+      await prepare(input.value);
+    } finally {
+      save.disabled = false;
+    }
+  });
+  return form;
 }
 /** @param {Proposal} proposal @param {Set<string>} saved @param {(ids:string[])=>Promise<void>} approve @param {Map<string,string>} failures */
-function proposalReview(proposal,saved,approve,failures){
- const root=el('div');root.append(el('p',proposal.message,'sub'));const choices=new Map();
- for(const item of proposal.operations){const row=el('label','','proposal'),check=el('input');check.type='checkbox';check.checked=!saved.has(item.id);check.disabled=saved.has(item.id);choices.set(item.id,check);
-  const label=item.action==='task'?item.title:item.activity+' · '+String(item.value);
-  row.append(check,el('span',label+' · '+(item.date||'Backlog')+(saved.has(item.id)?' · Saved':'')));if(failures.has(item.id))row.append(el('small',failures.get(item.id)||'Rejected'));
-  root.append(row);
- }
- const confirm=button('Approve selected',async()=>{if(confirm.disabled)return;const ids=Array.from(choices).filter(([id,c])=>c.checked&&!saved.has(id)).map(([id])=>id);if(!ids.length)return;confirm.disabled=true;try{await approve(ids);}finally{confirm.disabled=false;}},'primary');root.append(confirm);
- if(!proposal.operations.length){confirm.disabled=true;root.append(el('p','No supported updates were proposed.'));}
- return root;
+function proposalReview(proposal, saved, approve, failures) {
+  const root = el('div');
+  root.append(el('p', proposal.message, 'sub'));
+  const choices = new Map();
+  for (const item of proposal.operations) {
+    const row = el('label', '', 'proposal'),
+      check = el('input');
+    check.type = 'checkbox';
+    check.checked = !saved.has(item.id);
+    check.disabled = saved.has(item.id);
+    choices.set(item.id, check);
+    const label = item.action === 'task' ? item.title : item.activity + ' · ' + String(item.value);
+    row.append(
+      check,
+      el('span', label + ' · ' + (item.date || 'Backlog') + (saved.has(item.id) ? ' · Saved' : ''))
+    );
+    if (failures.has(item.id)) row.append(el('small', failures.get(item.id) || 'Rejected'));
+    root.append(row);
+  }
+  const confirm = button(
+    'Approve selected',
+    async () => {
+      if (confirm.disabled) return;
+      const ids = Array.from(choices)
+        .filter(([id, c]) => c.checked && !saved.has(id))
+        .map(([id]) => id);
+      if (!ids.length) return;
+      confirm.disabled = true;
+      try {
+        await approve(ids);
+      } finally {
+        confirm.disabled = false;
+      }
+    },
+    'primary'
+  );
+  root.append(confirm);
+  if (!proposal.operations.length) {
+    confirm.disabled = true;
+    root.append(el('p', 'No supported updates were proposed.'));
+  }
+  return root;
 }
-
 
 return Object.freeze({prepareCapture,approveCapture,askForm,proposalReview});
 });
 define("src/frontend/features/log-activity/index.mjs",function(load){
-const { el,field,submitButton } = load("src/frontend/shared/ui/index.mjs");
+const { el, field, submitButton } = load("src/frontend/shared/ui/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Snapshot['activities'][number]} Activity */
 /** @typedef {import('../../../contracts/api.mjs').Input<'capture.log'>} CaptureDraft */
 /** @param {import('../../shared/api/index.mjs').Client} client @param {CaptureDraft} draft */
-function logActivity(client,draft){return client.call('capture.log',draft);}
+function logActivity(client, draft) {
+  return client.call('capture.log', draft);
+}
 /** @param {Activity} activity @param {string} date @param {string} today @param {(draft:CaptureDraft,submit:HTMLButtonElement)=>Promise<void>} onSave */
-function captureForm(activity,date,today,onSave){
- const form=el('form'),day=el('input'),notes=el('textarea');
- day.type='date';day.required=true;day.value=date;day.max=today;notes.maxLength=1000;notes.rows=3;
- /** @type {HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement} */let value;
- if(activity.type==='NUMBER'){const input=el('input');input.type='number';input.step='any';input.min=String(activity.minimum);input.max=String(activity.maximum);value=input;}
- else if(activity.type==='TEXT'){const input=el('textarea');input.rows=6;input.maxLength=2000;value=input;}
- else{const input=el('select');const empty=el('option','Select…');empty.value='';input.append(empty);for(const choice of activity.type==='CHECK'?['COMPLETED','MISSED_CONFIRMED']:activity.options){const option=el('option',choice==='COMPLETED'?'Completed':choice==='MISSED_CONFIRMED'?'Confirmed missed':choice);option.value=choice;input.append(option);}value=input;}
- value.required=true;const save=submitButton('Save observation'),hint=el('p','If the connection fails, retry this same draft. Do not start a second capture.','sub');
- const requestId=crypto.randomUUID?.()||'web-'+Date.now()+'-'+Math.random().toString(36).slice(2);
- /** @type {CaptureDraft|null} */let submitted=null;
- form.append(el('p',activity.aggregation==='SUM'?'Adds a session.':activity.aggregation==='LATEST'?'Preserves prior observations; the latest accepted value is shown.':'Counts accepted observations.','sub'),field(activity.name+(activity.unit?' · '+activity.unit:''),value),field('Date',day),field('Optional note',notes),save,hint);
- form.addEventListener('submit',async event=>{event.preventDefault();if(save.disabled)return;
-  const draft=submitted??{requestId,activityId:activity.id,date:day.value,value:activity.type==='NUMBER'?Number(value.value):value.value,notes:notes.value};
-  submitted=draft;value.disabled=true;day.disabled=true;notes.disabled=true;save.disabled=true;
-  try{await onSave(draft,save);}finally{save.disabled=false;}
- });
- return form;
+function captureForm(activity, date, today, onSave) {
+  const form = el('form'),
+    day = el('input'),
+    notes = el('textarea');
+  day.type = 'date';
+  day.required = true;
+  day.value = date;
+  day.max = today;
+  notes.maxLength = 1000;
+  notes.rows = 3;
+  /** @type {HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement} */ let value;
+  if (activity.type === 'NUMBER') {
+    const input = el('input');
+    input.type = 'number';
+    input.step = 'any';
+    input.min = String(activity.minimum);
+    input.max = String(activity.maximum);
+    value = input;
+  } else if (activity.type === 'TEXT') {
+    const input = el('textarea');
+    input.rows = 6;
+    input.maxLength = 2000;
+    value = input;
+  } else {
+    const input = el('select');
+    const empty = el('option', 'Select…');
+    empty.value = '';
+    input.append(empty);
+    for (const choice of activity.type === 'CHECK'
+      ? ['COMPLETED', 'MISSED_CONFIRMED']
+      : activity.options) {
+      const option = el(
+        'option',
+        choice === 'COMPLETED'
+          ? 'Completed'
+          : choice === 'MISSED_CONFIRMED'
+            ? 'Confirmed missed'
+            : choice
+      );
+      option.value = choice;
+      input.append(option);
+    }
+    value = input;
+  }
+  value.required = true;
+  const save = submitButton('Save observation'),
+    hint = el(
+      'p',
+      'If the connection fails, retry this same draft. Do not start a second capture.',
+      'sub'
+    );
+  const requestId =
+    crypto.randomUUID?.() || 'web-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  /** @type {CaptureDraft|null} */ let submitted = null;
+  form.append(
+    el(
+      'p',
+      activity.aggregation === 'SUM'
+        ? 'Adds a session.'
+        : activity.aggregation === 'LATEST'
+          ? 'Preserves prior observations; the latest accepted value is shown.'
+          : 'Counts accepted observations.',
+      'sub'
+    ),
+    field(activity.name + (activity.unit ? ' · ' + activity.unit : ''), value),
+    field('Date', day),
+    field('Optional note', notes),
+    save,
+    hint
+  );
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (save.disabled) return;
+    const draft = submitted ?? {
+      requestId,
+      activityId: activity.id,
+      date: day.value,
+      value: activity.type === 'NUMBER' ? Number(value.value) : value.value,
+      notes: notes.value
+    };
+    submitted = draft;
+    value.disabled = true;
+    day.disabled = true;
+    notes.disabled = true;
+    save.disabled = true;
+    try {
+      await onSave(draft, save);
+    } finally {
+      save.disabled = false;
+    }
+  });
+  return form;
 }
 
-
 /** @param {import('../../../contracts/api.mjs').Snapshot['events'][number]} event @param {string} name @param {(reason:string)=>Promise<void>} save */
-function correctionForm(event,name,save){
- const form=el('form'),reason=el('textarea'),submit=submitButton('Exclude this observation');
- reason.required=true;reason.maxLength=240;reason.rows=3;
- form.append(el('p',name+' · '+String(event.value)+' '+event.unit,'correction-value'),el('p','The original record and reason remain in the ledger. This observation will no longer contribute to totals or trends. To correct a value, exclude it and log the correct one.','sub'),field('Why exclude this record?',reason),submit);
- form.addEventListener('submit',async e=>{e.preventDefault();if(submit.disabled||!reason.value.trim())return;submit.disabled=true;reason.disabled=true;try{await save(reason.value);}finally{submit.disabled=false;}});
- return form;
+function correctionForm(event, name, save) {
+  const form = el('form'),
+    reason = el('textarea'),
+    submit = submitButton('Exclude this observation');
+  reason.required = true;
+  reason.maxLength = 240;
+  reason.rows = 3;
+  form.append(
+    el('p', name + ' · ' + String(event.value) + ' ' + event.unit, 'correction-value'),
+    el(
+      'p',
+      'The original record and reason remain in the ledger. This observation will no longer contribute to totals or trends. To correct a value, exclude it and log the correct one.',
+      'sub'
+    ),
+    field('Why exclude this record?', reason),
+    submit
+  );
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (submit.disabled || !reason.value.trim()) return;
+    submit.disabled = true;
+    reason.disabled = true;
+    try {
+      await save(reason.value);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  return form;
 }
 
 return Object.freeze({logActivity,captureForm,correctionForm});
 });
 define("src/frontend/features/manage-commitment/index.mjs",function(load){
-const { el,field,submitButton } = load("src/frontend/shared/ui/index.mjs");
+const { el, field, submitButton } = load("src/frontend/shared/ui/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Input<'commitment.create'>} TaskDraft */
 /** @param {import('../../shared/api/index.mjs').Client} client @param {TaskDraft} draft */
-function createCommitment(client,draft){return client.call('commitment.create',draft);}
-/** @param {import('../../shared/api/index.mjs').Client} client @param {import('../../../contracts/api.mjs').Input<'commitment.status'>} draft */
-function changeCommitment(client,draft){return client.call('commitment.status',draft);}
-/** @param {string} date @param {(draft:TaskDraft,submit:HTMLButtonElement)=>Promise<void>} onSave */
-function commitmentForm(date,onSave){
- const form=el('form'),title=el('textarea'),day=el('input'),save=submitButton('Save commitment');
- title.required=true;title.maxLength=240;title.rows=3;day.type='date';day.value=date;
- const requestId=crypto.randomUUID?.()||'web-'+Date.now()+'-'+Math.random().toString(36).slice(2);
- /** @type {TaskDraft|null} */let submitted=null;
- form.append(field('What matters?',title),field('Date (optional)',day),save,el('p','A failed connection is not proof a write failed. Retry this same draft.','sub'));
- form.addEventListener('submit',async event=>{event.preventDefault();if(save.disabled)return;submitted??={requestId,title:title.value,date:day.value};title.disabled=true;day.disabled=true;save.disabled=true;try{await onSave(submitted,save);}finally{save.disabled=false;}});
- return form;
+function createCommitment(client, draft) {
+  return client.call('commitment.create', draft);
 }
-
+/** @param {import('../../shared/api/index.mjs').Client} client @param {import('../../../contracts/api.mjs').Input<'commitment.status'>} draft */
+function changeCommitment(client, draft) {
+  return client.call('commitment.status', draft);
+}
+/** @param {string} date @param {(draft:TaskDraft,submit:HTMLButtonElement)=>Promise<void>} onSave */
+function commitmentForm(date, onSave) {
+  const form = el('form'),
+    title = el('textarea'),
+    day = el('input'),
+    save = submitButton('Save commitment');
+  title.required = true;
+  title.maxLength = 240;
+  title.rows = 3;
+  day.type = 'date';
+  day.value = date;
+  const requestId =
+    crypto.randomUUID?.() || 'web-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  /** @type {TaskDraft|null} */ let submitted = null;
+  form.append(
+    field('What matters?', title),
+    field('Date (optional)', day),
+    save,
+    el('p', 'A failed connection is not proof a write failed. Retry this same draft.', 'sub')
+  );
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (save.disabled) return;
+    submitted ??= { requestId, title: title.value, date: day.value };
+    title.disabled = true;
+    day.disabled = true;
+    save.disabled = true;
+    try {
+      await onSave(submitted, save);
+    } finally {
+      save.disabled = false;
+    }
+  });
+  return form;
+}
 
 return Object.freeze({createCommitment,changeCommitment,commitmentForm});
 });
 define("src/frontend/features/review-inbox/index.mjs",function(load){
-const { el,button } = load("src/frontend/shared/ui/index.mjs");
+const { el, button } = load("src/frontend/shared/ui/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Output<'inbox.gemini.list'>} DraftList */
 /** @param {DraftList} data @param {boolean} writable @param {(draft:DraftList['drafts'][number])=>void} approve @param {()=>void} refresh */
-function geminiInbox(data,writable,approve,refresh){
- const root=el('div','','results');
- root.append(el('p','Gemini prepares drafts; you confirm actual observations. Review the value, date and source evidence.','sub'));
- if(!data.enabled){root.append(el('p','Gemini intake is off. When ready, enable GEMINI_ENABLED and AI_CAPTURE_ENABLED in Control_Center and allow selected activities in Activity_Config.'));return root;}
- root.append(el('p',data.drafts.length+' awaiting review · '+data.accepted+' already processed · '+data.invalid+' invalid or duplicate drafts','notice'),button('Refresh drafts',refresh));
- for(const draft of data.drafts){const row=el('section','','panel draft-card');row.append(el('span',draft.activity+' · '+draft.date,'eyebrow'),el('h2',String(draft.value)),el('p','Evidence: '+draft.evidence,'reflection'));if(draft.notes)row.append(el('p',draft.notes,'sub'));const action=button('Review & approve',()=>approve(draft),'primary');action.disabled=!writable;row.append(action);root.append(row);}
- if(!data.drafts.length)root.append(el('p','No eligible drafts to approve.','sub'));
- return root;
+function geminiInbox(data, writable, approve, refresh) {
+  const root = el('div', '', 'results');
+  root.append(
+    el(
+      'p',
+      'Gemini prepares drafts; you confirm actual observations. Review the value, date and source evidence.',
+      'sub'
+    )
+  );
+  if (!data.enabled) {
+    root.append(
+      el(
+        'p',
+        'Gemini intake is off. When ready, enable GEMINI_ENABLED and AI_CAPTURE_ENABLED in Control_Center and allow selected activities in Activity_Config.'
+      )
+    );
+    return root;
+  }
+  root.append(
+    el(
+      'p',
+      data.drafts.length +
+        ' awaiting review · ' +
+        data.accepted +
+        ' already processed · ' +
+        data.invalid +
+        ' invalid or duplicate drafts',
+      'notice'
+    ),
+    button('Refresh drafts', refresh)
+  );
+  for (const draft of data.drafts) {
+    const row = el('section', '', 'panel draft-card');
+    row.append(
+      el('span', draft.activity + ' · ' + draft.date, 'eyebrow'),
+      el('h2', String(draft.value)),
+      el('p', 'Evidence: ' + draft.evidence, 'reflection')
+    );
+    if (draft.notes) row.append(el('p', draft.notes, 'sub'));
+    const action = button('Review & approve', () => approve(draft), 'primary');
+    action.disabled = !writable;
+    row.append(action);
+    root.append(row);
+  }
+  if (!data.drafts.length) root.append(el('p', 'No eligible drafts to approve.', 'sub'));
+  return root;
 }
 
 return Object.freeze({geminiInbox});
@@ -356,7 +1658,11 @@ const { record, requestId } = load("src/contracts/schema.mjs");
 /** @typedef {(envelope:unknown)=>Promise<unknown>} Transport */
 class ApiError extends Error {
   /** @param {string} code @param {string} correlationId */
-  constructor(code, correlationId) { super(code); this.code=code; this.correlationId=correlationId; }
+  constructor(code, correlationId) {
+    super(code);
+    this.code = code;
+    this.correlationId = correlationId;
+  }
 }
 /** @param {Transport} transport */
 function createClient(transport) {
@@ -364,12 +1670,16 @@ function createClient(transport) {
     /** @template {import('../../../contracts/api.mjs').RouteName} K
      * @param {K} route @param {import('../../../contracts/api.mjs').Input<K>} input
      * @returns {Promise<import('../../../contracts/api.mjs').Output<K>>} */
-    async call(route,input) {
-      const schema=contract(route);
-      const request=schema.input(input);
-      const raw=record(await transport({version:'1',route,input:request}));
-      if(raw.ok===false){const rejected=failure(raw);throw new ApiError(rejected.error.code,rejected.correlationId);}
-      if(raw.ok!==true||Object.keys(raw).length!==3)throw new ApiError('INVALID_RESPONSE','unavailable');
+    async call(route, input) {
+      const schema = contract(route);
+      const request = schema.input(input);
+      const raw = record(await transport({ version: '1', route, input: request }));
+      if (raw.ok === false) {
+        const rejected = failure(raw);
+        throw new ApiError(rejected.error.code, rejected.correlationId);
+      }
+      if (raw.ok !== true || Object.keys(raw).length !== 3)
+        throw new ApiError('INVALID_RESPONSE', 'unavailable');
       requestId(raw.correlationId);
       return schema.output(raw.data);
     }
@@ -377,81 +1687,176 @@ function createClient(transport) {
 }
 /** @typedef {ReturnType<typeof createClient>} Client */
 
-
 return Object.freeze({ApiError,createClient});
 });
 define("src/frontend/shared/dialog/index.mjs",function(load){
-const { el,button } = load("src/frontend/shared/ui/index.mjs");
-function createDialog(){
- const dialog=el('dialog');const viewport=window.visualViewport;function resize(){if(!viewport)return;document.documentElement.style.setProperty('--visual-height',viewport.height+'px');document.documentElement.style.setProperty('--keyboard-inset',Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px');}viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',resize);resize();dialog.setAttribute('aria-labelledby','sheet-title');
- const header=el('header','','dialog-head'),title=el('h2');title.id='sheet-title';
- const body=el('div','','dialog-body'),status=el('p','','feedback');status.setAttribute('role','status');
- let busy=false;
- /** @type {HTMLElement|null} */
- let origin=null;
- const close=button('Close',()=>{if(!busy)dialog.close();});
- header.append(title,close);dialog.append(header,body,status);document.body.append(dialog);
- dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
- dialog.addEventListener('close',()=>{if(origin?.isConnected&&origin.getClientRects().length)origin.focus({preventScroll:true});else {const fallback=document.querySelector('button[data-find]');if(fallback instanceof HTMLElement)fallback.focus({preventScroll:true});}origin=null;});
- return {
-  dialog,body,status,
-  /** @param {string} name @param {HTMLElement} content */
-  open(name,content){if(busy)return;if(!dialog.open)origin=document.activeElement instanceof HTMLElement?document.activeElement:null;title.textContent=name;body.replaceChildren(content);status.textContent='';if(!dialog.open)dialog.showModal();const first=content.querySelector('input[type=search]');if(first instanceof HTMLInputElement)first.focus({preventScroll:true});else close.focus({preventScroll:true});},
-  close(){if(!busy&&dialog.open)dialog.close();},
-  /** @param {boolean} value */
-  busy(value){busy=value;close.disabled=value;dialog.setAttribute('aria-busy',String(value));},
-  /** @param {string} message */
-  message(message){status.textContent=message;},
-  isBusy:()=>busy
- };
+const { el, button } = load("src/frontend/shared/ui/index.mjs");
+function createDialog() {
+  const dialog = el('dialog');
+  const viewport = window.visualViewport;
+  function resize() {
+    if (!viewport) return;
+    document.documentElement.style.setProperty('--visual-height', viewport.height + 'px');
+    document.documentElement.style.setProperty(
+      '--keyboard-inset',
+      Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + 'px'
+    );
+  }
+  viewport?.addEventListener('resize', resize);
+  viewport?.addEventListener('scroll', resize);
+  resize();
+  dialog.setAttribute('aria-labelledby', 'sheet-title');
+  const header = el('header', '', 'dialog-head'),
+    title = el('h2');
+  title.id = 'sheet-title';
+  const body = el('div', '', 'dialog-body'),
+    status = el('p', '', 'feedback');
+  status.setAttribute('role', 'status');
+  let busy = false;
+  /** @type {HTMLElement|null} */
+  let origin = null;
+  const close = button('Close', () => {
+    if (!busy) dialog.close();
+  });
+  header.append(title, close);
+  dialog.append(header, body, status);
+  document.body.append(dialog);
+  dialog.addEventListener('cancel', (event) => {
+    if (busy) event.preventDefault();
+  });
+  dialog.addEventListener('close', () => {
+    if (origin?.isConnected && origin.getClientRects().length)
+      origin.focus({ preventScroll: true });
+    else {
+      const fallback = document.querySelector('button[data-find]');
+      if (fallback instanceof HTMLElement) fallback.focus({ preventScroll: true });
+    }
+    origin = null;
+  });
+  return {
+    dialog,
+    body,
+    status,
+    /** @param {string} name @param {HTMLElement} content */
+    open(name, content) {
+      if (busy) return;
+      if (!dialog.open)
+        origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      title.textContent = name;
+      body.replaceChildren(content);
+      status.textContent = '';
+      if (!dialog.open) dialog.showModal();
+      const first = content.querySelector('input[type=search]');
+      if (first instanceof HTMLInputElement) first.focus({ preventScroll: true });
+      else close.focus({ preventScroll: true });
+    },
+    close() {
+      if (!busy && dialog.open) dialog.close();
+    },
+    /** @param {boolean} value */
+    busy(value) {
+      busy = value;
+      close.disabled = value;
+      dialog.setAttribute('aria-busy', String(value));
+    },
+    /** @param {string} message */
+    message(message) {
+      status.textContent = message;
+    },
+    isBusy: () => busy
+  };
 }
-
 
 return Object.freeze({createDialog});
 });
 define("src/frontend/shared/preferences/index.mjs",function(load){
 /** @typedef {{theme:'obsidian'|'moonstone',motion:boolean,companion:boolean,priority:'balanced'|'commitments'|'rhythm'|'off'}} Preferences */
 /** @param {unknown} raw @returns {Preferences} */
-function normalizePreferences(raw){
-  const p=raw&&typeof raw==='object'?/** @type {Record<string,unknown>} */(raw):{};
-  return {theme:p.theme==='moonstone'?'moonstone':'obsidian',motion:p.motion!==false,companion:p.companion===true,priority:p.priority==='commitments'||p.priority==='rhythm'||p.priority==='off'?p.priority:'balanced'};
+function normalizePreferences(raw) {
+  const p = raw && typeof raw === 'object' ? /** @type {Record<string,unknown>} */ (raw) : {};
+  return {
+    theme: p.theme === 'moonstone' ? 'moonstone' : 'obsidian',
+    motion: p.motion !== false,
+    companion: p.companion === true,
+    priority:
+      p.priority === 'commitments' || p.priority === 'rhythm' || p.priority === 'off'
+        ? p.priority
+        : 'balanced'
+  };
 }
-
 
 return Object.freeze({normalizePreferences});
 });
 define("src/frontend/shared/presentation/index.mjs",function(load){
 /** Calendar arithmetic uses the selected ISO date, not device clock offsets. */
 /** @param {string} day @param {number} offset */
-function shiftDay(day,offset){
- return new Date(Date.parse(day+'T00:00:00Z')+offset*86400000).toISOString().slice(0,10);
+function shiftDay(day, offset) {
+  return new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0, 10);
 }
 /** @param {string} day @param {Intl.DateTimeFormatOptions} options */
-function formatDay(day,options){
- return new Intl.DateTimeFormat(undefined,{...options,timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
+function formatDay(day, options) {
+  return new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(
+    new Date(day + 'T12:00:00Z')
+  );
 }
 /** @param {string} unit */
-function unitLabel(unit){return ({MINUTES:'min',HOURS:'hr',LITRES:'L',STEPS:'steps',KG:'kg',COMPLETION:'',TEXT:'',STATUS:''})[/** @type {'MINUTES'|'HOURS'|'LITRES'|'STEPS'|'KG'|'COMPLETION'|'TEXT'|'STATUS'} */(unit)]??unit;}
+function unitLabel(unit) {
+  return (
+    {
+      MINUTES: 'min',
+      HOURS: 'hr',
+      LITRES: 'L',
+      STEPS: 'steps',
+      KG: 'kg',
+      COMPLETION: '',
+      TEXT: '',
+      STATUS: ''
+    }[/** @type {'MINUTES'|'HOURS'|'LITRES'|'STEPS'|'KG'|'COMPLETION'|'TEXT'|'STATUS'} */ (unit)] ??
+    unit
+  );
+}
 /** @param {string|number|null} value @param {string} unit */
-function formatValue(value,unit){
- if(value===null||value==='')return 'Not recorded';
- if(value==='COMPLETED')return 'Completed';if(value==='MISSED_CONFIRMED')return 'Confirmed missed';
- if(typeof value!=='number')return value;
- return value.toLocaleString(undefined,{maximumFractionDigits:2})+(unitLabel(unit)?' '+unitLabel(unit):'');
+function formatValue(value, unit) {
+  if (value === null || value === '') return 'Not recorded';
+  if (value === 'COMPLETED') return 'Completed';
+  if (value === 'MISSED_CONFIRMED') return 'Confirmed missed';
+  if (typeof value !== 'number') return value;
+  return (
+    value.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
+    (unitLabel(unit) ? ' ' + unitLabel(unit) : '')
+  );
 }
 /** @param {import('../../../contracts/api.mjs').Snapshot['activities'][number]} activity @param {string} day */
-function applicable(activity,day){return !activity.days||activity.days.split(',').map(x=>x.trim()).includes(String(new Date(day+'T12:00:00Z').getUTCDay()||7));}
+function applicable(activity, day) {
+  return (
+    !activity.days ||
+    activity.days
+      .split(',')
+      .map((x) => x.trim())
+      .includes(String(new Date(day + 'T12:00:00Z').getUTCDay() || 7))
+  );
+}
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot */
-function coverage(snapshot){
- const configured=snapshot.activities.filter(a=>applicable(a,snapshot.day));
- const observed=configured.filter(a=>a.value!==null&&a.value!=='');
- return {configured:configured.length,observed:observed.length,ratio:configured.length?observed.length/configured.length:0};
+function coverage(snapshot) {
+  const configured = snapshot.activities.filter((a) => applicable(a, snapshot.day));
+  const observed = configured.filter((a) => a.value !== null && a.value !== '');
+  return {
+    configured: configured.length,
+    observed: observed.length,
+    ratio: configured.length ? observed.length / configured.length : 0
+  };
 }
 /** @param {string} term @param {string} label @param {string} [aliases] */
-function searchRank(term,label,aliases=''){
- const query=term.trim().toLowerCase(),name=label.toLowerCase(),extra=aliases.toLowerCase();
- if(!query)return 1;if(name===query)return 5;if(name.startsWith(query))return 4;
- if(name.includes(query))return 3;if(extra.includes(query))return 2;return 0;
+function searchRank(term, label, aliases = '') {
+  const query = term.trim().toLowerCase(),
+    name = label.toLowerCase(),
+    extra = aliases.toLowerCase();
+  if (!query) return 1;
+  if (name === query) return 5;
+  if (name.startsWith(query)) return 4;
+  if (name.includes(query)) return 3;
+  if (extra.includes(query)) return 2;
+  return 0;
 }
 
 return Object.freeze({shiftDay,formatDay,unitLabel,formatValue,applicable,coverage,searchRank});
@@ -459,41 +1864,84 @@ return Object.freeze({shiftDay,formatDay,unitLabel,formatValue,applicable,covera
 define("src/frontend/shared/transport/index.mjs",function(load){
 /** @typedef {{withSuccessHandler:(fn:(result:unknown)=>void)=>GasRun,withFailureHandler:(fn:(error:unknown)=>void)=>GasRun,yutoriRpc:(request:unknown)=>void}} GasRun */
 /** @returns {import('../api/index.mjs').Transport} */
-function privateTransport(){
- return request=>new Promise((resolve,reject)=>{
-  const w=/** @type {Window & {google?:{script?:{run?:GasRun}}}} */(window);
-  const run=w.google?.script?.run;
-  if(!run){reject(new Error('Private transport missing'));return;}
-  // A timeout is not proof of failure. The draft retains its request ID for replay.
-  const timer=window.setTimeout(()=>reject(new Error('Response timeout')),45000);
-  try{run.withSuccessHandler(value=>{clearTimeout(timer);resolve(value);}).withFailureHandler(()=>{clearTimeout(timer);reject(new Error('Private request failed'));}).yutoriRpc(request);}
-  catch(error){clearTimeout(timer);reject(error);}
- });
+function privateTransport() {
+  return (request) =>
+    new Promise((resolve, reject) => {
+      const w = /** @type {Window & {google?:{script?:{run?:GasRun}}}} */ (window);
+      const run = w.google?.script?.run;
+      if (!run) {
+        reject(new Error('Private transport missing'));
+        return;
+      }
+      // A timeout is not proof of failure. The draft retains its request ID for replay.
+      const timer = window.setTimeout(() => reject(new Error('Response timeout')), 45000);
+      try {
+        run
+          .withSuccessHandler((value) => {
+            clearTimeout(timer);
+            resolve(value);
+          })
+          .withFailureHandler(() => {
+            clearTimeout(timer);
+            reject(new Error('Private request failed'));
+          })
+          .yutoriRpc(request);
+      } catch (error) {
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
 }
-
 
 return Object.freeze({privateTransport});
 });
 define("src/frontend/shared/ui/index.mjs",function(load){
 /** @template {keyof HTMLElementTagNameMap} K
  * @param {K} tag @param {string} [text] @param {string} [className] @returns {HTMLElementTagNameMap[K]} */
-function el(tag,text='',className=''){
-  const node=document.createElement(tag);if(text)node.textContent=text;if(className)node.className=className;return node;
+function el(tag, text = '', className = '') {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
 /** @param {string} label @param {()=>void} action @param {string} [className] */
-function button(label,action,className=''){
-  const node=el('button',label,className);node.type='button';node.addEventListener('click',action);return node;
+function button(label, action, className = '') {
+  const node = el('button', label, className);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
 }
 /** @param {string} title @param {HTMLElement} input */
-function field(title,input){const label=el('label',title,'field');label.append(input);return label;}
-/** @param {string} label */
-function submitButton(label){const node=el('button',label,'primary');node.type='submit';return node;}
-/** @param {unknown} error */
-function friendlyError(error){
- const code=error&&typeof error==='object'&&'code' in error?String(error.code):'';
- return ({INVALID:'Check the values and try again.',UNAUTHORIZED:'Open the private deployment with the owner account.',FORBIDDEN:'This action is disabled in server settings.',CONFLICT:'The record changed. Refresh before trying again.',RATE_LIMITED:'Rate limit reached. Try again later.',UNAVAILABLE:'Connection unavailable. Retry the same request.',INTERNAL:'The server could not confirm this action. Retry the same request.'})[/** @type {'INVALID'|'UNAUTHORIZED'|'FORBIDDEN'|'CONFLICT'|'RATE_LIMITED'|'UNAVAILABLE'|'INTERNAL'} */(code)]||'Unable to confirm. Check the connection and try again.';
+function field(title, input) {
+  const label = el('label', title, 'field');
+  label.append(input);
+  return label;
 }
-
+/** @param {string} label */
+function submitButton(label) {
+  const node = el('button', label, 'primary');
+  node.type = 'submit';
+  return node;
+}
+/** @param {unknown} error */
+function friendlyError(error) {
+  const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+  return (
+    {
+      INVALID: 'Check the values and try again.',
+      UNAUTHORIZED: 'Open the private deployment with the owner account.',
+      FORBIDDEN: 'This action is disabled in server settings.',
+      CONFLICT: 'The record changed. Refresh before trying again.',
+      RATE_LIMITED: 'Rate limit reached. Try again later.',
+      UNAVAILABLE: 'Connection unavailable. Retry the same request.',
+      INTERNAL: 'The server could not confirm this action. Retry the same request.'
+    }[
+      /** @type {'INVALID'|'UNAUTHORIZED'|'FORBIDDEN'|'CONFLICT'|'RATE_LIMITED'|'UNAVAILABLE'|'INTERNAL'} */ (
+        code
+      )
+    ] || 'Unable to confirm. Check the connection and try again.'
+  );
+}
 
 return Object.freeze({el,button,field,submitButton,friendlyError});
 });
@@ -501,89 +1949,405 @@ define("src/frontend/app/index.mjs",function(load){
 const { createClient } = load("src/frontend/shared/api/index.mjs");
 const { normalizePreferences } = load("src/frontend/shared/preferences/index.mjs");
 const { createDialog } = load("src/frontend/shared/dialog/index.mjs");
-const { el,button,friendlyError } = load("src/frontend/shared/ui/index.mjs");
+const { el, button, friendlyError } = load("src/frontend/shared/ui/index.mjs");
 const { createDayStore } = load("src/frontend/entities/day/index.mjs");
-const { logActivity,captureForm,correctionForm } = load("src/frontend/features/log-activity/index.mjs");
+const { logActivity, captureForm, correctionForm } = load("src/frontend/features/log-activity/index.mjs");
 const { geminiInbox } = load("src/frontend/features/review-inbox/index.mjs");
-const { createCommitment,changeCommitment,commitmentForm } = load("src/frontend/features/manage-commitment/index.mjs");
-const { prepareCapture,approveCapture,askForm,proposalReview } = load("src/frontend/features/ask-yutori/index.mjs");
+const {
+  createCommitment,
+  changeCommitment,
+  commitmentForm
+} = load("src/frontend/features/manage-commitment/index.mjs");
+const {
+  prepareCapture,
+  approveCapture,
+  askForm,
+  proposalReview
+} = load("src/frontend/features/ask-yutori/index.mjs");
 const { workspace } = load("src/frontend/widgets/workspace/index.mjs");
 const { todayPage } = load("src/frontend/pages/today/index.mjs");
 const { lifePage } = load("src/frontend/pages/life/index.mjs");
 const { rhythmPage } = load("src/frontend/pages/rhythm/index.mjs");
 const { journalPage } = load("src/frontend/pages/journal/index.mjs");
 const { settingsPage } = load("src/frontend/pages/settings/index.mjs");
-const { destinations,renderNav,dateRibbon } = load("src/frontend/widgets/navigation/index.mjs");
-const routes=destinations;
+const { destinations, renderNav, dateRibbon } = load("src/frontend/widgets/navigation/index.mjs");
+const routes = destinations;
 /** @param {import('../shared/api/index.mjs').Transport} transport @param {()=>Promise<string>} [launchView] */
-function mount(transport,launchView=async()=> ''){
- const client=createClient(transport),store=createDayStore(client),sheet=createDialog();
- let prefs=normalizePreferences(null),route='today',mutating=false;
- try{prefs=normalizePreferences(JSON.parse(localStorage.getItem('yutori-v2-prefs')||'null'));}catch(_){}
- const root=document.getElementById('app');if(!root)throw Error('Missing app root');
- const top=el('header','','top'),brand=el('div','','brand'),mode=el('small','Connecting…'),main=el('main'),nav=el('nav'),feedback=el('p','','feedback'),scope=el('input');
- feedback.setAttribute('role','status');nav.setAttribute('aria-label','Main navigation');scope.type='date';scope.setAttribute('aria-label','Selected date');
- const identity=el('div','','brand-identity');identity.append(el('strong','YUTORI'),el('span','Make room for life.','tagline'));brand.append(el('span','◒','brand-mark'),identity,mode);
- const find=button('Find / Ask',openWorkspace),refresh=button('↻',()=>{if(!mutating)void store.load(store.get().requestedDay);});refresh.setAttribute('aria-label','Refresh');find.dataset.find='';
- const actions=el('div','','top-actions');actions.append(find,refresh);top.append(brand,actions);
- const scopebar=el('div','','scopebar'),dateCaption=el('div','','scope-label'),ribbon=el('div','','date-shell');const reset=button('Today',()=>{if(!mutating)void store.load(null);});scopebar.append(dateCaption,scope,reset);
- const fab=button('+',quickAdd,'fab'),companion=button('✦',openAsk,'fab companion');fab.setAttribute('aria-label','Quick Add');companion.setAttribute('aria-label','Ask YUTORI');fab.hidden=true;companion.hidden=true;
- const floating=el('div','','floating');floating.append(companion,fab);root.append(top,nav,scopebar,ribbon,feedback,main,floating);
- scope.addEventListener('change',()=>{if(!mutating&&scope.value)void store.load(scope.value);});
- /** @param {string} id */
- function navigate(id){if(mutating||!routes.some(r=>r.id===id))return;sheet.close();route=id;render();window.scrollTo(0,0);}
- /** @param {Partial<typeof prefs>} patch */
- function changePrefs(patch){prefs=normalizePreferences({...prefs,...patch});try{localStorage.setItem('yutori-v2-prefs',JSON.stringify(prefs));}catch(_){}render();}
- function snapshot(){const state=store.get();return state.phase==='ready'?state.snapshot:null;}
- /** @param {()=>Promise<unknown>} write @param {boolean} [closeOnSuccess] */
- async function mutate(write,closeOnSuccess=true){
-  if(mutating||!snapshot())return;mutating=true;sheet.busy(true);feedback.textContent='Saving…';render();
-  try{await write();sheet.busy(false);if(closeOnSuccess)sheet.close();const fresh=await store.load(store.get().requestedDay);feedback.textContent=fresh?(closeOnSuccess?'Saved.':'Review the individual approval receipts.'):'Request acknowledged; refresh to see updated evidence.';}
-  catch(error){const text=friendlyError(error);sheet.message(text);feedback.textContent=text;}
-  finally{mutating=false;sheet.busy(false);render();}
- }
- /** @param {string} id */
- function capture(id){const s=snapshot(),a=s?.activities.find(x=>x.id===id);if(!s||!s.writesEnabled||s.day>s.today)return;if(!id){quickAdd();return;}if(!a)return;sheet.open(a.name,captureForm(a,s.day,s.today,draft=>mutate(()=>logActivity(client,draft))));}
- function task(){const s=snapshot();if(!s?.writesEnabled||!s.tasksEnabled)return;sheet.open('New commitment',commitmentForm(s.day,draft=>mutate(()=>createCommitment(client,draft))));}
- /** @param {string} [initial] */
- function openAsk(initial=''){const s=snapshot();if(!s||mutating)return;if(!s.ai||!s.writesEnabled){sheet.open('Ask YUTORI',el('p','Optional AI capture is off. Use local Find or manual capture.'));return;}
-  sheet.open('Ask YUTORI',askForm(async text=>{if(mutating)return;mutating=true;sheet.busy(true);
-   try{const p=await prepareCapture(client,{text,day:s.day});/** @type {Set<string>} */const saved=new Set();/** @type {Map<string,string>} */const failures=new Map();sheet.busy(false);
-    /** @param {string[]} ids */async function confirm(ids){await mutate(async()=>{const receipt=await approveCapture(client,ids);for(const r of receipt.results){if(r.ok){saved.add(r.id);failures.delete(r.id);}else failures.set(r.id,r.code==='EXPIRED'?'Expired: prepare a new proposal for this unsaved item.':'Not accepted. Review before retry.');}sheet.busy(false);sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));},false);}
-    sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));
-   }catch(error){sheet.message(friendlyError(error));}finally{mutating=false;sheet.busy(false);}
-  },s.mode,initial));
- }
- /** @param {string} id */
- function correct(id){const s=snapshot(),event=s?.events.find(e=>e.id===id);if(!s?.writesEnabled||!event||mutating)return;const name=s.activities.find(a=>a.id===event.activity)?.name||event.activity;sheet.open('Correct observation',correctionForm(event,name,reason=>mutate(()=>client.call('capture.void',{id,reason}))));}
- async function openGemini(){const s=snapshot();if(!s||mutating)return;sheet.open('Gemini draft inbox',el('p','Loading drafts…','sub'));sheet.busy(true);
-  try{const data=await client.call('inbox.gemini.list',{});sheet.busy(false);sheet.open('Gemini draft inbox',geminiInbox(data,s.writesEnabled,draft=>{
-   const confirm=el('div','','results');confirm.append(el('h2',draft.activity+' · '+String(draft.value)),el('p','Date: '+draft.date),el('p','Evidence: '+draft.evidence,'reflection'),el('p','Confirm only if this actually happened.','sub'),button('Approve observation',()=>{void mutate(()=>client.call('inbox.gemini.approve',{id:draft.id,revision:draft.revision}));},'primary'),button('Back to drafts',()=>{void openGemini();}));sheet.open('Approve draft',confirm);
-  },()=>{void openGemini();}));}catch(error){sheet.message(friendlyError(error));}finally{sheet.busy(false);}
- }
- function openWorkspace(){const s=snapshot();if(s&&!mutating)sheet.open('Find / Ask YUTORI',workspace(s,routes,navigate,capture,openAsk,task));}
- function quickAdd(){const s=snapshot();if(!s?.writesEnabled||mutating)return;const list=el('div','','results');
-  if(s.tasksEnabled)list.append(button('New commitment',task,'result'));
-  if(s.day<=s.today)for(const a of [...s.activities].sort((a,b)=>Number(b.quick)-Number(a.quick)||a.name.localeCompare(b.name)))list.append(button(a.name,()=>capture(a.id),'result'));
-  if(s.ai)list.append(button('Ask YUTORI',openAsk,'result'));if(!list.childElementCount)list.append(el('p','No eligible quick-capture options on this date.'));sheet.open('Quick Add',list);
- }
- function render(){
-  const state=store.get(),s=state.snapshot,ready=state.phase==='ready'&&!mutating;
-  document.documentElement.dataset.theme=prefs.theme;document.documentElement.dataset.motion=String(prefs.motion);
-  scope.disabled=!ready;find.disabled=!ready;refresh.disabled=mutating;
-  fab.hidden=!ready||!s?.writesEnabled||(!s.tasksEnabled&&!(s.day<=s.today&&s.activities.length));
-  companion.hidden=!ready||!s?.ai||!s.writesEnabled||!prefs.companion;
-  renderNav(nav,route,mutating,navigate);reset.disabled=!ready;
-  if(!s){mode.textContent='Waiting for data';main.replaceChildren(el('section',state.error||'Opening your space…','panel'));return;}
-  scope.value=s.day;mode.textContent=s.mode==='demo'?'DEMO · SESSION ONLY':'PRIVATE · '+(s.writesEnabled?'WRITES ON':'READ ONLY');dateCaption.replaceChildren(el('span',routes.find(r=>r.id===route)?.label||'Today','eyebrow'),el('strong',s.day===s.today?'Today':'Selected date'));ribbon.hidden=route==='settings';ribbon.replaceChildren(dateRibbon(s.day,s.today,ready,day=>{void store.load(day);}));
-  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority,correct,()=>navigate('rhythm')):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready,day=>{route='today';void store.load(day);}):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));},()=>{void openGemini();});
-  if(!ready){for(const b of Array.from(view.querySelectorAll('button,input,select,textarea')))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
-  main.replaceChildren(...(state.phase==='stale'||state.phase==='loading'?[el('p',state.phase==='stale'?'Previous snapshot · refresh required':'Refreshing evidence…','notice')]:[]),view);
- }
- store.subscribe(render);render();void store.load(null).then(async ready=>{if(!ready)return;let view='';try{view=await launchView();}catch(_){}if(sheet.dialog.open||mutating)return;if(view==='quick-add')quickAdd();else if(view==='observatory')navigate('rhythm');});
- document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!mutating&&!sheet.dialog.open){e.preventDefault();openWorkspace();}});
+function mount(transport, launchView = async () => '') {
+  const client = createClient(transport),
+    store = createDayStore(client),
+    sheet = createDialog();
+  let prefs = normalizePreferences(null),
+    route = 'today',
+    mutating = false;
+  try {
+    prefs = normalizePreferences(JSON.parse(localStorage.getItem('yutori-v2-prefs') || 'null'));
+  } catch (_) {}
+  const root = document.getElementById('app');
+  if (!root) throw Error('Missing app root');
+  const top = el('header', '', 'top'),
+    brand = el('div', '', 'brand'),
+    mode = el('small', 'Connecting…'),
+    main = el('main'),
+    nav = el('nav'),
+    feedback = el('p', '', 'feedback'),
+    scope = el('input');
+  feedback.setAttribute('role', 'status');
+  nav.setAttribute('aria-label', 'Main navigation');
+  scope.type = 'date';
+  scope.setAttribute('aria-label', 'Selected date');
+  const identity = el('div', '', 'brand-identity');
+  identity.append(el('strong', 'YUTORI'), el('span', 'Make room for life.', 'tagline'));
+  brand.append(el('span', '◒', 'brand-mark'), identity, mode);
+  const find = button('Find / Ask', openWorkspace),
+    refresh = button('↻', () => {
+      if (!mutating) void store.load(store.get().requestedDay);
+    });
+  refresh.setAttribute('aria-label', 'Refresh');
+  find.dataset.find = '';
+  const actions = el('div', '', 'top-actions');
+  actions.append(find, refresh);
+  top.append(brand, actions);
+  const scopebar = el('div', '', 'scopebar'),
+    dateCaption = el('div', '', 'scope-label'),
+    ribbon = el('div', '', 'date-shell');
+  const reset = button('Today', () => {
+    if (!mutating) void store.load(null);
+  });
+  scopebar.append(dateCaption, scope, reset);
+  const fab = button('+', quickAdd, 'fab'),
+    companion = button('✦', openAsk, 'fab companion');
+  fab.setAttribute('aria-label', 'Quick Add');
+  companion.setAttribute('aria-label', 'Ask YUTORI');
+  fab.hidden = true;
+  companion.hidden = true;
+  const floating = el('div', '', 'floating');
+  floating.append(companion, fab);
+  root.append(top, nav, scopebar, ribbon, feedback, main, floating);
+  scope.addEventListener('change', () => {
+    if (!mutating && scope.value) void store.load(scope.value);
+  });
+  /** @param {string} id */
+  function navigate(id) {
+    if (mutating || !routes.some((r) => r.id === id)) return;
+    sheet.close();
+    route = id;
+    render();
+    window.scrollTo(0, 0);
+  }
+  /** @param {Partial<typeof prefs>} patch */
+  function changePrefs(patch) {
+    prefs = normalizePreferences({ ...prefs, ...patch });
+    try {
+      localStorage.setItem('yutori-v2-prefs', JSON.stringify(prefs));
+    } catch (_) {}
+    render();
+  }
+  function snapshot() {
+    const state = store.get();
+    return state.phase === 'ready' ? state.snapshot : null;
+  }
+  /** @param {()=>Promise<unknown>} write @param {boolean} [closeOnSuccess] */
+  async function mutate(write, closeOnSuccess = true) {
+    if (mutating || !snapshot()) return;
+    mutating = true;
+    sheet.busy(true);
+    feedback.textContent = 'Saving…';
+    render();
+    try {
+      await write();
+      sheet.busy(false);
+      if (closeOnSuccess) sheet.close();
+      const fresh = await store.load(store.get().requestedDay);
+      feedback.textContent = fresh
+        ? closeOnSuccess
+          ? 'Saved.'
+          : 'Review the individual approval receipts.'
+        : 'Request acknowledged; refresh to see updated evidence.';
+    } catch (error) {
+      const text = friendlyError(error);
+      sheet.message(text);
+      feedback.textContent = text;
+    } finally {
+      mutating = false;
+      sheet.busy(false);
+      render();
+    }
+  }
+  /** @param {string} id */
+  function capture(id) {
+    const s = snapshot(),
+      a = s?.activities.find((x) => x.id === id);
+    if (!s || !s.writesEnabled || s.day > s.today) return;
+    if (!id) {
+      quickAdd();
+      return;
+    }
+    if (!a) return;
+    sheet.open(
+      a.name,
+      captureForm(a, s.day, s.today, (draft) => mutate(() => logActivity(client, draft)))
+    );
+  }
+  function task() {
+    const s = snapshot();
+    if (!s?.writesEnabled || !s.tasksEnabled) return;
+    sheet.open(
+      'New commitment',
+      commitmentForm(s.day, (draft) => mutate(() => createCommitment(client, draft)))
+    );
+  }
+  /** @param {string} [initial] */
+  function openAsk(initial = '') {
+    const s = snapshot();
+    if (!s || mutating) return;
+    if (!s.ai || !s.writesEnabled) {
+      sheet.open(
+        'Ask YUTORI',
+        el('p', 'Optional AI capture is off. Use local Find or manual capture.')
+      );
+      return;
+    }
+    sheet.open(
+      'Ask YUTORI',
+      askForm(
+        async (text) => {
+          if (mutating) return;
+          mutating = true;
+          sheet.busy(true);
+          try {
+            const p = await prepareCapture(client, { text, day: s.day });
+            /** @type {Set<string>} */ const saved = new Set();
+            /** @type {Map<string,string>} */ const failures = new Map();
+            sheet.busy(false);
+            /** @param {string[]} ids */ async function confirm(ids) {
+              await mutate(async () => {
+                const receipt = await approveCapture(client, ids);
+                for (const r of receipt.results) {
+                  if (r.ok) {
+                    saved.add(r.id);
+                    failures.delete(r.id);
+                  } else
+                    failures.set(
+                      r.id,
+                      r.code === 'EXPIRED'
+                        ? 'Expired: prepare a new proposal for this unsaved item.'
+                        : 'Not accepted. Review before retry.'
+                    );
+                }
+                sheet.busy(false);
+                sheet.open('Review proposed updates', proposalReview(p, saved, confirm, failures));
+              }, false);
+            }
+            sheet.open('Review proposed updates', proposalReview(p, saved, confirm, failures));
+          } catch (error) {
+            sheet.message(friendlyError(error));
+          } finally {
+            mutating = false;
+            sheet.busy(false);
+          }
+        },
+        s.mode,
+        initial
+      )
+    );
+  }
+  /** @param {string} id */
+  function correct(id) {
+    const s = snapshot(),
+      event = s?.events.find((e) => e.id === id);
+    if (!s?.writesEnabled || !event || mutating) return;
+    const name = s.activities.find((a) => a.id === event.activity)?.name || event.activity;
+    sheet.open(
+      'Correct observation',
+      correctionForm(event, name, (reason) =>
+        mutate(() => client.call('capture.void', { id, reason }))
+      )
+    );
+  }
+  async function openGemini() {
+    const s = snapshot();
+    if (!s || mutating) return;
+    sheet.open('Gemini draft inbox', el('p', 'Loading drafts…', 'sub'));
+    sheet.busy(true);
+    try {
+      const data = await client.call('inbox.gemini.list', {});
+      sheet.busy(false);
+      sheet.open(
+        'Gemini draft inbox',
+        geminiInbox(
+          data,
+          s.writesEnabled,
+          (draft) => {
+            const confirm = el('div', '', 'results');
+            confirm.append(
+              el('h2', draft.activity + ' · ' + String(draft.value)),
+              el('p', 'Date: ' + draft.date),
+              el('p', 'Evidence: ' + draft.evidence, 'reflection'),
+              el('p', 'Confirm only if this actually happened.', 'sub'),
+              button(
+                'Approve observation',
+                () => {
+                  void mutate(() =>
+                    client.call('inbox.gemini.approve', { id: draft.id, revision: draft.revision })
+                  );
+                },
+                'primary'
+              ),
+              button('Back to drafts', () => {
+                void openGemini();
+              })
+            );
+            sheet.open('Approve draft', confirm);
+          },
+          () => {
+            void openGemini();
+          }
+        )
+      );
+    } catch (error) {
+      sheet.message(friendlyError(error));
+    } finally {
+      sheet.busy(false);
+    }
+  }
+  function openWorkspace() {
+    const s = snapshot();
+    if (s && !mutating)
+      sheet.open('Find / Ask YUTORI', workspace(s, routes, navigate, capture, openAsk, task));
+  }
+  function quickAdd() {
+    const s = snapshot();
+    if (!s?.writesEnabled || mutating) return;
+    const list = el('div', '', 'results');
+    if (s.tasksEnabled) list.append(button('New commitment', task, 'result'));
+    if (s.day <= s.today)
+      for (const a of [...s.activities].sort(
+        (a, b) => Number(b.quick) - Number(a.quick) || a.name.localeCompare(b.name)
+      ))
+        list.append(button(a.name, () => capture(a.id), 'result'));
+    if (s.ai) list.append(button('Ask YUTORI', openAsk, 'result'));
+    if (!list.childElementCount)
+      list.append(el('p', 'No eligible quick-capture options on this date.'));
+    sheet.open('Quick Add', list);
+  }
+  function render() {
+    const state = store.get(),
+      s = state.snapshot,
+      ready = state.phase === 'ready' && !mutating;
+    document.documentElement.dataset.theme = prefs.theme;
+    document.documentElement.dataset.motion = String(prefs.motion);
+    scope.disabled = !ready;
+    find.disabled = !ready;
+    refresh.disabled = mutating;
+    fab.hidden =
+      !ready ||
+      !s?.writesEnabled ||
+      (!s.tasksEnabled && !(s.day <= s.today && s.activities.length));
+    companion.hidden = !ready || !s?.ai || !s.writesEnabled || !prefs.companion;
+    renderNav(nav, route, mutating, navigate);
+    reset.disabled = !ready;
+    if (!s) {
+      mode.textContent = 'Waiting for data';
+      main.replaceChildren(el('section', state.error || 'Opening your space…', 'panel'));
+      return;
+    }
+    scope.value = s.day;
+    mode.textContent =
+      s.mode === 'demo'
+        ? 'DEMO · SESSION ONLY'
+        : 'PRIVATE · ' + (s.writesEnabled ? 'WRITES ON' : 'READ ONLY');
+    dateCaption.replaceChildren(
+      el('span', routes.find((r) => r.id === route)?.label || 'Today', 'eyebrow'),
+      el('strong', s.day === s.today ? 'Today' : 'Selected date')
+    );
+    ribbon.hidden = route === 'settings';
+    ribbon.replaceChildren(
+      dateRibbon(s.day, s.today, ready, (day) => {
+        void store.load(day);
+      })
+    );
+    const view =
+      route === 'today'
+        ? todayPage(
+            s,
+            capture,
+            () => navigate('life'),
+            prefs.priority,
+            correct,
+            () => navigate('rhythm')
+          )
+        : route === 'life'
+          ? lifePage(s, task, (id, status, expectedRevision) => {
+              void mutate(() => changeCommitment(client, { id, status, expectedRevision }));
+            })
+          : route === 'rhythm'
+            ? rhythmPage(s, client, ready, (day) => {
+                route = 'today';
+                void store.load(day);
+              })
+            : route === 'journal'
+              ? journalPage(s, capture)
+              : settingsPage(
+                  s,
+                  prefs,
+                  changePrefs,
+                  () => {
+                    void mutate(() => client.call('inbox.reconcile', {}));
+                  },
+                  () => {
+                    void openGemini();
+                  }
+                );
+    if (!ready) {
+      for (const b of Array.from(view.querySelectorAll('button,input,select,textarea')))
+        if (
+          b instanceof HTMLButtonElement ||
+          b instanceof HTMLInputElement ||
+          b instanceof HTMLSelectElement ||
+          b instanceof HTMLTextAreaElement
+        )
+          b.disabled = true;
+    }
+    main.replaceChildren(
+      ...(state.phase === 'stale' || state.phase === 'loading'
+        ? [
+            el(
+              'p',
+              state.phase === 'stale'
+                ? 'Previous snapshot · refresh required'
+                : 'Refreshing evidence…',
+              'notice'
+            )
+          ]
+        : []),
+      view
+    );
+  }
+  store.subscribe(render);
+  render();
+  void store.load(null).then(async (ready) => {
+    if (!ready) return;
+    let view = '';
+    try {
+      view = await launchView();
+    } catch (_) {}
+    if (sheet.dialog.open || mutating) return;
+    if (view === 'quick-add') quickAdd();
+    else if (view === 'observatory') navigate('rhythm');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      e.key.toLowerCase() === 'k' &&
+      !mutating &&
+      !sheet.dialog.open
+    ) {
+      e.preventDefault();
+      openWorkspace();
+    }
+  });
 }
-
 
 return Object.freeze({mount});
 });
@@ -591,252 +2355,812 @@ define("src/frontend/app/private-entry.mjs",function(load){
 const { mount } = load("src/frontend/app/index.mjs");
 const { privateTransport } = load("src/frontend/shared/transport/index.mjs");
 /** Read navigation intent only; never capture payloads or secrets in a URL. @returns {Promise<string>} */
-function launchView(){
- return new Promise(resolve=>{
-  const w=/** @type {Window & {google?:{script?:{url?:{getLocation:(cb:(location:{parameter?:Record<string,string>})=>void)=>void}}}}} */(window);
-  const api=w.google?.script?.url;if(!api){resolve('');return;}
-  const timeout=window.setTimeout(()=>resolve(''),1500);
-  api.getLocation(location=>{clearTimeout(timeout);resolve(location.parameter?.view||'');});
- });
+function launchView() {
+  return new Promise((resolve) => {
+    const w =
+      /** @type {Window & {google?:{script?:{url?:{getLocation:(cb:(location:{parameter?:Record<string,string>})=>void)=>void}}}}} */ (
+        window
+      );
+    const api = w.google?.script?.url;
+    if (!api) {
+      resolve('');
+      return;
+    }
+    const timeout = window.setTimeout(() => resolve(''), 1500);
+    api.getLocation((location) => {
+      clearTimeout(timeout);
+      resolve(location.parameter?.view || '');
+    });
+  });
 }
-mount(privateTransport(),launchView);
+mount(privateTransport(), launchView);
 
 return Object.freeze({});
 });
 define("src/frontend/pages/journal/index.mjs",function(load){
-const { el,button } = load("src/frontend/shared/ui/index.mjs");
+const { el, button } = load("src/frontend/shared/ui/index.mjs");
 const { formatDay } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture */
-function journalPage(snapshot,capture){
- const page=el('div','','page'),header=el('section','','panel page-intro journal-intro');header.append(el('span',formatDay(snapshot.day,{dateStyle:'long'}),'eyebrow'),el('h1','A quiet space for reflection.'),el('p','Write what you want to remember, not what you think you should have done.','hero-copy'));page.append(header);
- const activities=snapshot.activities.filter(a=>a.type==='TEXT');
- for(const a of activities){
-  const panel=el('section','','panel');panel.append(el('h2',a.name),el('p',a.value===null||a.value===''?'Nothing recorded yet.':String(a.value),'reflection'));
-  const action=button(a.count?'Add another reflection':'Write reflection',()=>capture(a.id),'primary');action.disabled=!snapshot.writesEnabled||snapshot.day>snapshot.today;panel.append(action,el('p','Latest accepted entry for this date. Earlier observations remain in Today.','sub'));page.append(panel);
- }
- if(!activities.length)page.append(el('section','No text activity enabled. Configure one in Activity_Config when needed.','panel'));
- return page;
+function journalPage(snapshot, capture) {
+  const page = el('div', '', 'page'),
+    header = el('section', '', 'panel page-intro journal-intro');
+  header.append(
+    el('span', formatDay(snapshot.day, { dateStyle: 'long' }), 'eyebrow'),
+    el('h1', 'A quiet space for reflection.'),
+    el(
+      'p',
+      'Write what you want to remember, not what you think you should have done.',
+      'hero-copy'
+    )
+  );
+  page.append(header);
+  const activities = snapshot.activities.filter((a) => a.type === 'TEXT');
+  for (const a of activities) {
+    const panel = el('section', '', 'panel');
+    panel.append(
+      el('h2', a.name),
+      el(
+        'p',
+        a.value === null || a.value === '' ? 'Nothing recorded yet.' : String(a.value),
+        'reflection'
+      )
+    );
+    const action = button(
+      a.count ? 'Add another reflection' : 'Write reflection',
+      () => capture(a.id),
+      'primary'
+    );
+    action.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
+    panel.append(
+      action,
+      el('p', 'Latest accepted entry for this date. Earlier observations remain in Today.', 'sub')
+    );
+    page.append(panel);
+  }
+  if (!activities.length)
+    page.append(
+      el(
+        'section',
+        'No text activity enabled. Configure one in Activity_Config when needed.',
+        'panel'
+      )
+    );
+  return page;
 }
 
 return Object.freeze({journalPage});
 });
 define("src/frontend/pages/life/index.mjs",function(load){
-const { el,button } = load("src/frontend/shared/ui/index.mjs");
+const { el, button } = load("src/frontend/shared/ui/index.mjs");
 const { formatDay } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} add @param {(id:string,status:'OPEN'|'COMPLETED',revision:string)=>void} toggle */
-function lifePage(snapshot,add,toggle){
- const page=el('div','','page'),header=el('section','','panel page-intro');
- header.append(el('span','LIFE DESK','eyebrow'),el('h1','Make room for what matters.'),el('p','One responsibility at a time.','sub'));
- const create=button('New commitment',add,'primary');create.disabled=!snapshot.writesEnabled||!snapshot.tasksEnabled;header.append(create);page.append(header);
- const due=snapshot.tasks.filter(t=>t.status==='OPEN'&&t.date&&t.date<=snapshot.day),
-  later=snapshot.tasks.filter(t=>t.status==='OPEN'&&(!t.date||t.date>snapshot.day)),
-  completed=snapshot.tasks.filter(t=>t.status==='COMPLETED'),
-  other=snapshot.tasks.filter(t=>!['OPEN','COMPLETED'].includes(t.status));
- const groups=[{title:'Due by selected date',rows:due},{title:'Upcoming & backlog',rows:later},{title:'Completed in scope',rows:completed},{title:'Other statuses',rows:other}];
- const grid=el('div','','desk-grid');
- for(const group of groups){
-  if(group.title==='Other statuses'&&!group.rows.length)continue;
-  const panel=el('section','','panel');panel.append(el('h2',group.title+' · '+group.rows.length));
-  for(const t of group.rows){
-   const row=el('div','','record task'),info=el('div','','task-info');info.append(el('strong',t.title),el('small',(t.date?formatDay(t.date,{month:'short',day:'numeric',year:'numeric'}):'Backlog')+(t.priority?' · '+t.priority:'')));
-   row.append(info);
-   if(t.status==='OPEN'||t.status==='COMPLETED'){const next=t.status==='OPEN'?'COMPLETED':'OPEN';const action=button(next==='OPEN'?'Reopen':'Complete',()=>toggle(t.id,next,t.revision));action.disabled=!snapshot.writesEnabled||!snapshot.tasksEnabled;row.append(action);}else row.append(el('small',t.status));
-   panel.append(row);
+function lifePage(snapshot, add, toggle) {
+  const page = el('div', '', 'page'),
+    header = el('section', '', 'panel page-intro');
+  header.append(
+    el('span', 'LIFE DESK', 'eyebrow'),
+    el('h1', 'Make room for what matters.'),
+    el('p', 'One responsibility at a time.', 'sub')
+  );
+  const create = button('New commitment', add, 'primary');
+  create.disabled = !snapshot.writesEnabled || !snapshot.tasksEnabled;
+  header.append(create);
+  page.append(header);
+  const due = snapshot.tasks.filter((t) => t.status === 'OPEN' && t.date && t.date <= snapshot.day),
+    later = snapshot.tasks.filter((t) => t.status === 'OPEN' && (!t.date || t.date > snapshot.day)),
+    completed = snapshot.tasks.filter((t) => t.status === 'COMPLETED'),
+    other = snapshot.tasks.filter((t) => !['OPEN', 'COMPLETED'].includes(t.status));
+  const groups = [
+    { title: 'Due by selected date', rows: due },
+    { title: 'Upcoming & backlog', rows: later },
+    { title: 'Completed in scope', rows: completed },
+    { title: 'Other statuses', rows: other }
+  ];
+  const grid = el('div', '', 'desk-grid');
+  for (const group of groups) {
+    if (group.title === 'Other statuses' && !group.rows.length) continue;
+    const panel = el('section', '', 'panel');
+    panel.append(el('h2', group.title + ' · ' + group.rows.length));
+    for (const t of group.rows) {
+      const row = el('div', '', 'record task'),
+        info = el('div', '', 'task-info');
+      info.append(
+        el('strong', t.title),
+        el(
+          'small',
+          (t.date
+            ? formatDay(t.date, { month: 'short', day: 'numeric', year: 'numeric' })
+            : 'Backlog') + (t.priority ? ' · ' + t.priority : '')
+        )
+      );
+      row.append(info);
+      if (t.status === 'OPEN' || t.status === 'COMPLETED') {
+        const next = t.status === 'OPEN' ? 'COMPLETED' : 'OPEN';
+        const action = button(next === 'OPEN' ? 'Reopen' : 'Complete', () =>
+          toggle(t.id, next, t.revision)
+        );
+        action.disabled = !snapshot.writesEnabled || !snapshot.tasksEnabled;
+        row.append(action);
+      } else row.append(el('small', t.status));
+      panel.append(row);
+    }
+    if (!group.rows.length) panel.append(el('p', 'Nothing here in this scope.', 'sub'));
+    grid.append(panel);
   }
-  if(!group.rows.length)panel.append(el('p','Nothing here in this scope.','sub'));
-  grid.append(panel);
- }
- page.append(grid);return page;
+  page.append(grid);
+  return page;
 }
 
 return Object.freeze({lifePage});
 });
 define("src/frontend/pages/rhythm/index.mjs",function(load){
-const { el,field,button } = load("src/frontend/shared/ui/index.mjs");
+const { el, field, button } = load("src/frontend/shared/ui/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Output<'observatory.get'>} Series */
 /** @param {Series} data @param {(day:string)=>void} openDay */
-function chart(data,openDay){
- const wrap=el('div','','chart'),values=data.points.flatMap(p=>p.value===null?[]:[p.value]);
- const low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):1,span=high-low||1;
- const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 200');svg.setAttribute('role','img');svg.setAttribute('aria-label','Observed values by date; gaps are missing observations.');
- /** @type {string[]} */let path=[];/** @type {string[][]} */const segments=[];
- data.points.forEach((point,i)=>{
-  if(point.value===null){if(path.length)segments.push(path);path=[];return;}
-  const x=66+i*518/Math.max(1,data.points.length-1),y=high===low?100:178-(point.value-low)/span*150;
-  path.push((path.length?'L':'M')+x+' '+y);
-  const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));dot.setAttribute('r','3.5');dot.setAttribute('fill','currentColor');const title=document.createElementNS(ns,'title');title.textContent=point.date+': '+point.value+' '+data.unit;dot.append(title);svg.append(dot);
- });if(path.length)segments.push(path);
- for(const segment of segments){const line=document.createElementNS(ns,'path');line.setAttribute('d',segment.join(' '));line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');line.setAttribute('fill','none');svg.prepend(line);}
- if(values.length){
-  const ticks=high===low?[low]:[low,low+span/2,high];
-  for(const tick of ticks){const y=high===low?100:178-(tick-low)/span*150;const line=document.createElementNS(ns,'line');line.setAttribute('x1','66');line.setAttribute('x2','584');line.setAttribute('y1',String(y));line.setAttribute('y2',String(y));line.setAttribute('stroke','currentColor');line.setAttribute('opacity','.18');svg.prepend(line);const label=document.createElementNS(ns,'text');label.setAttribute('x','56');label.setAttribute('y',String(y+4));label.setAttribute('text-anchor','end');label.setAttribute('fill','currentColor');label.setAttribute('font-size','11');label.textContent=tick.toLocaleString(undefined,{maximumFractionDigits:1});svg.append(label);}
-  wrap.append(svg,el('p',data.points[0].date+' — '+data.points.at(-1)?.date+' · '+data.unit+' · observed range','sub'));
- }else wrap.append(el('p','No recorded values in this range.','notice'));
- const stats=el('div','','signal-strip');
- for(const [label,value] of [['Coverage',data.observedDays+' / '+data.points.length],['Observed mean',data.mean===null?'—':data.mean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit],['Range',data.minimum===null?'—':data.minimum+' – '+data.maximum]]){const item=el('div');item.append(el('strong',value),el('small',label));stats.append(item);}
- wrap.append(stats);
- const map=el('div','','evidence-map');map.setAttribute('aria-label','Recorded date coverage');for(const label of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])map.append(el('span',label,'calendar-label'));const offset=(new Date(data.points[0].date+'T12:00:00Z').getUTCDay()+6)%7;for(let i=0;i<offset;i++)map.append(el('span'));for(const point of data.points){const day=button(point.date.slice(-2),()=>openDay(point.date),'evidence-day');day.dataset.observed=String(point.value!==null);day.title=point.date+' · '+(point.value===null?'Not recorded':String(point.value)+' '+data.unit);day.setAttribute('aria-label',day.title);map.append(day);}wrap.append(el('h2','Evidence calendar'),el('p','Filled dates contain recorded values. Select a date to inspect its records.','sub'),map);
- const week=data.points.slice(-7),previous=data.points.slice(-14,-7);
- const recorded=week.flatMap(p=>p.value===null?[]:[p.value]),prior=previous.flatMap(p=>p.value===null?[]:[p.value]);
- const review=el('section','','panel');review.append(el('span','WEEKLY REVIEW · SELECTED ACTIVITY','eyebrow'),el('h2','Evidence from your last seven days'),el('p',recorded.length+' of '+week.length+' days recorded. Missing dates are not treated as zero.','sub'));
- if(recorded.length>=4&&previous.length===7&&prior.length>=4){
-  const currentMean=recorded.reduce((a,b)=>a+b,0)/recorded.length,priorMean=prior.reduce((a,b)=>a+b,0)/prior.length,delta=currentMean-priorMean;
-  review.append(el('p','Observed daily mean: '+currentMean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit+' vs '+priorMean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit+' in the preceding week ('+prior.length+'/7 days).'));
-  review.append(el('p','Difference: '+(delta>0?'+':'')+delta.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit+'. This is descriptive evidence, not a judgment or a causal explanation.','sub'));
- }else review.append(el('p',previous.length!==7?'Select a 30- or 90-day window to compare the previous week.':'Not enough observed days in both weeks for a useful comparison.','sub'));
- wrap.append(review);
- const detail=el('details'),summary=el('summary','View daily evidence');detail.append(summary);
- for(const point of data.points)detail.append(el('p',point.date+' · '+(point.value===null?'Not recorded':point.value+' '+data.unit)+' · '+point.count+' records','record'));wrap.append(detail);return wrap;
+function chart(data, openDay) {
+  const wrap = el('div', '', 'chart'),
+    values = data.points.flatMap((p) => (p.value === null ? [] : [p.value]));
+  const low = values.length ? Math.min(...values) : 0,
+    high = values.length ? Math.max(...values) : 1,
+    span = high - low || 1;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 600 200');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Observed values by date; gaps are missing observations.');
+  /** @type {string[]} */ let path = [];
+  /** @type {string[][]} */ const segments = [];
+  data.points.forEach((point, i) => {
+    if (point.value === null) {
+      if (path.length) segments.push(path);
+      path = [];
+      return;
+    }
+    const x = 66 + (i * 518) / Math.max(1, data.points.length - 1),
+      y = high === low ? 100 : 178 - ((point.value - low) / span) * 150;
+    path.push((path.length ? 'L' : 'M') + x + ' ' + y);
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', String(x));
+    dot.setAttribute('cy', String(y));
+    dot.setAttribute('r', '3.5');
+    dot.setAttribute('fill', 'currentColor');
+    const title = document.createElementNS(ns, 'title');
+    title.textContent = point.date + ': ' + point.value + ' ' + data.unit;
+    dot.append(title);
+    svg.append(dot);
+  });
+  if (path.length) segments.push(path);
+  for (const segment of segments) {
+    const line = document.createElementNS(ns, 'path');
+    line.setAttribute('d', segment.join(' '));
+    line.setAttribute('stroke', 'currentColor');
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('fill', 'none');
+    svg.prepend(line);
+  }
+  if (values.length) {
+    const ticks = high === low ? [low] : [low, low + span / 2, high];
+    for (const tick of ticks) {
+      const y = high === low ? 100 : 178 - ((tick - low) / span) * 150;
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', '66');
+      line.setAttribute('x2', '584');
+      line.setAttribute('y1', String(y));
+      line.setAttribute('y2', String(y));
+      line.setAttribute('stroke', 'currentColor');
+      line.setAttribute('opacity', '.18');
+      svg.prepend(line);
+      const label = document.createElementNS(ns, 'text');
+      label.setAttribute('x', '56');
+      label.setAttribute('y', String(y + 4));
+      label.setAttribute('text-anchor', 'end');
+      label.setAttribute('fill', 'currentColor');
+      label.setAttribute('font-size', '11');
+      label.textContent = tick.toLocaleString(undefined, { maximumFractionDigits: 1 });
+      svg.append(label);
+    }
+    wrap.append(
+      svg,
+      el(
+        'p',
+        data.points[0].date +
+          ' — ' +
+          data.points.at(-1)?.date +
+          ' · ' +
+          data.unit +
+          ' · observed range',
+        'sub'
+      )
+    );
+  } else wrap.append(el('p', 'No recorded values in this range.', 'notice'));
+  const stats = el('div', '', 'signal-strip');
+  for (const [label, value] of [
+    ['Coverage', data.observedDays + ' / ' + data.points.length],
+    [
+      'Observed mean',
+      data.mean === null
+        ? '—'
+        : data.mean.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + data.unit
+    ],
+    ['Range', data.minimum === null ? '—' : data.minimum + ' – ' + data.maximum]
+  ]) {
+    const item = el('div');
+    item.append(el('strong', value), el('small', label));
+    stats.append(item);
+  }
+  wrap.append(stats);
+  const map = el('div', '', 'evidence-map');
+  map.setAttribute('aria-label', 'Recorded date coverage');
+  for (const label of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+    map.append(el('span', label, 'calendar-label'));
+  const offset = (new Date(data.points[0].date + 'T12:00:00Z').getUTCDay() + 6) % 7;
+  for (let i = 0; i < offset; i++) map.append(el('span'));
+  for (const point of data.points) {
+    const day = button(point.date.slice(-2), () => openDay(point.date), 'evidence-day');
+    day.dataset.observed = String(point.value !== null);
+    day.title =
+      point.date +
+      ' · ' +
+      (point.value === null ? 'Not recorded' : String(point.value) + ' ' + data.unit);
+    day.setAttribute('aria-label', day.title);
+    map.append(day);
+  }
+  wrap.append(
+    el('h2', 'Evidence calendar'),
+    el('p', 'Filled dates contain recorded values. Select a date to inspect its records.', 'sub'),
+    map
+  );
+  const week = data.points.slice(-7),
+    previous = data.points.slice(-14, -7);
+  const recorded = week.flatMap((p) => (p.value === null ? [] : [p.value])),
+    prior = previous.flatMap((p) => (p.value === null ? [] : [p.value]));
+  const review = el('section', '', 'panel');
+  review.append(
+    el('span', 'WEEKLY REVIEW · SELECTED ACTIVITY', 'eyebrow'),
+    el('h2', 'Evidence from your last seven days'),
+    el(
+      'p',
+      recorded.length +
+        ' of ' +
+        week.length +
+        ' days recorded. Missing dates are not treated as zero.',
+      'sub'
+    )
+  );
+  if (recorded.length >= 4 && previous.length === 7 && prior.length >= 4) {
+    const currentMean = recorded.reduce((a, b) => a + b, 0) / recorded.length,
+      priorMean = prior.reduce((a, b) => a + b, 0) / prior.length,
+      delta = currentMean - priorMean;
+    review.append(
+      el(
+        'p',
+        'Observed daily mean: ' +
+          currentMean.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
+          ' ' +
+          data.unit +
+          ' vs ' +
+          priorMean.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
+          ' ' +
+          data.unit +
+          ' in the preceding week (' +
+          prior.length +
+          '/7 days).'
+      )
+    );
+    review.append(
+      el(
+        'p',
+        'Difference: ' +
+          (delta > 0 ? '+' : '') +
+          delta.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
+          ' ' +
+          data.unit +
+          '. This is descriptive evidence, not a judgment or a causal explanation.',
+        'sub'
+      )
+    );
+  } else
+    review.append(
+      el(
+        'p',
+        previous.length !== 7
+          ? 'Select a 30- or 90-day window to compare the previous week.'
+          : 'Not enough observed days in both weeks for a useful comparison.',
+        'sub'
+      )
+    );
+  wrap.append(review);
+  const detail = el('details'),
+    summary = el('summary', 'View daily evidence');
+  detail.append(summary);
+  for (const point of data.points)
+    detail.append(
+      el(
+        'p',
+        point.date +
+          ' · ' +
+          (point.value === null ? 'Not recorded' : point.value + ' ' + data.unit) +
+          ' · ' +
+          point.count +
+          ' records',
+        'record'
+      )
+    );
+  wrap.append(detail);
+  return wrap;
 }
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay */
-function rhythmPage(snapshot,client,enabled,openDay){
- const page=el('section','','panel');page.append(el('span','PERSONAL OBSERVATORY','eyebrow'),el('h1','See the pattern, not a score.'),el('p','Only comparable observed values are summarized. Missing days stay missing.','sub'));
- const activities=snapshot.activities.filter(a=>a.type==='NUMBER'),metric=el('select'),range=el('select'),result=el('div');
- if(!activities.length){page.append(el('p','Enable a numeric activity to explore its history.'));return page;}
- for(const activity of activities){const option=el('option',activity.name);option.value=activity.id;metric.append(option);}
- for(const days of [7,30,90]){const option=el('option',days+' days');option.value=String(days);range.append(option);}range.value='30';
- const controls=el('div','','controls');controls.append(field('Activity',metric),field('Window',range));page.append(controls,result);let generation=0;
- async function load(){const current=++generation;result.replaceChildren(el('p','Reading evidence…','sub'));try{const data=await client.call('observatory.get',{activityId:metric.value,end:snapshot.day>snapshot.today?snapshot.today:snapshot.day,days:Number(range.value)});if(current===generation)result.replaceChildren(chart(data,openDay));}catch(_){if(current===generation)result.replaceChildren(el('p','Evidence unavailable. Try again or check the configured activity.','sub'));}}
- metric.addEventListener('change',load);range.addEventListener('change',load);if(enabled)void load();else result.append(el('p','Refresh the selected snapshot to explore history.','sub'));return page;
+function rhythmPage(snapshot, client, enabled, openDay) {
+  const page = el('section', '', 'panel');
+  page.append(
+    el('span', 'PERSONAL OBSERVATORY', 'eyebrow'),
+    el('h1', 'See the pattern, not a score.'),
+    el('p', 'Only comparable observed values are summarized. Missing days stay missing.', 'sub')
+  );
+  const activities = snapshot.activities.filter((a) => a.type === 'NUMBER'),
+    metric = el('select'),
+    range = el('select'),
+    result = el('div');
+  if (!activities.length) {
+    page.append(el('p', 'Enable a numeric activity to explore its history.'));
+    return page;
+  }
+  for (const activity of activities) {
+    const option = el('option', activity.name);
+    option.value = activity.id;
+    metric.append(option);
+  }
+  for (const days of [7, 30, 90]) {
+    const option = el('option', days + ' days');
+    option.value = String(days);
+    range.append(option);
+  }
+  range.value = '30';
+  const controls = el('div', '', 'controls');
+  controls.append(field('Activity', metric), field('Window', range));
+  page.append(controls, result);
+  let generation = 0;
+  async function load() {
+    const current = ++generation;
+    result.replaceChildren(el('p', 'Reading evidence…', 'sub'));
+    try {
+      const data = await client.call('observatory.get', {
+        activityId: metric.value,
+        end: snapshot.day > snapshot.today ? snapshot.today : snapshot.day,
+        days: Number(range.value)
+      });
+      if (current === generation) result.replaceChildren(chart(data, openDay));
+    } catch (_) {
+      if (current === generation)
+        result.replaceChildren(
+          el('p', 'Evidence unavailable. Try again or check the configured activity.', 'sub')
+        );
+    }
+  }
+  metric.addEventListener('change', load);
+  range.addEventListener('change', load);
+  if (enabled) void load();
+  else result.append(el('p', 'Refresh the selected snapshot to explore history.', 'sub'));
+  return page;
 }
-
 
 return Object.freeze({rhythmPage});
 });
 define("src/frontend/pages/settings/index.mjs",function(load){
-const { el,button,field } = load("src/frontend/shared/ui/index.mjs");
+const { el, button, field } = load("src/frontend/shared/ui/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/preferences/index.mjs').Preferences} prefs @param {(patch:Partial<import('../../shared/preferences/index.mjs').Preferences>)=>void} change @param {()=>void} reconcile @param {()=>void} gemini */
-function settingsPage(snapshot,prefs,change,reconcile,gemini){
- const page=el('div','','page'),header=el('section','','panel page-intro');header.append(el('span','YOUR SPACE','eyebrow'),el('h1','Settings'),el('p','Preferences on this device do not change the workbook or enable AI.','sub'));page.append(header);
- const grid=el('div','','desk-grid'),appearance=el('section','','panel'),life=el('section','','panel'),data=el('section','','panel');
- appearance.append(el('h2','Appearance'),el('p','Quiet by design.','sub'));
- const motion=button('Motion: '+(prefs.motion?'On':'Off'),()=>change({motion:!prefs.motion}));motion.setAttribute('aria-pressed',String(prefs.motion));
- const theme=button('Theme: '+prefs.theme,()=>change({theme:prefs.theme==='obsidian'?'moonstone':'obsidian'}));appearance.append(theme,motion);
- life.append(el('h2','Life & companion'),el('p','Choose whether the next step should focus on commitments or observations.','sub'));
- const companion=button('Floating companion: '+(prefs.companion?'Shown when available':'Hidden'),()=>change({companion:!prefs.companion}));companion.setAttribute('aria-pressed',String(prefs.companion));
- const priority=el('select');
- for(const [key,label] of [['balanced','Balanced'],['commitments','Commitments only'],['rhythm','Rhythm first'],['off','No prompt']]){const option=el('option',label);option.value=key;priority.append(option);}priority.value=prefs.priority;
- priority.addEventListener('change',()=>{if(priority.value==='balanced'||priority.value==='commitments'||priority.value==='rhythm'||priority.value==='off')change({priority:priority.value});});life.append(field('Next-action preference',priority),companion);
- data.append(el('h2','Data & intelligence'),el('p','Mode: '+snapshot.mode+' · writes '+(snapshot.writesEnabled?'enabled':'disabled')+' · AI '+(snapshot.ai?'enabled':'disabled'),'notice'));
- const review=button('Gemini draft inbox',gemini);data.append(review,el('p','Optional. Review drafts from the existing Manual_Entry tab before they become records.','sub'));
- if(snapshot.mode==='live'){const inbox=button('Process READY manual inbox',reconcile);inbox.disabled=!snapshot.writesEnabled;data.append(inbox);}
- grid.append(appearance,life,data);page.append(grid);return page;
+function settingsPage(snapshot, prefs, change, reconcile, gemini) {
+  const page = el('div', '', 'page'),
+    header = el('section', '', 'panel page-intro');
+  header.append(
+    el('span', 'YOUR SPACE', 'eyebrow'),
+    el('h1', 'Settings'),
+    el('p', 'Preferences on this device do not change the workbook or enable AI.', 'sub')
+  );
+  page.append(header);
+  const grid = el('div', '', 'desk-grid'),
+    appearance = el('section', '', 'panel'),
+    life = el('section', '', 'panel'),
+    data = el('section', '', 'panel');
+  appearance.append(el('h2', 'Appearance'), el('p', 'Quiet by design.', 'sub'));
+  const motion = button('Motion: ' + (prefs.motion ? 'On' : 'Off'), () =>
+    change({ motion: !prefs.motion })
+  );
+  motion.setAttribute('aria-pressed', String(prefs.motion));
+  const theme = button('Theme: ' + prefs.theme, () =>
+    change({ theme: prefs.theme === 'obsidian' ? 'moonstone' : 'obsidian' })
+  );
+  appearance.append(theme, motion);
+  life.append(
+    el('h2', 'Life & companion'),
+    el('p', 'Choose whether the next step should focus on commitments or observations.', 'sub')
+  );
+  const companion = button(
+    'Floating companion: ' + (prefs.companion ? 'Shown when available' : 'Hidden'),
+    () => change({ companion: !prefs.companion })
+  );
+  companion.setAttribute('aria-pressed', String(prefs.companion));
+  const priority = el('select');
+  for (const [key, label] of [
+    ['balanced', 'Balanced'],
+    ['commitments', 'Commitments only'],
+    ['rhythm', 'Rhythm first'],
+    ['off', 'No prompt']
+  ]) {
+    const option = el('option', label);
+    option.value = key;
+    priority.append(option);
+  }
+  priority.value = prefs.priority;
+  priority.addEventListener('change', () => {
+    if (
+      priority.value === 'balanced' ||
+      priority.value === 'commitments' ||
+      priority.value === 'rhythm' ||
+      priority.value === 'off'
+    )
+      change({ priority: priority.value });
+  });
+  life.append(field('Next-action preference', priority), companion);
+  data.append(
+    el('h2', 'Data & intelligence'),
+    el(
+      'p',
+      'Mode: ' +
+        snapshot.mode +
+        ' · writes ' +
+        (snapshot.writesEnabled ? 'enabled' : 'disabled') +
+        ' · AI ' +
+        (snapshot.ai ? 'enabled' : 'disabled'),
+      'notice'
+    )
+  );
+  const review = button('Gemini draft inbox', gemini);
+  data.append(
+    review,
+    el(
+      'p',
+      'Optional. Review drafts from the existing Manual_Entry tab before they become records.',
+      'sub'
+    )
+  );
+  if (snapshot.mode === 'live') {
+    const inbox = button('Process READY manual inbox', reconcile);
+    inbox.disabled = !snapshot.writesEnabled;
+    data.append(inbox);
+  }
+  grid.append(appearance, life, data);
+  page.append(grid);
+  return page;
 }
 
 return Object.freeze({settingsPage});
 });
 define("src/frontend/pages/today/index.mjs",function(load){
 const { dayBrief } = load("src/frontend/widgets/day-brief/index.mjs");
-const { el,button } = load("src/frontend/shared/ui/index.mjs");
-const { formatValue,applicable } = load("src/frontend/shared/presentation/index.mjs");
+const { el, button } = load("src/frontend/shared/ui/index.mjs");
+const { formatValue, applicable } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore */
-function todayPage(snapshot,capture,desk,priority,correct,explore){
- const page=el('div','','page today-grid');page.append(dayBrief(snapshot,desk,capture,priority,explore));
- const section=el('section','','panel');section.append(el('span','YOUR RHYTHM','eyebrow'),el('h2','Daily observations'));
- const grid=el('div','','metrics');
- for(const a of snapshot.activities.filter(a=>a.quick&&(applicable(a,snapshot.day)||a.count>0))){
-  const item=button('',()=>capture(a.id),'metric');item.append(el('span',a.name,'metric-label'),el('strong',formatValue(a.value,a.unit)),el('small',a.count?a.count+' accepted observation'+(a.count===1?'':'s'):'No observation yet'));item.dataset.recorded=String(a.count>0);
-  item.disabled=!snapshot.writesEnabled||snapshot.day>snapshot.today;grid.append(item);
- }
- if(!grid.childElementCount)grid.append(el('p','No configured quick activities.'));
- section.append(grid);const all=button('Log another activity',()=>capture(''),'primary');all.disabled=!snapshot.writesEnabled||snapshot.day>snapshot.today;section.append(all);page.append(section);
- const history=el('section','','panel history-panel');history.append(el('h2','Recent observations'),el('p','Recorded values only. Daily totals are not a time-of-day timeline.','sub'));
- const filter=el('select'),list=el('div');filter.setAttribute('aria-label','Filter observations');
- const allEvents=el('option','All activities');allEvents.value='';filter.append(allEvents);
- for(const id of new Set(snapshot.events.map(e=>e.activity))){const option=el('option',snapshot.activities.find(a=>a.id===id)?.name||id);option.value=id;filter.append(option);}
- function renderEvents(){list.replaceChildren();const events=snapshot.events.filter(e=>!filter.value||e.activity===filter.value);
-  for(const event of events){const name=snapshot.activities.find(a=>a.id===event.activity)?.name||event.activity,row=el('div','','record task'),details=el('div');details.append(el('strong',name),el('p',formatValue(event.value,event.unit),'record-value'),el('small',event.source));const action=button('Correct',()=>correct(event.id));action.disabled=!snapshot.writesEnabled;row.append(details,action);list.append(row);}
-  if(!events.length)list.append(el('p','No accepted observations on this date.','sub'));
- }
- filter.addEventListener('change',renderEvents);history.append(filter,list);renderEvents();
- if(snapshot.events.length===80)history.append(el('p','Showing the latest 80 accepted observations for this date.','sub'));
- page.append(history);return page;
+function todayPage(snapshot, capture, desk, priority, correct, explore) {
+  const page = el('div', '', 'page today-grid');
+  page.append(dayBrief(snapshot, desk, capture, priority, explore));
+  const section = el('section', '', 'panel');
+  section.append(el('span', 'YOUR RHYTHM', 'eyebrow'), el('h2', 'Daily observations'));
+  const grid = el('div', '', 'metrics');
+  for (const a of snapshot.activities.filter(
+    (a) => a.quick && (applicable(a, snapshot.day) || a.count > 0)
+  )) {
+    const item = button('', () => capture(a.id), 'metric');
+    item.append(
+      el('span', a.name, 'metric-label'),
+      el('strong', formatValue(a.value, a.unit)),
+      el(
+        'small',
+        a.count
+          ? a.count + ' accepted observation' + (a.count === 1 ? '' : 's')
+          : 'No observation yet'
+      )
+    );
+    item.dataset.recorded = String(a.count > 0);
+    item.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
+    grid.append(item);
+  }
+  if (!grid.childElementCount) grid.append(el('p', 'No configured quick activities.'));
+  section.append(grid);
+  const all = button('Log another activity', () => capture(''), 'primary');
+  all.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
+  section.append(all);
+  page.append(section);
+  const history = el('section', '', 'panel history-panel');
+  history.append(
+    el('h2', 'Recent observations'),
+    el('p', 'Recorded values only. Daily totals are not a time-of-day timeline.', 'sub')
+  );
+  const filter = el('select'),
+    list = el('div');
+  filter.setAttribute('aria-label', 'Filter observations');
+  const allEvents = el('option', 'All activities');
+  allEvents.value = '';
+  filter.append(allEvents);
+  for (const id of new Set(snapshot.events.map((e) => e.activity))) {
+    const option = el('option', snapshot.activities.find((a) => a.id === id)?.name || id);
+    option.value = id;
+    filter.append(option);
+  }
+  function renderEvents() {
+    list.replaceChildren();
+    const events = snapshot.events.filter((e) => !filter.value || e.activity === filter.value);
+    for (const event of events) {
+      const name = snapshot.activities.find((a) => a.id === event.activity)?.name || event.activity,
+        row = el('div', '', 'record task'),
+        details = el('div');
+      details.append(
+        el('strong', name),
+        el('p', formatValue(event.value, event.unit), 'record-value'),
+        el('small', event.source)
+      );
+      const action = button('Correct', () => correct(event.id));
+      action.disabled = !snapshot.writesEnabled;
+      row.append(details, action);
+      list.append(row);
+    }
+    if (!events.length) list.append(el('p', 'No accepted observations on this date.', 'sub'));
+  }
+  filter.addEventListener('change', renderEvents);
+  history.append(filter, list);
+  renderEvents();
+  if (snapshot.events.length === 80)
+    history.append(el('p', 'Showing the latest 80 accepted observations for this date.', 'sub'));
+  page.append(history);
+  return page;
 }
-
 
 return Object.freeze({todayPage});
 });
 define("src/frontend/widgets/day-brief/index.mjs",function(load){
 const { evidence } = load("src/frontend/entities/day/index.mjs");
-const { el,button } = load("src/frontend/shared/ui/index.mjs");
-const { coverage,applicable,formatDay } = load("src/frontend/shared/presentation/index.mjs");
+const { el, button } = load("src/frontend/shared/ui/index.mjs");
+const { coverage, applicable, formatDay } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} openDesk @param {(id:string)=>void} capture @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {()=>void} explore */
-function dayBrief(snapshot,openDesk,capture,priority,explore){
- const facts=evidence(snapshot),progress=coverage(snapshot),panel=el('section','','panel brief'),intro=el('div','','brief-intro');
- intro.append(el('span',formatDay(snapshot.day,{weekday:'long',month:'long',day:'numeric'}),'eyebrow'),el('h1',snapshot.intention||'Make room for life.'),el('p','A little attention to what matters. Nothing to prove.','hero-copy'));
- const orbit=button('',explore,'coverage-orbit');orbit.setAttribute('aria-label','Observation coverage: '+progress.observed+' of '+progress.configured+' applicable activities. Open Observatory.');
- orbit.style.setProperty('--coverage',String(progress.ratio*360)+'deg');const center=el('span','','orbit-center');center.append(el('strong',progress.observed+' / '+progress.configured),el('small','observed'));orbit.append(center);
- const overview=el('div','','brief-overview');overview.append(intro,orbit);panel.append(overview);
- const signals=el('div','','signal-strip');for(const [number,label] of [[String(facts.due),'Open commitments due'],[String(snapshot.events.length)+(snapshot.events.length===80?'+':''),'Recent accepted records']]){const signal=el('div');signal.append(el('strong',number),el('small',label));signals.append(signal);}
- panel.append(signals,el('p','Observation coverage is evidence availability, not a life score.','sub'));
- if(priority==='off'||snapshot.day!==snapshot.today||!snapshot.writesEnabled)return panel;
- const action=el('div','','next-action');action.append(el('span','ONE USEFUL NEXT STEP','eyebrow'));
- const unrecorded=snapshot.activities.find(a=>a.quick&&a.value===null&&applicable(a,snapshot.day));
- if(priority!=='rhythm'&&facts.next&&snapshot.tasksEnabled){action.append(el('h2',facts.next.title),button('Open Life Desk',openDesk));}
- else if(priority!=='commitments'&&unrecorded){action.append(el('h2',unrecorded.name),el('p','If it happened, capture it. Otherwise leave it unrecorded.','sub'),button('Log observation',()=>capture(unrecorded.id)));}
- else if(facts.next&&snapshot.tasksEnabled){action.append(el('h2',facts.next.title),button('Open Life Desk',openDesk));}
- else action.append(el('h2','Make space for the ordinary'),el('p','Nothing needs another prompt right now.','sub'));
- panel.append(action);return panel;
+function dayBrief(snapshot, openDesk, capture, priority, explore) {
+  const facts = evidence(snapshot),
+    progress = coverage(snapshot),
+    panel = el('section', '', 'panel brief'),
+    intro = el('div', '', 'brief-intro');
+  intro.append(
+    el(
+      'span',
+      formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
+      'eyebrow'
+    ),
+    el('h1', snapshot.intention || 'Make room for life.'),
+    el('p', 'A little attention to what matters. Nothing to prove.', 'hero-copy')
+  );
+  const orbit = button('', explore, 'coverage-orbit');
+  orbit.setAttribute(
+    'aria-label',
+    'Observation coverage: ' +
+      progress.observed +
+      ' of ' +
+      progress.configured +
+      ' applicable activities. Open Observatory.'
+  );
+  orbit.style.setProperty('--coverage', String(progress.ratio * 360) + 'deg');
+  const center = el('span', '', 'orbit-center');
+  center.append(
+    el('strong', progress.observed + ' / ' + progress.configured),
+    el('small', 'observed')
+  );
+  orbit.append(center);
+  const overview = el('div', '', 'brief-overview');
+  overview.append(intro, orbit);
+  panel.append(overview);
+  const signals = el('div', '', 'signal-strip');
+  for (const [number, label] of [
+    [String(facts.due), 'Open commitments due'],
+    [
+      String(snapshot.events.length) + (snapshot.events.length === 80 ? '+' : ''),
+      'Recent accepted records'
+    ]
+  ]) {
+    const signal = el('div');
+    signal.append(el('strong', number), el('small', label));
+    signals.append(signal);
+  }
+  panel.append(
+    signals,
+    el('p', 'Observation coverage is evidence availability, not a life score.', 'sub')
+  );
+  if (priority === 'off' || snapshot.day !== snapshot.today || !snapshot.writesEnabled)
+    return panel;
+  const action = el('div', '', 'next-action');
+  action.append(el('span', 'ONE USEFUL NEXT STEP', 'eyebrow'));
+  const unrecorded = snapshot.activities.find(
+    (a) => a.quick && a.value === null && applicable(a, snapshot.day)
+  );
+  if (priority !== 'rhythm' && facts.next && snapshot.tasksEnabled) {
+    action.append(el('h2', facts.next.title), button('Open Life Desk', openDesk));
+  } else if (priority !== 'commitments' && unrecorded) {
+    action.append(
+      el('h2', unrecorded.name),
+      el('p', 'If it happened, capture it. Otherwise leave it unrecorded.', 'sub'),
+      button('Log observation', () => capture(unrecorded.id))
+    );
+  } else if (facts.next && snapshot.tasksEnabled) {
+    action.append(el('h2', facts.next.title), button('Open Life Desk', openDesk));
+  } else
+    action.append(
+      el('h2', 'Make space for the ordinary'),
+      el('p', 'Nothing needs another prompt right now.', 'sub')
+    );
+  panel.append(action);
+  return panel;
 }
 
 return Object.freeze({dayBrief});
 });
 define("src/frontend/widgets/navigation/index.mjs",function(load){
-const { el,button } = load("src/frontend/shared/ui/index.mjs");
-const { shiftDay,formatDay } = load("src/frontend/shared/presentation/index.mjs");
-const destinations=[
- {id:'today',label:'Today',icon:'sun',hint:'Your living day'},
- {id:'life',label:'Life Desk',icon:'tasks',hint:'Commitments'},
- {id:'rhythm',label:'Observatory',icon:'chart',hint:'Patterns and evidence'},
- {id:'journal',label:'Journal',icon:'book',hint:'Space to reflect'},
- {id:'settings',label:'Settings',icon:'settings',hint:'Your preferences'}
+const { el, button } = load("src/frontend/shared/ui/index.mjs");
+const { shiftDay, formatDay } = load("src/frontend/shared/presentation/index.mjs");
+const destinations = [
+  { id: 'today', label: 'Today', icon: 'sun', hint: 'Your living day' },
+  { id: 'life', label: 'Life Desk', icon: 'tasks', hint: 'Commitments' },
+  { id: 'rhythm', label: 'Observatory', icon: 'chart', hint: 'Patterns and evidence' },
+  { id: 'journal', label: 'Journal', icon: 'book', hint: 'Space to reflect' },
+  { id: 'settings', label: 'Settings', icon: 'settings', hint: 'Your preferences' }
 ];
 /** @param {string} name */
-function glyph(name){
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
- svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','22');svg.setAttribute('height','22');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
- const paths={sun:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10',tasks:'M9 6h11M9 12h11M9 18h11M3 6l1.5 1.5L7 4M3 12l1.5 1.5L7 10M3 18l1.5 1.5L7 16',chart:'M3 3v18h18M5 16l5-6 4 3 6-7',book:'M3 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H3zM21 4h-6a3 3 0 0 0-3 3m0 14a4 4 0 0 1 4-3h5V4',settings:'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12m0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
- const path=document.createElementNS(ns,'path');path.setAttribute('d',paths[/** @type {keyof typeof paths} */(name)]||paths.sun);svg.append(path);return svg;
+function glyph(name) {
+  const ns = 'http://www.w3.org/2000/svg',
+    svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '22');
+  svg.setAttribute('height', '22');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.65');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const paths = {
+    sun: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10',
+    tasks: 'M9 6h11M9 12h11M9 18h11M3 6l1.5 1.5L7 4M3 12l1.5 1.5L7 10M3 18l1.5 1.5L7 16',
+    chart: 'M3 3v18h18M5 16l5-6 4 3 6-7',
+    book: 'M3 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H3zM21 4h-6a3 3 0 0 0-3 3m0 14a4 4 0 0 1 4-3h5V4',
+    settings:
+      'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12m0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6'
+  };
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', paths[/** @type {keyof typeof paths} */ (name)] || paths.sun);
+  svg.append(path);
+  return svg;
 }
 /** @param {HTMLElement} nav @param {string} active @param {boolean} busy @param {(id:string)=>void} navigate */
-function renderNav(nav,active,busy,navigate){
- nav.replaceChildren(...destinations.map(item=>{
-  const b=button('',()=>navigate(item.id),'nav-link');b.append(glyph(item.icon),el('span',item.label));b.disabled=busy;b.setAttribute('aria-current',item.id===active?'page':'false');b.title=item.hint;return b;
- }));
+function renderNav(nav, active, busy, navigate) {
+  nav.replaceChildren(
+    ...destinations.map((item) => {
+      const b = button('', () => navigate(item.id), 'nav-link');
+      b.append(glyph(item.icon), el('span', item.label));
+      b.disabled = busy;
+      b.setAttribute('aria-current', item.id === active ? 'page' : 'false');
+      b.title = item.hint;
+      return b;
+    })
+  );
 }
 /** @param {string} selected @param {string} today @param {boolean} ready @param {(date:string)=>void} select */
-function dateRibbon(selected,today,ready,select){
- const root=el('div','','date-ribbon');root.setAttribute('aria-label','Browse dates');
- for(let i=-3;i<=3;i++){
-  const day=shiftDay(selected,i),b=button('',()=>select(day),'date-pill');b.append(el('small',formatDay(day,{weekday:'short'})),el('strong',day.slice(-2)));
-  b.setAttribute('aria-label',formatDay(day,{dateStyle:'full'}));b.setAttribute('aria-pressed',String(i===0));b.disabled=!ready;
-  if(day===today)b.dataset.today='true';root.append(b);
- }
- return root;
+function dateRibbon(selected, today, ready, select) {
+  const root = el('div', '', 'date-ribbon');
+  root.setAttribute('aria-label', 'Browse dates');
+  for (let i = -3; i <= 3; i++) {
+    const day = shiftDay(selected, i),
+      b = button('', () => select(day), 'date-pill');
+    b.append(el('small', formatDay(day, { weekday: 'short' })), el('strong', day.slice(-2)));
+    b.setAttribute('aria-label', formatDay(day, { dateStyle: 'full' }));
+    b.setAttribute('aria-pressed', String(i === 0));
+    b.disabled = !ready;
+    if (day === today) b.dataset.today = 'true';
+    root.append(b);
+  }
+  return root;
 }
 
 return Object.freeze({destinations,glyph,renderNav,dateRibbon});
 });
 define("src/frontend/widgets/workspace/index.mjs",function(load){
-const { el,button,field } = load("src/frontend/shared/ui/index.mjs");
-const { searchRank,formatValue } = load("src/frontend/shared/presentation/index.mjs");
+const { el, button, field } = load("src/frontend/shared/ui/index.mjs");
+const { searchRank, formatValue } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {Array<{id:string,label:string}>} routes @param {(id:string)=>void} navigate @param {(id:string)=>void} capture @param {(initial?:string)=>void} ask @param {()=>void} task */
-function workspace(snapshot,routes,navigate,capture,ask,task){
- const root=el('div','','workspace'),search=el('input'),results=el('div','','results');search.type='search';search.placeholder='Find activities, commitments, pages…';search.autocomplete='off';
- const eligible=snapshot.writesEnabled&&snapshot.day<=snapshot.today;
- const update=()=>{const term=search.value.trim();results.replaceChildren();
-  const entries=[...routes.map(r=>({label:r.label,kind:'Page',aliases:'',action:()=>navigate(r.id)})),
-  ...snapshot.activities.filter(()=>eligible).map(a=>({label:a.name,kind:'Log · '+formatValue(a.value,a.unit),aliases:a.aliases,action:()=>capture(a.id)})),
-  ...snapshot.tasks.filter(t=>t.status==='OPEN').map(t=>({label:t.title,kind:'Commitment',aliases:'',action:()=>navigate('life')}))];
-  const items=entries.map(item=>({...item,rank:searchRank(term,item.label,item.aliases)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).slice(0,18);
-  if(snapshot.tasksEnabled&&snapshot.writesEnabled&&!term)results.append(button('New commitment',task,'result'));
-  for(const item of items){const b=button(item.label,item.action,'result');b.append(el('small',item.kind));results.append(b);}
-  if(!items.length)results.append(el('p','No matches in this selected snapshot.','sub'));
-  if(snapshot.ai&&snapshot.writesEnabled){const b=button(term?'Prepare an Ask YUTORI draft':'Ask YUTORI',()=>ask(term),'result ask-result');b.append(el('small','Explicit review before saving'));results.append(b);}
- };
- search.addEventListener('input',update);search.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();const first=results.querySelector('button');if(e.key==='ArrowDown')first?.focus();else first?.click();}});
- results.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;const buttons=Array.from(results.querySelectorAll('button')),index=buttons.findIndex(b=>b===document.activeElement);if(index<0)return;e.preventDefault();if(e.key==='ArrowUp'&&index===0)search.focus();else buttons[e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,index+(e.key==='ArrowDown'?1:-1)))]?.focus();});
- root.append(el('p','Navigate or capture from one place. Search stays on this device.','sub'),field('Find locally',search),results);update();return root;
+function workspace(snapshot, routes, navigate, capture, ask, task) {
+  const root = el('div', '', 'workspace'),
+    search = el('input'),
+    results = el('div', '', 'results');
+  search.type = 'search';
+  search.placeholder = 'Find activities, commitments, pages…';
+  search.autocomplete = 'off';
+  const eligible = snapshot.writesEnabled && snapshot.day <= snapshot.today;
+  const update = () => {
+    const term = search.value.trim();
+    results.replaceChildren();
+    const entries = [
+      ...routes.map((r) => ({
+        label: r.label,
+        kind: 'Page',
+        aliases: '',
+        action: () => navigate(r.id)
+      })),
+      ...snapshot.activities
+        .filter(() => eligible)
+        .map((a) => ({
+          label: a.name,
+          kind: 'Log · ' + formatValue(a.value, a.unit),
+          aliases: a.aliases,
+          action: () => capture(a.id)
+        })),
+      ...snapshot.tasks
+        .filter((t) => t.status === 'OPEN')
+        .map((t) => ({
+          label: t.title,
+          kind: 'Commitment',
+          aliases: '',
+          action: () => navigate('life')
+        }))
+    ];
+    const items = entries
+      .map((item) => ({ ...item, rank: searchRank(term, item.label, item.aliases) }))
+      .filter((x) => x.rank > 0)
+      .sort((a, b) => b.rank - a.rank)
+      .slice(0, 18);
+    if (snapshot.tasksEnabled && snapshot.writesEnabled && !term)
+      results.append(button('New commitment', task, 'result'));
+    for (const item of items) {
+      const b = button(item.label, item.action, 'result');
+      b.append(el('small', item.kind));
+      results.append(b);
+    }
+    if (!items.length) results.append(el('p', 'No matches in this selected snapshot.', 'sub'));
+    if (snapshot.ai && snapshot.writesEnabled) {
+      const b = button(
+        term ? 'Prepare an Ask YUTORI draft' : 'Ask YUTORI',
+        () => ask(term),
+        'result ask-result'
+      );
+      b.append(el('small', 'Explicit review before saving'));
+      results.append(b);
+    }
+  };
+  search.addEventListener('input', update);
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'Enter') {
+      e.preventDefault();
+      const first = results.querySelector('button');
+      if (e.key === 'ArrowDown') first?.focus();
+      else first?.click();
+    }
+  });
+  results.addEventListener('keydown', (e) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    const buttons = Array.from(results.querySelectorAll('button')),
+      index = buttons.findIndex((b) => b === document.activeElement);
+    if (index < 0) return;
+    e.preventDefault();
+    if (e.key === 'ArrowUp' && index === 0) search.focus();
+    else
+      buttons[
+        e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? buttons.length - 1
+            : Math.max(0, Math.min(buttons.length - 1, index + (e.key === 'ArrowDown' ? 1 : -1)))
+      ]?.focus();
+  });
+  root.append(
+    el('p', 'Navigate or capture from one place. Search stays on this device.', 'sub'),
+    field('Find locally', search),
+    results
+  );
+  update();
+  return root;
 }
 
 return Object.freeze({workspace});
@@ -852,12 +3176,18 @@ const { observatoryRoutes } = load("src/backend/modules/observatory/index.mjs");
 /** @typedef {{today:import('../modules/today/index.mjs').TodayPort, capture:import('../modules/capture/index.mjs').CapturePort, commitments:import('../modules/commitments/index.mjs').CommitmentsPort, intelligence:import('../modules/intelligence/index.mjs').IntelligencePort, inbox:import('../modules/inbox/index.mjs').InboxPort, observatory:import('../modules/observatory/index.mjs').ObservatoryPort, guard:import('../platform/gateway.mjs').Guard}} Dependencies */
 /** @param {Dependencies} deps */
 function createApplication(deps) {
-  return createGateway({
-    ...todayRoutes(deps.today), ...captureRoutes(deps.capture),
-    ...commitmentRoutes(deps.commitments), ...intelligenceRoutes(deps.intelligence), ...inboxRoutes(deps.inbox), ...observatoryRoutes(deps.observatory)
-  }, deps.guard);
+  return createGateway(
+    {
+      ...todayRoutes(deps.today),
+      ...captureRoutes(deps.capture),
+      ...commitmentRoutes(deps.commitments),
+      ...intelligenceRoutes(deps.intelligence),
+      ...inboxRoutes(deps.inbox),
+      ...observatoryRoutes(deps.observatory)
+    },
+    deps.guard
+  );
 }
-
 
 return Object.freeze({createApplication});
 });
@@ -867,13 +3197,23 @@ const { api } = load("src/contracts/api.mjs");
 /** @param {CapturePort} port */
 function captureRoutes(port) {
   return {
-    'capture.log': /** @param {unknown} raw */ raw => {
-      const input=api['capture.log'].input(raw),result=port.append(input);
-      try{return api['capture.log'].output(result);}catch(_){throw new Error('Invalid capture receipt');}
+    'capture.log': /** @param {unknown} raw */ (raw) => {
+      const input = api['capture.log'].input(raw),
+        result = port.append(input);
+      try {
+        return api['capture.log'].output(result);
+      } catch (_) {
+        throw new Error('Invalid capture receipt');
+      }
     },
-    'capture.void': /** @param {unknown} raw */ raw => {
-      const input=api['capture.void'].input(raw),result=port.voidObservation(input);
-      try{return api['capture.void'].output(result);}catch(_){throw new Error('Invalid correction receipt');}
+    'capture.void': /** @param {unknown} raw */ (raw) => {
+      const input = api['capture.void'].input(raw),
+        result = port.voidObservation(input);
+      try {
+        return api['capture.void'].output(result);
+      } catch (_) {
+        throw new Error('Invalid correction receipt');
+      }
     }
   };
 }
@@ -886,19 +3226,26 @@ const { api } = load("src/contracts/api.mjs");
 /** @param {CommitmentsPort} port */
 function commitmentRoutes(port) {
   return {
-    'commitment.create': /** @param {unknown} raw */ raw => {
+    'commitment.create': /** @param {unknown} raw */ (raw) => {
       const input = api['commitment.create'].input(raw);
       const result = port.create(input);
-      try { return api['commitment.create'].output(result); } catch (_) { throw new Error('Invalid commitment receipt'); }
+      try {
+        return api['commitment.create'].output(result);
+      } catch (_) {
+        throw new Error('Invalid commitment receipt');
+      }
     },
-    'commitment.status': /** @param {unknown} raw */ raw => {
+    'commitment.status': /** @param {unknown} raw */ (raw) => {
       const input = api['commitment.status'].input(raw);
       const result = port.setStatus(input);
-      try { return api['commitment.status'].output(result); } catch (_) { throw new Error('Invalid status receipt'); }
+      try {
+        return api['commitment.status'].output(result);
+      } catch (_) {
+        throw new Error('Invalid status receipt');
+      }
     }
   };
 }
-
 
 return Object.freeze({commitmentRoutes});
 });
@@ -908,17 +3255,32 @@ const { api } = load("src/contracts/api.mjs");
 /** @param {InboxPort} port */
 function inboxRoutes(port) {
   return {
-    'inbox.reconcile': /** @param {unknown} raw */ raw => {
-      api['inbox.reconcile'].input(raw);const result=port.reconcile();
-      try{return api['inbox.reconcile'].output(result);}catch(_){throw new Error('Invalid inbox receipt');}
+    'inbox.reconcile': /** @param {unknown} raw */ (raw) => {
+      api['inbox.reconcile'].input(raw);
+      const result = port.reconcile();
+      try {
+        return api['inbox.reconcile'].output(result);
+      } catch (_) {
+        throw new Error('Invalid inbox receipt');
+      }
     },
-    'inbox.gemini.list': /** @param {unknown} raw */ raw => {
-      api['inbox.gemini.list'].input(raw);const result=port.listGemini();
-      try{return api['inbox.gemini.list'].output(result);}catch(_){throw new Error('Invalid draft list');}
+    'inbox.gemini.list': /** @param {unknown} raw */ (raw) => {
+      api['inbox.gemini.list'].input(raw);
+      const result = port.listGemini();
+      try {
+        return api['inbox.gemini.list'].output(result);
+      } catch (_) {
+        throw new Error('Invalid draft list');
+      }
     },
-    'inbox.gemini.approve': /** @param {unknown} raw */ raw => {
-      const input=api['inbox.gemini.approve'].input(raw),result=port.approveGemini(input);
-      try{return api['inbox.gemini.approve'].output(result);}catch(_){throw new Error('Invalid draft receipt');}
+    'inbox.gemini.approve': /** @param {unknown} raw */ (raw) => {
+      const input = api['inbox.gemini.approve'].input(raw),
+        result = port.approveGemini(input);
+      try {
+        return api['inbox.gemini.approve'].output(result);
+      } catch (_) {
+        throw new Error('Invalid draft receipt');
+      }
     }
   };
 }
@@ -932,46 +3294,94 @@ const { Fault } = load("src/backend/platform/fault.mjs");
 /** @param {IntelligencePort} port */
 function intelligenceRoutes(port) {
   return {
-    'intelligence.propose': /** @param {unknown} raw */ raw => {
+    'intelligence.propose': /** @param {unknown} raw */ (raw) => {
       const input = api['intelligence.propose'].input(raw);
       const result = port.propose(input);
-      try { return api['intelligence.propose'].output(result); } catch (_) { throw new Error('Invalid proposal'); }
+      try {
+        return api['intelligence.propose'].output(result);
+      } catch (_) {
+        throw new Error('Invalid proposal');
+      }
     },
-    'intelligence.confirm': /** @param {unknown} raw */ raw => {
+    'intelligence.confirm': /** @param {unknown} raw */ (raw) => {
       const { ids } = api['intelligence.confirm'].input(raw);
       if (!ids.length || new Set(ids).size !== ids.length) throw new Fault('INVALID');
       const result = port.confirm(ids);
       try {
         const response = api['intelligence.confirm'].output(result);
-        if (response.results.length !== ids.length || response.results.some((r,i) => r.id !== ids[i] || (r.ok ? !r.receipt || r.code !== null : r.receipt !== null || !r.code))) throw new Error();
+        if (
+          response.results.length !== ids.length ||
+          response.results.some(
+            (r, i) =>
+              r.id !== ids[i] ||
+              (r.ok ? !r.receipt || r.code !== null : r.receipt !== null || !r.code)
+          )
+        )
+          throw new Error();
         return response;
-      } catch (_) { throw new Error('Invalid confirmation receipts'); }
+      } catch (_) {
+        throw new Error('Invalid confirmation receipts');
+      }
     }
   };
 }
-
 
 return Object.freeze({intelligenceRoutes});
 });
 define("src/backend/modules/observatory/index.mjs",function(load){
 const { api } = load("src/contracts/api.mjs");
-const { array, count, date, finite, nullable, object, oneOf, text } = load("src/contracts/schema.mjs");
+const {
+  array,
+  count,
+  date,
+  finite,
+  nullable,
+  object,
+  oneOf,
+  text
+} = load("src/contracts/schema.mjs");
 const { Fault } = load("src/backend/platform/fault.mjs");
-const rawSeries=object({activityId:text(1,64),unit:text(0,80),aggregation:oneOf('SUM','LATEST','COUNT'),points:array(object({date,value:nullable(finite),count}),90)});
+const rawSeries = object({
+  activityId: text(1, 64),
+  unit: text(0, 80),
+  aggregation: oneOf('SUM', 'LATEST', 'COUNT'),
+  points: array(object({ date, value: nullable(finite), count }), 90)
+});
 /** @typedef {{read:(input:import('../../../contracts/api.mjs').Input<'observatory.get'>)=>unknown}} ObservatoryPort */
 /** @param {ObservatoryPort} port */
-function observatoryRoutes(port){
-  return {'observatory.get': /** @param {unknown} raw */ raw=>{
-    const input=api['observatory.get'].input(raw);
-    if(![7,30,90].includes(input.days))throw new Fault('INVALID');
-    const result=port.read(input);
-    try{
-      const series=rawSeries(result),end=Date.parse(input.end+'T00:00:00Z');
-      if(series.activityId!==input.activityId||series.points.length!==input.days||series.points.some((p,i)=>p.date!==new Date(end-(input.days-1-i)*86400000).toISOString().slice(0,10)||(p.count===0&&p.value!==null)))throw new Error();
-      const values=series.points.flatMap(p=>p.value===null?[]:[p.value]);
-      return api['observatory.get'].output({...series,observedDays:values.length,mean:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,minimum:values.length?Math.min(...values):null,maximum:values.length?Math.max(...values):null});
-    }catch(_){throw new Error('Invalid evidence series');}
-  }};
+function observatoryRoutes(port) {
+  return {
+    'observatory.get': /** @param {unknown} raw */ (raw) => {
+      const input = api['observatory.get'].input(raw);
+      if (![7, 30, 90].includes(input.days)) throw new Fault('INVALID');
+      const result = port.read(input);
+      try {
+        const series = rawSeries(result),
+          end = Date.parse(input.end + 'T00:00:00Z');
+        if (
+          series.activityId !== input.activityId ||
+          series.points.length !== input.days ||
+          series.points.some(
+            (p, i) =>
+              p.date !==
+                new Date(end - (input.days - 1 - i) * 86400000).toISOString().slice(0, 10) ||
+              (p.count === 0 && p.value !== null)
+          )
+        )
+          throw new Error();
+        const values = series.points.flatMap((p) => (p.value === null ? [] : [p.value]));
+        return api['observatory.get'].output({
+          ...series,
+          observedDays: values.length,
+          mean: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null,
+          minimum: values.length ? Math.min(...values) : null,
+          maximum: values.length ? Math.max(...values) : null
+        });
+      } catch (_) {
+        throw new Error('Invalid evidence series');
+      }
+    }
+  };
 }
 
 return Object.freeze({observatoryRoutes});
@@ -981,14 +3391,19 @@ const { api } = load("src/contracts/api.mjs");
 /** @typedef {{readDay:(day:string|null)=>unknown}} TodayPort */
 /** @param {TodayPort} port */
 function todayRoutes(port) {
-  return { 'today.get': /** @param {unknown} raw */ raw => {
-    const input = api['today.get'].input(raw);
-    // Invalid server payloads are internal failures, not client mistakes.
-    const result = port.readDay(input.day);
-    try { return api['today.get'].output(result); } catch (_) { throw new Error('Invalid snapshot'); }
-  }};
+  return {
+    'today.get': /** @param {unknown} raw */ (raw) => {
+      const input = api['today.get'].input(raw);
+      // Invalid server payloads are internal failures, not client mistakes.
+      const result = port.readDay(input.day);
+      try {
+        return api['today.get'].output(result);
+      } catch (_) {
+        throw new Error('Invalid snapshot');
+      }
+    }
+  };
 }
-
 
 return Object.freeze({todayRoutes});
 });
@@ -996,9 +3411,11 @@ define("src/backend/platform/fault.mjs",function(load){
 /** @typedef {'INVALID'|'UNAUTHORIZED'|'FORBIDDEN'|'CONFLICT'|'RATE_LIMITED'|'UNAVAILABLE'|'INTERNAL'} FaultCode */
 class Fault extends Error {
   /** @param {FaultCode} code */
-  constructor(code) { super(code); this.code = code; }
+  constructor(code) {
+    super(code);
+    this.code = code;
+  }
 }
-
 
 return Object.freeze({Fault});
 });
@@ -1011,7 +3428,7 @@ const { Fault } = load("src/backend/platform/fault.mjs");
 /** @param {Record<string,Handler>} handlers @param {Guard} guard */
 function createGateway(handlers, guard) {
   const allowed = Object.freeze(Object.assign(Object.create(null), handlers));
-  return /** @param {unknown} raw */ raw => {
+  return /** @param {unknown} raw */ (raw) => {
     const start = guard.now();
     const correlationId = guard.id();
     let route = 'unresolved';
@@ -1026,15 +3443,28 @@ function createGateway(handlers, guard) {
       outcome = 'OK';
       return { ok: true, correlationId, data };
     } catch (error) {
-      outcome = error instanceof Fault ? error.code : error instanceof ContractError ? 'INVALID' : 'INTERNAL';
+      outcome =
+        error instanceof Fault
+          ? error.code
+          : error instanceof ContractError
+            ? 'INVALID'
+            : 'INTERNAL';
       return { ok: false, correlationId, error: { code: outcome } };
     } finally {
-      try { guard.log({ event: 'yutori.rpc', route, correlationId, outcome, durationMs: Math.max(0, guard.now() - start) }); }
-      catch (_) { /* Logging cannot turn a committed mutation into a failed response. */ }
+      try {
+        guard.log({
+          event: 'yutori.rpc',
+          route,
+          correlationId,
+          outcome,
+          durationMs: Math.max(0, guard.now() - start)
+        });
+      } catch (_) {
+        /* Logging cannot turn a committed mutation into a failed response. */
+      }
     }
   };
 }
-
 
 return Object.freeze({createGateway});
 });
@@ -1046,53 +3476,339 @@ const { mount } = load("src/frontend/app/index.mjs");
 /** @typedef {import('../contracts/api.mjs').Input<'capture.log'>} Capture */
 /** @typedef {import('../contracts/api.mjs').Input<'commitment.create'>} Task */
 /** @typedef {import('../contracts/api.mjs').Proposal['operations'][number]} Operation */
-function localDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-/** @param {string} day @param {number} offset */
-function shift(day,offset){return new Date(Date.parse(day+'T00:00:00Z')+offset*86400000).toISOString().slice(0,10);}
-/** @param {string} [today] @returns {import('../frontend/shared/api/index.mjs').Transport} */
-function previewTransport(today=localDay()){
- const demoId=()=>crypto.randomUUID?.()||'demo-'+Date.now()+'-'+Math.random().toString(36).slice(2);
- /** @type {Snapshot['activities']} */const definitions=[
-  {id:'READING',name:'Reading',type:'NUMBER',unit:'MINUTES',aggregation:'SUM',target:20,minimum:0,maximum:1440},
-  {id:'FOCUS',name:'Focused work',type:'NUMBER',unit:'MINUTES',aggregation:'SUM',target:60,minimum:0,maximum:1440},
-  {id:'STEPS',name:'Movement',type:'NUMBER',unit:'STEPS',aggregation:'LATEST',target:8000,minimum:0,maximum:200000},
-  {id:'REFLECTION',name:'Reflection',type:'TEXT',unit:'TEXT',aggregation:'LATEST',target:null,minimum:0,maximum:2000}
- ].map(a=>({...a,type:a.type==='TEXT'?'TEXT':'NUMBER',aggregation:a.aggregation==='SUM'?'SUM':'LATEST',value:null,count:0,quick:a.type!=='TEXT',ai:true,options:[],days:'1,2,3,4,5,6,7',aliases:'',dimension:''}));
- /** @type {Array<Snapshot['events'][number]&{date:string}>} */const events=[];
- /** @type {Map<string,string>} */const voided=new Map();
- for(let i=0;i<90;i++){if(i%6===3)continue;for(const [activity,value] of [['READING',10+(i*7)%40],['FOCUS',20+(i*11)%70],['STEPS',3000+(i*743)%7000]]){
-  if(typeof activity!=='string'||typeof value!=='number')continue;const d=definitions.find(a=>a.id===activity);if(d)events.push({id:demoId(),activity,date:shift(today,-i),value,unit:d.unit,source:'FICTIONAL'});
- }}
- /** @type {Snapshot['tasks']} */const tasks=[{id:'demo-task-001',title:'Make progress on one learning goal',date:today,status:'OPEN',priority:'P1',revision:'1'},{id:'demo-task-002',title:'Plan a quiet family evening',date:today,status:'OPEN',priority:'P2',revision:'1'}];
- /** @type {Map<string,{signature:string,id:string}>} */const keys=new Map();
- /** @type {Map<string,Operation>} */const proposals=new Map();let revision=1;
- const demoDraft={id:'demo-gemini-001',activity:'READING',date:today,value:15,notes:'Fictional entry',evidence:'Example explicit owner report: read for 15 minutes.',revision:'demo-draft-revision-1'};let draftAccepted=false;
- /** @param {Snapshot['activities'][number]} a @param {string} day */
- function aggregate(a,day){const rows=events.filter(e=>e.activity===a.id&&e.date===day&&!voided.has(e.id));const numbers=rows.flatMap(r=>typeof r.value==='number'?[r.value]:[]);return {count:rows.length,value:rows.length===0?null:a.aggregation==='SUM'?numbers.reduce((x,y)=>x+y,0):rows.at(-1)?.value??null};}
- /** @param {Capture} input */
- function append(input){const a=definitions.find(x=>x.id===input.activityId);if(!a||input.date>today)throw new Fault('INVALID');if(a.type==='NUMBER'&&(typeof input.value!=='number'||input.value<a.minimum||input.value>a.maximum)||a.type==='TEXT'&&(typeof input.value!=='string'||!input.value.trim()))throw new Fault('INVALID');
-  const signature=JSON.stringify(input),key='capture:'+input.requestId,prior=keys.get(key);if(prior){if(prior.signature!==signature)throw new Fault('CONFLICT');return {id:prior.id,duplicate:true};}
-  const id=demoId();events.push({id,activity:a.id,date:input.date,value:input.value,unit:a.unit,source:'DEMO_SESSION'});keys.set(key,{signature,id});return {id,duplicate:false};}
- /** @param {Task} input */
- function create(input){if(!input.title.trim())throw new Fault('INVALID');const signature=JSON.stringify(input),key='task:'+input.requestId,prior=keys.get(key);if(prior){if(prior.signature!==signature)throw new Fault('CONFLICT');return {id:prior.id,duplicate:true};}
-  const id=demoId();tasks.push({id,title:input.title,date:input.date,status:'OPEN',priority:'P2',revision:String(++revision)});keys.set(key,{id,signature});return {id,duplicate:false};}
- const app=createApplication({
-  guard:{authorize(){},consume(){},id:demoId,now:()=>Date.now(),log(){}},
-  today:{readDay(day){const selected=day||today;return {mode:'demo',day:selected,today,intention:'Make room for what matters.',writesEnabled:true,tasksEnabled:true,ai:true,activities:definitions.map(a=>({...a,...aggregate(a,selected)})),tasks:tasks.filter(t=>t.status==='OPEN'||t.date===selected),events:events.filter(e=>e.date===selected&&!voided.has(e.id)).slice(-80).reverse().map(({date,...e})=>e)};}},
-  capture:{append,voidObservation(input){if(!input.reason.trim()||!events.some(e=>e.id===input.id))throw new Fault('INVALID');const prior=voided.get(input.id);if(prior&&prior!==input.reason)throw new Fault('CONFLICT');voided.set(input.id,input.reason);return {id:input.id,duplicate:!!prior};}},commitments:{create,setStatus(input){const t=tasks.find(x=>x.id===input.id);if(!t)throw new Fault('INVALID');if(t.status===input.status)return {duplicate:true};if(t.revision!==input.expectedRevision)throw new Fault('CONFLICT');t.status=input.status;t.revision=String(++revision);return {duplicate:false};}},
-  observatory:{read(input){const a=definitions.find(x=>x.id===input.activityId&&x.type==='NUMBER');if(!a||input.end>today)throw new Fault('INVALID');return {activityId:a.id,unit:a.unit,aggregation:a.aggregation,points:Array.from({length:input.days},(_,i)=>{const date=shift(input.end,i-input.days+1),v=aggregate(a,date);return {date,value:typeof v.value==='number'?v.value:null,count:v.count};})};}},
-  intelligence:{propose(input){
-   /** @type {Operation[]} */
-   const operations=[];const reading=input.text.trim().match(/^read\s+(\d+(?:\.\d+)?)\s+minutes?$/i),task=input.text.trim().match(/^task:\s*(.{1,240})$/i);
-   if(reading&&Number(reading[1])<=1440&&input.day<=today)operations.push({action:'log',id:demoId(),activity:'READING',value:Number(reading[1]),date:input.day,notes:''});
-   else if(task)operations.push({action:'task',id:demoId(),title:task[1],date:input.day});
-   for(const op of operations)proposals.set(op.id,op);return {message:operations.length?'Fictional local rule. Review before saving.':'Try “read 20 minutes” or “task: water the plants”.',operations};},
-   confirm(ids){return {results:ids.map(id=>{const op=proposals.get(id);if(!op)return {id,ok:false,receipt:null,code:'EXPIRED'};try{const receipt=op.action==='log'?append({requestId:id,activityId:op.activity,date:op.date,value:op.value,notes:op.notes}):create({requestId:id,title:op.title,date:op.date});return {id,ok:true,receipt,code:null};}catch(_){return {id,ok:false,receipt:null,code:'REJECTED'};}})};}},
-  inbox:{reconcile(){throw new Fault('FORBIDDEN');},listGemini(){return {enabled:true,drafts:draftAccepted?[]:[demoDraft],invalid:0,accepted:draftAccepted?1:0};},approveGemini(input){if(input.id!==demoDraft.id||input.revision!==demoDraft.revision)throw new Fault('CONFLICT');const receipt=append({requestId:'GEMINI:'+demoDraft.id,activityId:demoDraft.activity,date:demoDraft.date,value:demoDraft.value,notes:demoDraft.notes});draftAccepted=true;return receipt;}}
- });
- return async raw=>app(raw);
+function localDay() {
+  const d = new Date();
+  return (
+    d.getFullYear() +
+    '-' +
+    String(d.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(d.getDate()).padStart(2, '0')
+  );
 }
-function startPreview(){mount(previewTransport());}
+/** @param {string} day @param {number} offset */
+function shift(day, offset) {
+  return new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0, 10);
+}
+/** @param {string} [today] @returns {import('../frontend/shared/api/index.mjs').Transport} */
+function previewTransport(today = localDay()) {
+  const demoId = () =>
+    crypto.randomUUID?.() || 'demo-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  /** @type {Snapshot['activities']} */ const definitions = [
+    {
+      id: 'READING',
+      name: 'Reading',
+      type: 'NUMBER',
+      unit: 'MINUTES',
+      aggregation: 'SUM',
+      target: 20,
+      minimum: 0,
+      maximum: 1440
+    },
+    {
+      id: 'FOCUS',
+      name: 'Focused work',
+      type: 'NUMBER',
+      unit: 'MINUTES',
+      aggregation: 'SUM',
+      target: 60,
+      minimum: 0,
+      maximum: 1440
+    },
+    {
+      id: 'STEPS',
+      name: 'Movement',
+      type: 'NUMBER',
+      unit: 'STEPS',
+      aggregation: 'LATEST',
+      target: 8000,
+      minimum: 0,
+      maximum: 200000
+    },
+    {
+      id: 'REFLECTION',
+      name: 'Reflection',
+      type: 'TEXT',
+      unit: 'TEXT',
+      aggregation: 'LATEST',
+      target: null,
+      minimum: 0,
+      maximum: 2000
+    }
+  ].map((a) => ({
+    ...a,
+    type: a.type === 'TEXT' ? 'TEXT' : 'NUMBER',
+    aggregation: a.aggregation === 'SUM' ? 'SUM' : 'LATEST',
+    value: null,
+    count: 0,
+    quick: a.type !== 'TEXT',
+    ai: true,
+    options: [],
+    days: '1,2,3,4,5,6,7',
+    aliases: '',
+    dimension: ''
+  }));
+  /** @type {Array<Snapshot['events'][number]&{date:string}>} */ const events = [];
+  /** @type {Map<string,string>} */ const voided = new Map();
+  for (let i = 0; i < 90; i++) {
+    if (i % 6 === 3) continue;
+    for (const [activity, value] of [
+      ['READING', 10 + ((i * 7) % 40)],
+      ['FOCUS', 20 + ((i * 11) % 70)],
+      ['STEPS', 3000 + ((i * 743) % 7000)]
+    ]) {
+      if (typeof activity !== 'string' || typeof value !== 'number') continue;
+      const d = definitions.find((a) => a.id === activity);
+      if (d)
+        events.push({
+          id: demoId(),
+          activity,
+          date: shift(today, -i),
+          value,
+          unit: d.unit,
+          source: 'FICTIONAL'
+        });
+    }
+  }
+  /** @type {Snapshot['tasks']} */ const tasks = [
+    {
+      id: 'demo-task-001',
+      title: 'Make progress on one learning goal',
+      date: today,
+      status: 'OPEN',
+      priority: 'P1',
+      revision: '1'
+    },
+    {
+      id: 'demo-task-002',
+      title: 'Plan a quiet family evening',
+      date: today,
+      status: 'OPEN',
+      priority: 'P2',
+      revision: '1'
+    }
+  ];
+  /** @type {Map<string,{signature:string,id:string}>} */ const keys = new Map();
+  /** @type {Map<string,Operation>} */ const proposals = new Map();
+  let revision = 1;
+  const demoDraft = {
+    id: 'demo-gemini-001',
+    activity: 'READING',
+    date: today,
+    value: 15,
+    notes: 'Fictional entry',
+    evidence: 'Example explicit owner report: read for 15 minutes.',
+    revision: 'demo-draft-revision-1'
+  };
+  let draftAccepted = false;
+  /** @param {Snapshot['activities'][number]} a @param {string} day */
+  function aggregate(a, day) {
+    const rows = events.filter((e) => e.activity === a.id && e.date === day && !voided.has(e.id));
+    const numbers = rows.flatMap((r) => (typeof r.value === 'number' ? [r.value] : []));
+    return {
+      count: rows.length,
+      value:
+        rows.length === 0
+          ? null
+          : a.aggregation === 'SUM'
+            ? numbers.reduce((x, y) => x + y, 0)
+            : (rows.at(-1)?.value ?? null)
+    };
+  }
+  /** @param {Capture} input */
+  function append(input) {
+    const a = definitions.find((x) => x.id === input.activityId);
+    if (!a || input.date > today) throw new Fault('INVALID');
+    if (
+      (a.type === 'NUMBER' &&
+        (typeof input.value !== 'number' || input.value < a.minimum || input.value > a.maximum)) ||
+      (a.type === 'TEXT' && (typeof input.value !== 'string' || !input.value.trim()))
+    )
+      throw new Fault('INVALID');
+    const signature = JSON.stringify(input),
+      key = 'capture:' + input.requestId,
+      prior = keys.get(key);
+    if (prior) {
+      if (prior.signature !== signature) throw new Fault('CONFLICT');
+      return { id: prior.id, duplicate: true };
+    }
+    const id = demoId();
+    events.push({
+      id,
+      activity: a.id,
+      date: input.date,
+      value: input.value,
+      unit: a.unit,
+      source: 'DEMO_SESSION'
+    });
+    keys.set(key, { signature, id });
+    return { id, duplicate: false };
+  }
+  /** @param {Task} input */
+  function create(input) {
+    if (!input.title.trim()) throw new Fault('INVALID');
+    const signature = JSON.stringify(input),
+      key = 'task:' + input.requestId,
+      prior = keys.get(key);
+    if (prior) {
+      if (prior.signature !== signature) throw new Fault('CONFLICT');
+      return { id: prior.id, duplicate: true };
+    }
+    const id = demoId();
+    tasks.push({
+      id,
+      title: input.title,
+      date: input.date,
+      status: 'OPEN',
+      priority: 'P2',
+      revision: String(++revision)
+    });
+    keys.set(key, { id, signature });
+    return { id, duplicate: false };
+  }
+  const app = createApplication({
+    guard: { authorize() {}, consume() {}, id: demoId, now: () => Date.now(), log() {} },
+    today: {
+      readDay(day) {
+        const selected = day || today;
+        return {
+          mode: 'demo',
+          day: selected,
+          today,
+          intention: 'Make room for what matters.',
+          writesEnabled: true,
+          tasksEnabled: true,
+          ai: true,
+          activities: definitions.map((a) => ({ ...a, ...aggregate(a, selected) })),
+          tasks: tasks.filter((t) => t.status === 'OPEN' || t.date === selected),
+          events: events
+            .filter((e) => e.date === selected && !voided.has(e.id))
+            .slice(-80)
+            .reverse()
+            .map(({ date, ...e }) => e)
+        };
+      }
+    },
+    capture: {
+      append,
+      voidObservation(input) {
+        if (!input.reason.trim() || !events.some((e) => e.id === input.id))
+          throw new Fault('INVALID');
+        const prior = voided.get(input.id);
+        if (prior && prior !== input.reason) throw new Fault('CONFLICT');
+        voided.set(input.id, input.reason);
+        return { id: input.id, duplicate: !!prior };
+      }
+    },
+    commitments: {
+      create,
+      setStatus(input) {
+        const t = tasks.find((x) => x.id === input.id);
+        if (!t) throw new Fault('INVALID');
+        if (t.status === input.status) return { duplicate: true };
+        if (t.revision !== input.expectedRevision) throw new Fault('CONFLICT');
+        t.status = input.status;
+        t.revision = String(++revision);
+        return { duplicate: false };
+      }
+    },
+    observatory: {
+      read(input) {
+        const a = definitions.find((x) => x.id === input.activityId && x.type === 'NUMBER');
+        if (!a || input.end > today) throw new Fault('INVALID');
+        return {
+          activityId: a.id,
+          unit: a.unit,
+          aggregation: a.aggregation,
+          points: Array.from({ length: input.days }, (_, i) => {
+            const date = shift(input.end, i - input.days + 1),
+              v = aggregate(a, date);
+            return { date, value: typeof v.value === 'number' ? v.value : null, count: v.count };
+          })
+        };
+      }
+    },
+    intelligence: {
+      propose(input) {
+        /** @type {Operation[]} */
+        const operations = [];
+        const reading = input.text.trim().match(/^read\s+(\d+(?:\.\d+)?)\s+minutes?$/i),
+          task = input.text.trim().match(/^task:\s*(.{1,240})$/i);
+        if (reading && Number(reading[1]) <= 1440 && input.day <= today)
+          operations.push({
+            action: 'log',
+            id: demoId(),
+            activity: 'READING',
+            value: Number(reading[1]),
+            date: input.day,
+            notes: ''
+          });
+        else if (task)
+          operations.push({ action: 'task', id: demoId(), title: task[1], date: input.day });
+        for (const op of operations) proposals.set(op.id, op);
+        return {
+          message: operations.length
+            ? 'Fictional local rule. Review before saving.'
+            : 'Try “read 20 minutes” or “task: water the plants”.',
+          operations
+        };
+      },
+      confirm(ids) {
+        return {
+          results: ids.map((id) => {
+            const op = proposals.get(id);
+            if (!op) return { id, ok: false, receipt: null, code: 'EXPIRED' };
+            try {
+              const receipt =
+                op.action === 'log'
+                  ? append({
+                      requestId: id,
+                      activityId: op.activity,
+                      date: op.date,
+                      value: op.value,
+                      notes: op.notes
+                    })
+                  : create({ requestId: id, title: op.title, date: op.date });
+              return { id, ok: true, receipt, code: null };
+            } catch (_) {
+              return { id, ok: false, receipt: null, code: 'REJECTED' };
+            }
+          })
+        };
+      }
+    },
+    inbox: {
+      reconcile() {
+        throw new Fault('FORBIDDEN');
+      },
+      listGemini() {
+        return {
+          enabled: true,
+          drafts: draftAccepted ? [] : [demoDraft],
+          invalid: 0,
+          accepted: draftAccepted ? 1 : 0
+        };
+      },
+      approveGemini(input) {
+        if (input.id !== demoDraft.id || input.revision !== demoDraft.revision)
+          throw new Fault('CONFLICT');
+        const receipt = append({
+          requestId: 'GEMINI:' + demoDraft.id,
+          activityId: demoDraft.activity,
+          date: demoDraft.date,
+          value: demoDraft.value,
+          notes: demoDraft.notes
+        });
+        draftAccepted = true;
+        return receipt;
+      }
+    }
+  });
+  return async (raw) => app(raw);
+}
+function startPreview() {
+  mount(previewTransport());
+}
 
 return Object.freeze({previewTransport,startPreview});
 });
