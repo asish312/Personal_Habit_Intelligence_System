@@ -31,6 +31,9 @@ set("GEMINI_ENABLED",true);set("AI_CAPTURE_ENABLED",true);props.GEMINI_API_KEY="
 cache.set('proposal:task-proposal-1',JSON.stringify({id:'task-proposal-1',action:'task',title:'Batch commitment',date:'2026-12-13'}));
 const receipt=app.confirmOperations(['task-proposal-1','missing-proposal']);assert.equal(receipt.results[0].ok,true);assert.equal(receipt.results[1].ok,false);
 assert.equal(app.confirmOperations(['task-proposal-1']).results[0].receipt.duplicate,true);
+cache.delete('proposal:task-proposal-1');assert.equal(app.confirmOperations(['task-proposal-1']).results[0].receipt.duplicate,true);
+assert.equal(app.setTaskStatus(task.id,'OPEN').duplicate,true);
+config.push(['MAX_MUTATIONS_PER_MINUTE',1]);assert.throws(()=>app.saveTask({id:'quota-test-01',title:'Blocked'}));config.pop();
 assert.throws(()=>app.confirmOperations(['task-proposal-1','task-proposal-1']));
 assert.throws(()=>app.confirmOperations([]));set("AI_CAPTURE_ENABLED",false);assert.throws(()=>app.confirmOperations(['task-proposal-1']));
 active="other@example.test";assert.throws(()=>app.getState());

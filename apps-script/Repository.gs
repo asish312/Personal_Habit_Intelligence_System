@@ -7,6 +7,23 @@ function patch_(t,row,obj){for(const [k,v] of Object.entries(obj)){const i=t.h.i
 function context_(){const db=db_();const cfg=Object.fromEntries(table_(db,'Control_Center',['config_key','config_value']).rows.filter(r=>r.config_key).map(r=>[r.config_key,r.config_value]));const tz=String(cfg.TIME_ZONE||db.getSpreadsheetTimeZone());const today=Utilities.formatDate(new Date(),tz,'yyyy-MM-dd');return {db,cfg,tz,today,activities:yActivities_(table_(db,'Activity_Config',['activity_id','activity_name','input_type','aggregation_rule']).rows,cfg)};}
 function date_(v,tz){if(v instanceof Date)return Utilities.formatDate(v,tz,'yyyy-MM-dd');if(typeof v==='number')return new Date(Date.UTC(1899,11,30)+v*86400000).toISOString().slice(0,10);return String(v).slice(0,10);}
 function writeEnabled_(c){if(c.cfg.YUTORI_CONTRACT!=='0.2-staging'||!yBool_(c.cfg.SYSTEM_ENABLED)||yBool_(c.cfg.DRY_RUN_MODE))throw Error('Writes disabled by Control_Center.');}
-function locked_(fn){const l=LockService.getScriptLock();l.waitLock(15000);try{return fn();}finally{l.releaseLock();}}
+/** Owner authorization precedes lock acquisition. No payload or identity in logs. */
+function locked_(fn){owner_();const l=LockService.getScriptLock();l.waitLock(15000);try{return fn();}finally{l.releaseLock();}}
+/** Caller holds the script lock. Fixed-size owner-only quota record, no per-day key growth. */
+function mutationBudget_(c,cost=1){
+  const limit=c.cfg.MAX_MUTATIONS_PER_MINUTE==null||c.cfg.MAX_MUTATIONS_PER_MINUTE===''?60:Number(c.cfg.MAX_MUTATIONS_PER_MINUTE);
+  if(!Number.isInteger(limit)||limit<1||limit>600||!Number.isInteger(cost)||cost<1)throw Error('Invalid mutation quota.');
+  const p=owner_(),key='YUTORI_MUTATION_WINDOW',window=Math.floor(Date.now()/60000),raw=p.getProperty(key);
+  let prev=null;if(raw){try{prev=JSON.parse(raw);}catch(_){throw Error('Mutation quota unavailable.');}if(!prev||!Number.isInteger(prev.window)||!Number.isInteger(prev.count)||prev.count<0)throw Error('Mutation quota unavailable.');}
+  const count=prev&&prev.window>=window?prev.count:0;
+  if(count+cost>limit)throw Error('Mutation rate limit reached. Retry after the current minute.');
+  p.setProperty(key,JSON.stringify({window:Math.max(window,prev?prev.window:window),count:count+cost}));
+}
+/** Keep observability useful without leaking personal data, arguments, tokens or provider output. */
+function mutation_(operation,fn,cost=1){
+  const start=Date.now();let outcome='rejected';
+  try{const value=locked_(()=>{const c=context_();writeEnabled_(c);mutationBudget_(c,cost);return fn(c);});outcome='accepted';return value;}
+  finally{console.log(JSON.stringify({event:'yutori.mutation',operation,outcome,durationMs:Math.max(0,Date.now()-start)}));}
+}
 function eventTable_(c){return table_(c.db,'Raw_Events',['event_id','idempotency_key','local_date','event_type','activity_id','value_number','value_text','quality_status','payload_json','source','unit']);}
 function taskTable_(c){return table_(c.db,'Commitments',['task_id','local_date','title','status','source','updated_at']);}
