@@ -22,7 +22,7 @@ function policy(from,to){
     if(b[0]!=='frontend')return false;
     const x=layers.indexOf(a[1]),y=layers.indexOf(b[1]);
     if(x<0||y<0)return false;
-    if(x===y)return a[2]===b[2]||a[1]==='app';
+    if(x===y)return a[2]===b[2]||a[1]==='app'||a[1]==='shared'&&b.at(-1)==='index.mjs';
     return y<x&&b.at(-1)==='index.mjs';
   }
   return a[0]==='preview'&&['contracts','backend','frontend','preview'].includes(b[0]);

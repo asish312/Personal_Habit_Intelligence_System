@@ -38,7 +38,9 @@ export function previewTransport(today=localDay()){
   today:{readDay(day){const selected=day||today;return {mode:'demo',day:selected,today,intention:'Make room for what matters.',writesEnabled:true,tasksEnabled:true,ai:true,activities:definitions.map(a=>({...a,...aggregate(a,selected)})),tasks:tasks.filter(t=>t.status==='OPEN'||t.date===selected),events:events.filter(e=>e.date===selected).slice(-80).reverse().map(({date,...e})=>e)};}},
   capture:{append},commitments:{create,setStatus(input){const t=tasks.find(x=>x.id===input.id);if(!t)throw new Fault('INVALID');if(t.status===input.status)return {duplicate:true};if(t.revision!==input.expectedRevision)throw new Fault('CONFLICT');t.status=input.status;t.revision=String(++revision);return {duplicate:false};}},
   observatory:{read(input){const a=definitions.find(x=>x.id===input.activityId&&x.type==='NUMBER');if(!a||input.end>today)throw new Fault('INVALID');return {activityId:a.id,unit:a.unit,aggregation:a.aggregation,points:Array.from({length:input.days},(_,i)=>{const date=shift(input.end,i-input.days+1),v=aggregate(a,date);return {date,value:typeof v.value==='number'?v.value:null,count:v.count};})};}},
-  intelligence:{propose(input){/** @type {Operation[]} */const operations=[];const reading=input.text.trim().match(/^read\s+(\d+(?:\.\d+)?)\s+minutes?$/i),task=input.text.trim().match(/^task:\s*(.{1,240})$/i);
+  intelligence:{propose(input){
+   /** @type {Operation[]} */
+   const operations=[];const reading=input.text.trim().match(/^read\s+(\d+(?:\.\d+)?)\s+minutes?$/i),task=input.text.trim().match(/^task:\s*(.{1,240})$/i);
    if(reading&&Number(reading[1])<=1440&&input.day<=today)operations.push({action:'log',id:demoId(),activity:'READING',value:Number(reading[1]),date:input.day,notes:''});
    else if(task)operations.push({action:'task',id:demoId(),title:task[1],date:input.day});
    for(const op of operations)proposals.set(op.id,op);return {message:operations.length?'Fictional local rule. Review before saving.':'Try “read 20 minutes” or “task: water the plants”.',operations};},

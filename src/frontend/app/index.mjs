@@ -67,7 +67,7 @@ export function mount(transport,launchView=async()=> ''){
   if(!s){mode.textContent='Waiting for data';main.replaceChildren(el('section',state.error||'Opening your space…','panel'));return;}
   scope.value=s.day;mode.textContent=s.mode==='demo'?'FICTIONAL · SESSION ONLY':'PRIVATE · STAGING';
   const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));});
-  if(!ready){for(const b of view.querySelectorAll('button,input,select,textarea'))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
+  if(!ready){for(const b of Array.from(view.querySelectorAll('button,input,select,textarea')))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
   main.replaceChildren(...(state.phase==='stale'||state.phase==='loading'?[el('p',state.phase==='stale'?'Previous snapshot · refresh required':'Refreshing evidence…','notice')]:[]),view);
  }
  store.subscribe(render);render();void store.load(null).then(async ready=>{if(!ready)return;let view='';try{view=await launchView();}catch(_){}if(sheet.dialog.open||mutating)return;if(view==='quick-add')quickAdd();else if(view==='observatory')navigate('rhythm');});

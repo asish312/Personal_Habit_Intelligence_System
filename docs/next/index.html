@@ -335,7 +335,9 @@ function createDialog(){
  const dialog=el('dialog');const viewport=window.visualViewport;function resize(){if(!viewport)return;document.documentElement.style.setProperty('--visual-height',viewport.height+'px');document.documentElement.style.setProperty('--keyboard-inset',Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px');}viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',resize);resize();dialog.setAttribute('aria-labelledby','sheet-title');
  const header=el('header','','dialog-head'),title=el('h2');title.id='sheet-title';
  const body=el('div','','dialog-body'),status=el('p','','feedback');status.setAttribute('role','status');
- let busy=false;/** @type {HTMLElement|null} */let origin=null;
+ let busy=false;
+ /** @type {HTMLElement|null} */
+ let origin=null;
  const close=button('Close',()=>{if(!busy)dialog.close();});
  header.append(title,close);dialog.append(header,body,status);document.body.append(dialog);
  dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
@@ -478,7 +480,7 @@ function mount(transport,launchView=async()=> ''){
   if(!s){mode.textContent='Waiting for data';main.replaceChildren(el('section',state.error||'Opening your space…','panel'));return;}
   scope.value=s.day;mode.textContent=s.mode==='demo'?'FICTIONAL · SESSION ONLY':'PRIVATE · STAGING';
   const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));});
-  if(!ready){for(const b of view.querySelectorAll('button,input,select,textarea'))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
+  if(!ready){for(const b of Array.from(view.querySelectorAll('button,input,select,textarea')))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
   main.replaceChildren(...(state.phase==='stale'||state.phase==='loading'?[el('p',state.phase==='stale'?'Previous snapshot · refresh required':'Refreshing evidence…','notice')]:[]),view);
  }
  store.subscribe(render);render();void store.load(null).then(async ready=>{if(!ready)return;let view='';try{view=await launchView();}catch(_){}if(sheet.dialog.open||mutating)return;if(view==='quick-add')quickAdd();else if(view==='observatory')navigate('rhythm');});
@@ -884,7 +886,9 @@ function previewTransport(today=localDay()){
   today:{readDay(day){const selected=day||today;return {mode:'demo',day:selected,today,intention:'Make room for what matters.',writesEnabled:true,tasksEnabled:true,ai:true,activities:definitions.map(a=>({...a,...aggregate(a,selected)})),tasks:tasks.filter(t=>t.status==='OPEN'||t.date===selected),events:events.filter(e=>e.date===selected).slice(-80).reverse().map(({date,...e})=>e)};}},
   capture:{append},commitments:{create,setStatus(input){const t=tasks.find(x=>x.id===input.id);if(!t)throw new Fault('INVALID');if(t.status===input.status)return {duplicate:true};if(t.revision!==input.expectedRevision)throw new Fault('CONFLICT');t.status=input.status;t.revision=String(++revision);return {duplicate:false};}},
   observatory:{read(input){const a=definitions.find(x=>x.id===input.activityId&&x.type==='NUMBER');if(!a||input.end>today)throw new Fault('INVALID');return {activityId:a.id,unit:a.unit,aggregation:a.aggregation,points:Array.from({length:input.days},(_,i)=>{const date=shift(input.end,i-input.days+1),v=aggregate(a,date);return {date,value:typeof v.value==='number'?v.value:null,count:v.count};})};}},
-  intelligence:{propose(input){/** @type {Operation[]} */const operations=[];const reading=input.text.trim().match(/^read\s+(\d+(?:\.\d+)?)\s+minutes?$/i),task=input.text.trim().match(/^task:\s*(.{1,240})$/i);
+  intelligence:{propose(input){
+   /** @type {Operation[]} */
+   const operations=[];const reading=input.text.trim().match(/^read\s+(\d+(?:\.\d+)?)\s+minutes?$/i),task=input.text.trim().match(/^task:\s*(.{1,240})$/i);
    if(reading&&Number(reading[1])<=1440&&input.day<=today)operations.push({action:'log',id:demoId(),activity:'READING',value:Number(reading[1]),date:input.day,notes:''});
    else if(task)operations.push({action:'task',id:demoId(),title:task[1],date:input.day});
    for(const op of operations)proposals.set(op.id,op);return {message:operations.length?'Fictional local rule. Review before saving.':'Try “read 20 minutes” or “task: water the plants”.',operations};},

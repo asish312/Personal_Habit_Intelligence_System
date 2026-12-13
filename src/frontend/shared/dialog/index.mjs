@@ -3,7 +3,9 @@ export function createDialog(){
  const dialog=el('dialog');const viewport=window.visualViewport;function resize(){if(!viewport)return;document.documentElement.style.setProperty('--visual-height',viewport.height+'px');document.documentElement.style.setProperty('--keyboard-inset',Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px');}viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',resize);resize();dialog.setAttribute('aria-labelledby','sheet-title');
  const header=el('header','','dialog-head'),title=el('h2');title.id='sheet-title';
  const body=el('div','','dialog-body'),status=el('p','','feedback');status.setAttribute('role','status');
- let busy=false;/** @type {HTMLElement|null} */let origin=null;
+ let busy=false;
+ /** @type {HTMLElement|null} */
+ let origin=null;
  const close=button('Close',()=>{if(!busy)dialog.close();});
  header.append(title,close);dialog.append(header,body,status);document.body.append(dialog);
  dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
