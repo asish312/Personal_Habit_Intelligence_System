@@ -13,7 +13,8 @@ import { lifePage } from '../pages/life/index.mjs';
 import { rhythmPage } from '../pages/rhythm/index.mjs';
 import { journalPage } from '../pages/journal/index.mjs';
 import { settingsPage } from '../pages/settings/index.mjs';
-const routes=[{id:'today',label:'Today'},{id:'life',label:'Life Desk'},{id:'rhythm',label:'Observatory'},{id:'journal',label:'Journal'},{id:'settings',label:'Settings'}];
+import { destinations,renderNav,dateRibbon } from '../widgets/navigation/index.mjs';
+const routes=destinations;
 /** @param {import('../shared/api/index.mjs').Transport} transport @param {()=>Promise<string>} [launchView] */
 export function mount(transport,launchView=async()=> ''){
  const client=createClient(transport),store=createDayStore(client),sheet=createDialog();
@@ -22,12 +23,12 @@ export function mount(transport,launchView=async()=> ''){
  const root=document.getElementById('app');if(!root)throw Error('Missing app root');
  const top=el('header','','top'),brand=el('div','','brand'),mode=el('small','Connecting…'),main=el('main'),nav=el('nav'),feedback=el('p','','feedback'),scope=el('input');
  feedback.setAttribute('role','status');nav.setAttribute('aria-label','Main navigation');scope.type='date';scope.setAttribute('aria-label','Selected date');
- brand.append(el('strong','YUTORI'),mode);
+ const identity=el('div','','brand-identity');identity.append(el('strong','YUTORI'),el('span','Make room for life.','tagline'));brand.append(el('span','◒','brand-mark'),identity,mode);
  const find=button('Find / Ask',openWorkspace),refresh=button('↻',()=>{if(!mutating)void store.load(store.get().requestedDay);});refresh.setAttribute('aria-label','Refresh');find.dataset.find='';
  const actions=el('div','','top-actions');actions.append(find,refresh);top.append(brand,actions);
- const scopebar=el('div','','scopebar');scopebar.append(el('span','Your time · your space','eyebrow'),scope);
+ const scopebar=el('div','','scopebar'),dateCaption=el('div','','scope-label'),ribbon=el('div','','date-shell');const reset=button('Today',()=>{if(!mutating)void store.load(null);});scopebar.append(dateCaption,scope,reset);
  const fab=button('+',quickAdd,'fab'),companion=button('✦',openAsk,'fab companion');fab.setAttribute('aria-label','Quick Add');companion.setAttribute('aria-label','Ask YUTORI');fab.hidden=true;companion.hidden=true;
- const floating=el('div','','floating');floating.append(companion,fab);root.append(top,scopebar,feedback,main,nav,floating);
+ const floating=el('div','','floating');floating.append(companion,fab);root.append(top,nav,scopebar,ribbon,feedback,main,floating);
  scope.addEventListener('change',()=>{if(!mutating&&scope.value)void store.load(scope.value);});
  /** @param {string} id */
  function navigate(id){if(mutating||!routes.some(r=>r.id===id))return;sheet.close();route=id;render();window.scrollTo(0,0);}
@@ -44,13 +45,14 @@ export function mount(transport,launchView=async()=> ''){
  /** @param {string} id */
  function capture(id){const s=snapshot(),a=s?.activities.find(x=>x.id===id);if(!s||!s.writesEnabled||s.day>s.today)return;if(!id){quickAdd();return;}if(!a)return;sheet.open(a.name,captureForm(a,s.day,s.today,draft=>mutate(()=>logActivity(client,draft))));}
  function task(){const s=snapshot();if(!s?.writesEnabled||!s.tasksEnabled)return;sheet.open('New commitment',commitmentForm(s.day,draft=>mutate(()=>createCommitment(client,draft))));}
- function openAsk(){const s=snapshot();if(!s||mutating)return;if(!s.ai||!s.writesEnabled){sheet.open('Ask YUTORI',el('p','Optional AI capture is off. Use local Find or manual capture.'));return;}
+ /** @param {string} [initial] */
+ function openAsk(initial=''){const s=snapshot();if(!s||mutating)return;if(!s.ai||!s.writesEnabled){sheet.open('Ask YUTORI',el('p','Optional AI capture is off. Use local Find or manual capture.'));return;}
   sheet.open('Ask YUTORI',askForm(async text=>{if(mutating)return;mutating=true;sheet.busy(true);
    try{const p=await prepareCapture(client,{text,day:s.day});/** @type {Set<string>} */const saved=new Set();/** @type {Map<string,string>} */const failures=new Map();sheet.busy(false);
     /** @param {string[]} ids */async function confirm(ids){await mutate(async()=>{const receipt=await approveCapture(client,ids);for(const r of receipt.results){if(r.ok){saved.add(r.id);failures.delete(r.id);}else failures.set(r.id,r.code==='EXPIRED'?'Expired: prepare a new proposal for this unsaved item.':'Not accepted. Review before retry.');}sheet.busy(false);sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));},false);}
     sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));
    }catch(error){sheet.message(friendlyError(error));}finally{mutating=false;sheet.busy(false);}
-  },s.mode));
+  },s.mode,initial));
  }
  /** @param {string} id */
  function correct(id){const s=snapshot(),event=s?.events.find(e=>e.id===id);if(!s?.writesEnabled||!event||mutating)return;const name=s.activities.find(a=>a.id===event.activity)?.name||event.activity;sheet.open('Correct observation',correctionForm(event,name,reason=>mutate(()=>client.call('capture.void',{id,reason}))));}
@@ -59,7 +61,7 @@ export function mount(transport,launchView=async()=> ''){
    const confirm=el('div','','results');confirm.append(el('h2',draft.activity+' · '+String(draft.value)),el('p','Date: '+draft.date),el('p','Evidence: '+draft.evidence,'reflection'),el('p','Confirm only if this actually happened.','sub'),button('Approve observation',()=>{void mutate(()=>client.call('inbox.gemini.approve',{id:draft.id,revision:draft.revision}));},'primary'),button('Back to drafts',()=>{void openGemini();}));sheet.open('Approve draft',confirm);
   },()=>{void openGemini();}));}catch(error){sheet.message(friendlyError(error));}finally{sheet.busy(false);}
  }
- function openWorkspace(){const s=snapshot();if(s&&!mutating)sheet.open('Find / Ask YUTORI',workspace(s,routes,navigate,capture,openAsk));}
+ function openWorkspace(){const s=snapshot();if(s&&!mutating)sheet.open('Find / Ask YUTORI',workspace(s,routes,navigate,capture,openAsk,task));}
  function quickAdd(){const s=snapshot();if(!s?.writesEnabled||mutating)return;const list=el('div','','results');
   if(s.tasksEnabled)list.append(button('New commitment',task,'result'));
   if(s.day<=s.today)for(const a of [...s.activities].sort((a,b)=>Number(b.quick)-Number(a.quick)||a.name.localeCompare(b.name)))list.append(button(a.name,()=>capture(a.id),'result'));
@@ -71,10 +73,10 @@ export function mount(transport,launchView=async()=> ''){
   scope.disabled=!ready;find.disabled=!ready;refresh.disabled=mutating;
   fab.hidden=!ready||!s?.writesEnabled||(!s.tasksEnabled&&!(s.day<=s.today&&s.activities.length));
   companion.hidden=!ready||!s?.ai||!s.writesEnabled||!prefs.companion;
-  nav.replaceChildren(...routes.map(r=>{const b=button(r.label,()=>navigate(r.id));b.disabled=mutating;b.setAttribute('aria-current',r.id===route?'page':'false');return b;}));
+  renderNav(nav,route,mutating,navigate);reset.disabled=!ready;
   if(!s){mode.textContent='Waiting for data';main.replaceChildren(el('section',state.error||'Opening your space…','panel'));return;}
-  scope.value=s.day;mode.textContent=s.mode==='demo'?'FICTIONAL · SESSION ONLY':'PRIVATE · STAGING';
-  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority,correct):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));},()=>{void openGemini();});
+  scope.value=s.day;mode.textContent=s.mode==='demo'?'DEMO · SESSION ONLY':'PRIVATE · '+(s.writesEnabled?'WRITES ON':'READ ONLY');dateCaption.replaceChildren(el('span',routes.find(r=>r.id===route)?.label||'Today','eyebrow'),el('strong',s.day===s.today?'Today':'Selected date'));ribbon.hidden=route==='settings';ribbon.replaceChildren(dateRibbon(s.day,s.today,ready,day=>{void store.load(day);}));
+  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority,correct,()=>navigate('rhythm')):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready,day=>{route='today';void store.load(day);}):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));},()=>{void openGemini();});
   if(!ready){for(const b of Array.from(view.querySelectorAll('button,input,select,textarea')))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
   main.replaceChildren(...(state.phase==='stale'||state.phase==='loading'?[el('p',state.phase==='stale'?'Previous snapshot · refresh required':'Refreshing evidence…','notice')]:[]),view);
  }

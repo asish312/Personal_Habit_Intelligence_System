@@ -13,7 +13,7 @@ export function createDialog(){
  return {
   dialog,body,status,
   /** @param {string} name @param {HTMLElement} content */
-  open(name,content){if(busy)return;if(!dialog.open)origin=document.activeElement instanceof HTMLElement?document.activeElement:null;title.textContent=name;body.replaceChildren(content);status.textContent='';if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});},
+  open(name,content){if(busy)return;if(!dialog.open)origin=document.activeElement instanceof HTMLElement?document.activeElement:null;title.textContent=name;body.replaceChildren(content);status.textContent='';if(!dialog.open)dialog.showModal();const first=content.querySelector('input[type=search]');if(first instanceof HTMLInputElement)first.focus({preventScroll:true});else close.focus({preventScroll:true});},
   close(){if(!busy&&dialog.open)dialog.close();},
   /** @param {boolean} value */
   busy(value){busy=value;close.disabled=value;dialog.setAttribute('aria-busy',String(value));},

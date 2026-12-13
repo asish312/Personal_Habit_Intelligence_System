@@ -14,6 +14,21 @@ dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);bo
 @media(max-width:650px){dialog{bottom:var(--keyboard-inset,0px);max-height:min(84dvh,calc(var(--visual-height,100dvh) - 12px))}}
 
 .record-value{color:var(--signal);font-size:17px;font-weight:520;white-space:pre-wrap;overflow-wrap:anywhere}.correction-value{font-size:18px;color:var(--accent);overflow-wrap:anywhere}.draft-card{box-shadow:none;padding:15px}.draft-card h2{color:var(--signal)}.draft-card .reflection{font-size:14px}.record.task>div{min-width:0}.record.task>button{flex:none}.results>.panel{min-width:0}
+
+/* Quiet Observatory design system: one visual language, responsive shell. */
+:root{--bg:#080b10;--panel:#101820;--line:#2a3642;--accent:#e6c99c;--signal:#8ce1c5;--surface:#151f2a;--nav-width:206px}
+body{background:radial-gradient(ellipse at 80% 0,#233249 0,transparent 42%),radial-gradient(ellipse at 0 55%,#16332c33,transparent 50%),var(--bg)}
+#app{max-width:1440px}.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand-identity{display:grid;gap:1px}.brand strong{font-size:22px;line-height:1.2}.brand-mark{display:grid;place-items:center;color:var(--accent);font-size:32px;line-height:1;width:40px;height:40px;border:1px solid var(--line);border-radius:15px;background:#ffffff08}.tagline{font-size:12px;color:var(--muted)}.brand small{border:1px solid var(--line);padding:5px 8px;border-radius:99px;color:var(--signal)}
+.top{padding:8px 0 14px;border-bottom:1px solid var(--line)}.scopebar{justify-content:flex-start}.scope-label{display:grid;gap:0;margin-right:auto}.scope-label strong{font-size:18px}.scopebar input{min-width:0;max-width:155px}
+.date-shell{margin-bottom:8px}.date-ribbon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.date-pill{display:grid;place-items:center;padding:7px 0;position:relative;border-color:transparent}.date-pill small{font-size:11px}.date-pill strong{font-size:17px}.date-pill[aria-pressed=true]{background:#e6c99c17;border-color:var(--accent);color:var(--accent)}.date-pill[data-today=true]::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--signal);position:absolute;bottom:3px}
+.panel{background:linear-gradient(145deg,#ffffff05,transparent 55%),var(--panel);box-shadow:0 8px 28px #0002}.brief{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 88% 4%,#37536180,transparent 66%),linear-gradient(145deg,#1a242e,#101820)}
+.brief::before{content:'';position:absolute;inset:-35% -10% auto auto;width:430px;height:430px;z-index:-1;border:1px solid #b6dbd219;border-radius:50%;box-shadow:0 0 0 40px #b6dbd20a,0 0 0 80px #b6dbd207;pointer-events:none}
+.brief-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}.brief-intro{display:grid;gap:10px}.hero-copy{color:var(--muted);font-size:14px}.coverage-orbit{width:142px;height:142px;display:grid;place-items:center;border:0;border-radius:50%;padding:9px;background:conic-gradient(var(--signal) var(--coverage),#ffffff12 0);box-shadow:0 0 35px #8ce1c51a}.orbit-center{width:100%;height:100%;border-radius:50%;background:var(--panel);display:grid;place-content:center;gap:2px}.orbit-center strong{font-size:25px;line-height:1.1}.orbit-center small{font-size:12px}.next-action{border-top:1px solid var(--line);padding-top:15px}.next-action button{border-color:var(--accent)}
+.metric{position:relative;gap:4px;padding:14px;background:linear-gradient(150deg,#ffffff06,transparent),#080e16;min-height:112px;align-content:center}.metric[data-recorded=true]{border-left:3px solid var(--signal)}.metric-label{font-size:13px;color:var(--muted)}.metric strong{font-variant-numeric:tabular-nums;line-height:1.3;font-size:22px}.metric[data-recorded=false] strong{font-size:16px;color:var(--muted)}.history-panel .record:last-child{border:0}.record.task{gap:12px}.record.task small{font-size:11px;color:var(--muted)}
+.nav-link{display:flex;align-items:center;justify-content:center;gap:9px}.nav-link svg{flex:none}.nav-link[aria-current=page] svg{filter:drop-shadow(0 0 7px #e6c99c55)}.evidence-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.evidence-day{min-height:44px;padding:5px;font-size:12px;color:var(--muted)}.evidence-day[data-observed=true]{color:var(--signal);background:#8ce1c515;border-color:#8ce1c559}.ask-result{border-color:#b4a4e775}.workspace{display:grid;gap:12px}.result{align-items:center}.result small{max-width:42%;overflow-wrap:anywhere;text-align:right;flex:0 1 auto}.feedback:empty{min-height:0}.feedback:not(:empty){padding:6px 0}button{transition:background .15s,border-color .15s,box-shadow .15s}button:active:not(:disabled){box-shadow:0 0 0 3px #8ce1c52a}.metric:hover:not(:disabled),.result:hover:not(:disabled){background:#8ce1c511}
+@media(min-width:1024px){#app{padding:22px 28px 100px calc(var(--nav-width) + 38px)}nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:var(--nav-width);flex-direction:column;justify-content:flex-start;align-items:stretch;padding:100px 12px 18px;background:#0b111a;border-top:0;border-right:1px solid var(--line);gap:8px}nav button{flex:0 0 auto;justify-content:flex-start;text-align:left;padding:12px;min-height:52px}nav::before{content:'YOUR SPACE';position:absolute;top:39px;left:25px;color:var(--muted);font-size:11px;letter-spacing:.18em}.floating{bottom:24px}.today-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.today-grid>.brief{grid-column:1/-1}.today-grid .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.today-grid .history-panel{max-height:620px;overflow:auto}.date-ribbon{max-width:560px}.evidence-map{grid-template-columns:repeat(14,minmax(0,1fr))}}
+@media(max-width:650px){.brand{gap:7px}.brand-mark{width:32px;height:32px;font-size:24px}.brand strong{font-size:16px}.brand small{font-size:9px;padding:3px 6px}.tagline{font-size:10px}.top{padding:4px 0 12px;align-items:flex-start}.top-actions{gap:4px}.top-actions button{font-size:12px;padding:7px 8px}.scopebar{margin:12px 0 8px}.scopebar input{font-size:13px;max-width:132px;padding:6px}.scopebar button{padding:7px}.date-ribbon{gap:3px}.date-pill{min-height:48px}.brief-overview{gap:12px}.coverage-orbit{width:100px;height:100px;padding:6px}.orbit-center strong{font-size:19px}.orbit-center small{font-size:10px}.brief h1{font-size:27px}.hero-copy{font-size:12px}.nav-link{flex-direction:column;gap:2px;min-height:52px}.nav-link svg{width:20px;height:20px}.floating{bottom:calc(86px + env(safe-area-inset-bottom))}.metric strong{font-size:20px}.evidence-day{padding:4px;font-size:11px}.brief{padding:17px}}
+@media(max-width:360px){.brand-mark{display:none}.brief h1{font-size:24px}.coverage-orbit{width:88px;height:88px}.brand small{font-size:8px}.scope-label strong{font-size:15px}}
 </style></head><body><div id="app"><noscript>YUTORI requires JavaScript.</noscript></div><script>// Generated from src/ by scripts/build-next.mjs. Do not edit.
 (function(){
 const factories=Object.create(null),modules=Object.create(null),active=new Set();
@@ -234,9 +249,9 @@ const { el,field,submitButton,button } = load("src/frontend/shared/ui/index.mjs"
 function prepareCapture(client,input){return client.call('intelligence.propose',input);}
 /** @param {import('../../shared/api/index.mjs').Client} client @param {string[]} ids */
 function approveCapture(client,ids){return client.call('intelligence.confirm',{ids});}
-/** @param {(text:string)=>Promise<void>} prepare @param {'demo'|'live'} mode */
-function askForm(prepare,mode){
- const form=el('form'),input=el('textarea'),save=submitButton('Prepare a proposal');input.required=true;input.rows=4;input.maxLength=2000;
+/** @param {(text:string)=>Promise<void>} prepare @param {'demo'|'live'} mode @param {string} [initial] */
+function askForm(prepare,mode,initial=''){
+ const form=el('form'),input=el('textarea'),save=submitButton('Prepare a proposal');input.required=true;input.rows=4;input.maxLength=2000;input.value=initial.slice(0,2000);
  form.append(el('p',mode==='demo'?'Fictional local rules only. Try “read 20 minutes” or “task: water the plants”. No external provider.':'Only the explicit text and approved activity definitions go to the configured provider. Do not enter secrets. No record is written before confirmation.','sub'),field('What would you like to record?',input),save);
  form.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled)return;save.disabled=true;try{await prepare(input.value);}finally{save.disabled=false;}});
  return form;
@@ -378,7 +393,7 @@ function createDialog(){
  return {
   dialog,body,status,
   /** @param {string} name @param {HTMLElement} content */
-  open(name,content){if(busy)return;if(!dialog.open)origin=document.activeElement instanceof HTMLElement?document.activeElement:null;title.textContent=name;body.replaceChildren(content);status.textContent='';if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});},
+  open(name,content){if(busy)return;if(!dialog.open)origin=document.activeElement instanceof HTMLElement?document.activeElement:null;title.textContent=name;body.replaceChildren(content);status.textContent='';if(!dialog.open)dialog.showModal();const first=content.querySelector('input[type=search]');if(first instanceof HTMLInputElement)first.focus({preventScroll:true});else close.focus({preventScroll:true});},
   close(){if(!busy&&dialog.open)dialog.close();},
   /** @param {boolean} value */
   busy(value){busy=value;close.disabled=value;dialog.setAttribute('aria-busy',String(value));},
@@ -401,6 +416,42 @@ function normalizePreferences(raw){
 
 
 return Object.freeze({normalizePreferences});
+});
+define("src/frontend/shared/presentation/index.mjs",function(load){
+/** Calendar arithmetic uses the selected ISO date, not device clock offsets. */
+/** @param {string} day @param {number} offset */
+function shiftDay(day,offset){
+ return new Date(Date.parse(day+'T00:00:00Z')+offset*86400000).toISOString().slice(0,10);
+}
+/** @param {string} day @param {Intl.DateTimeFormatOptions} options */
+function formatDay(day,options){
+ return new Intl.DateTimeFormat(undefined,{...options,timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
+}
+/** @param {string} unit */
+function unitLabel(unit){return ({MINUTES:'min',HOURS:'hr',LITRES:'L',STEPS:'steps',KG:'kg',COMPLETION:'',TEXT:'',STATUS:''})[/** @type {'MINUTES'|'HOURS'|'LITRES'|'STEPS'|'KG'|'COMPLETION'|'TEXT'|'STATUS'} */(unit)]??unit;}
+/** @param {string|number|null} value @param {string} unit */
+function formatValue(value,unit){
+ if(value===null||value==='')return 'Not recorded';
+ if(value==='COMPLETED')return 'Completed';if(value==='MISSED_CONFIRMED')return 'Confirmed missed';
+ if(typeof value!=='number')return value;
+ return value.toLocaleString(undefined,{maximumFractionDigits:2})+(unitLabel(unit)?' '+unitLabel(unit):'');
+}
+/** @param {import('../../../contracts/api.mjs').Snapshot['activities'][number]} activity @param {string} day */
+function applicable(activity,day){return !activity.days||activity.days.split(',').map(x=>x.trim()).includes(String(new Date(day+'T12:00:00Z').getUTCDay()||7));}
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot */
+function coverage(snapshot){
+ const configured=snapshot.activities.filter(a=>applicable(a,snapshot.day));
+ const observed=configured.filter(a=>a.value!==null&&a.value!=='');
+ return {configured:configured.length,observed:observed.length,ratio:configured.length?observed.length/configured.length:0};
+}
+/** @param {string} term @param {string} label @param {string} [aliases] */
+function searchRank(term,label,aliases=''){
+ const query=term.trim().toLowerCase(),name=label.toLowerCase(),extra=aliases.toLowerCase();
+ if(!query)return 1;if(name===query)return 5;if(name.startsWith(query))return 4;
+ if(name.includes(query))return 3;if(extra.includes(query))return 2;return 0;
+}
+
+return Object.freeze({shiftDay,formatDay,unitLabel,formatValue,applicable,coverage,searchRank});
 });
 define("src/frontend/shared/transport/index.mjs",function(load){
 /** @typedef {{withSuccessHandler:(fn:(result:unknown)=>void)=>GasRun,withFailureHandler:(fn:(error:unknown)=>void)=>GasRun,yutoriRpc:(request:unknown)=>void}} GasRun */
@@ -459,7 +510,8 @@ const { lifePage } = load("src/frontend/pages/life/index.mjs");
 const { rhythmPage } = load("src/frontend/pages/rhythm/index.mjs");
 const { journalPage } = load("src/frontend/pages/journal/index.mjs");
 const { settingsPage } = load("src/frontend/pages/settings/index.mjs");
-const routes=[{id:'today',label:'Today'},{id:'life',label:'Life Desk'},{id:'rhythm',label:'Observatory'},{id:'journal',label:'Journal'},{id:'settings',label:'Settings'}];
+const { destinations,renderNav,dateRibbon } = load("src/frontend/widgets/navigation/index.mjs");
+const routes=destinations;
 /** @param {import('../shared/api/index.mjs').Transport} transport @param {()=>Promise<string>} [launchView] */
 function mount(transport,launchView=async()=> ''){
  const client=createClient(transport),store=createDayStore(client),sheet=createDialog();
@@ -468,12 +520,12 @@ function mount(transport,launchView=async()=> ''){
  const root=document.getElementById('app');if(!root)throw Error('Missing app root');
  const top=el('header','','top'),brand=el('div','','brand'),mode=el('small','Connecting…'),main=el('main'),nav=el('nav'),feedback=el('p','','feedback'),scope=el('input');
  feedback.setAttribute('role','status');nav.setAttribute('aria-label','Main navigation');scope.type='date';scope.setAttribute('aria-label','Selected date');
- brand.append(el('strong','YUTORI'),mode);
+ const identity=el('div','','brand-identity');identity.append(el('strong','YUTORI'),el('span','Make room for life.','tagline'));brand.append(el('span','◒','brand-mark'),identity,mode);
  const find=button('Find / Ask',openWorkspace),refresh=button('↻',()=>{if(!mutating)void store.load(store.get().requestedDay);});refresh.setAttribute('aria-label','Refresh');find.dataset.find='';
  const actions=el('div','','top-actions');actions.append(find,refresh);top.append(brand,actions);
- const scopebar=el('div','','scopebar');scopebar.append(el('span','Your time · your space','eyebrow'),scope);
+ const scopebar=el('div','','scopebar'),dateCaption=el('div','','scope-label'),ribbon=el('div','','date-shell');const reset=button('Today',()=>{if(!mutating)void store.load(null);});scopebar.append(dateCaption,scope,reset);
  const fab=button('+',quickAdd,'fab'),companion=button('✦',openAsk,'fab companion');fab.setAttribute('aria-label','Quick Add');companion.setAttribute('aria-label','Ask YUTORI');fab.hidden=true;companion.hidden=true;
- const floating=el('div','','floating');floating.append(companion,fab);root.append(top,scopebar,feedback,main,nav,floating);
+ const floating=el('div','','floating');floating.append(companion,fab);root.append(top,nav,scopebar,ribbon,feedback,main,floating);
  scope.addEventListener('change',()=>{if(!mutating&&scope.value)void store.load(scope.value);});
  /** @param {string} id */
  function navigate(id){if(mutating||!routes.some(r=>r.id===id))return;sheet.close();route=id;render();window.scrollTo(0,0);}
@@ -490,13 +542,14 @@ function mount(transport,launchView=async()=> ''){
  /** @param {string} id */
  function capture(id){const s=snapshot(),a=s?.activities.find(x=>x.id===id);if(!s||!s.writesEnabled||s.day>s.today)return;if(!id){quickAdd();return;}if(!a)return;sheet.open(a.name,captureForm(a,s.day,s.today,draft=>mutate(()=>logActivity(client,draft))));}
  function task(){const s=snapshot();if(!s?.writesEnabled||!s.tasksEnabled)return;sheet.open('New commitment',commitmentForm(s.day,draft=>mutate(()=>createCommitment(client,draft))));}
- function openAsk(){const s=snapshot();if(!s||mutating)return;if(!s.ai||!s.writesEnabled){sheet.open('Ask YUTORI',el('p','Optional AI capture is off. Use local Find or manual capture.'));return;}
+ /** @param {string} [initial] */
+ function openAsk(initial=''){const s=snapshot();if(!s||mutating)return;if(!s.ai||!s.writesEnabled){sheet.open('Ask YUTORI',el('p','Optional AI capture is off. Use local Find or manual capture.'));return;}
   sheet.open('Ask YUTORI',askForm(async text=>{if(mutating)return;mutating=true;sheet.busy(true);
    try{const p=await prepareCapture(client,{text,day:s.day});/** @type {Set<string>} */const saved=new Set();/** @type {Map<string,string>} */const failures=new Map();sheet.busy(false);
     /** @param {string[]} ids */async function confirm(ids){await mutate(async()=>{const receipt=await approveCapture(client,ids);for(const r of receipt.results){if(r.ok){saved.add(r.id);failures.delete(r.id);}else failures.set(r.id,r.code==='EXPIRED'?'Expired: prepare a new proposal for this unsaved item.':'Not accepted. Review before retry.');}sheet.busy(false);sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));},false);}
     sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));
    }catch(error){sheet.message(friendlyError(error));}finally{mutating=false;sheet.busy(false);}
-  },s.mode));
+  },s.mode,initial));
  }
  /** @param {string} id */
  function correct(id){const s=snapshot(),event=s?.events.find(e=>e.id===id);if(!s?.writesEnabled||!event||mutating)return;const name=s.activities.find(a=>a.id===event.activity)?.name||event.activity;sheet.open('Correct observation',correctionForm(event,name,reason=>mutate(()=>client.call('capture.void',{id,reason}))));}
@@ -505,7 +558,7 @@ function mount(transport,launchView=async()=> ''){
    const confirm=el('div','','results');confirm.append(el('h2',draft.activity+' · '+String(draft.value)),el('p','Date: '+draft.date),el('p','Evidence: '+draft.evidence,'reflection'),el('p','Confirm only if this actually happened.','sub'),button('Approve observation',()=>{void mutate(()=>client.call('inbox.gemini.approve',{id:draft.id,revision:draft.revision}));},'primary'),button('Back to drafts',()=>{void openGemini();}));sheet.open('Approve draft',confirm);
   },()=>{void openGemini();}));}catch(error){sheet.message(friendlyError(error));}finally{sheet.busy(false);}
  }
- function openWorkspace(){const s=snapshot();if(s&&!mutating)sheet.open('Find / Ask YUTORI',workspace(s,routes,navigate,capture,openAsk));}
+ function openWorkspace(){const s=snapshot();if(s&&!mutating)sheet.open('Find / Ask YUTORI',workspace(s,routes,navigate,capture,openAsk,task));}
  function quickAdd(){const s=snapshot();if(!s?.writesEnabled||mutating)return;const list=el('div','','results');
   if(s.tasksEnabled)list.append(button('New commitment',task,'result'));
   if(s.day<=s.today)for(const a of [...s.activities].sort((a,b)=>Number(b.quick)-Number(a.quick)||a.name.localeCompare(b.name)))list.append(button(a.name,()=>capture(a.id),'result'));
@@ -517,10 +570,10 @@ function mount(transport,launchView=async()=> ''){
   scope.disabled=!ready;find.disabled=!ready;refresh.disabled=mutating;
   fab.hidden=!ready||!s?.writesEnabled||(!s.tasksEnabled&&!(s.day<=s.today&&s.activities.length));
   companion.hidden=!ready||!s?.ai||!s.writesEnabled||!prefs.companion;
-  nav.replaceChildren(...routes.map(r=>{const b=button(r.label,()=>navigate(r.id));b.disabled=mutating;b.setAttribute('aria-current',r.id===route?'page':'false');return b;}));
+  renderNav(nav,route,mutating,navigate);reset.disabled=!ready;
   if(!s){mode.textContent='Waiting for data';main.replaceChildren(el('section',state.error||'Opening your space…','panel'));return;}
-  scope.value=s.day;mode.textContent=s.mode==='demo'?'FICTIONAL · SESSION ONLY':'PRIVATE · STAGING';
-  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority,correct):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));},()=>{void openGemini();});
+  scope.value=s.day;mode.textContent=s.mode==='demo'?'DEMO · SESSION ONLY':'PRIVATE · '+(s.writesEnabled?'WRITES ON':'READ ONLY');dateCaption.replaceChildren(el('span',routes.find(r=>r.id===route)?.label||'Today','eyebrow'),el('strong',s.day===s.today?'Today':'Selected date'));ribbon.hidden=route==='settings';ribbon.replaceChildren(dateRibbon(s.day,s.today,ready,day=>{void store.load(day);}));
+  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority,correct,()=>navigate('rhythm')):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready,day=>{route='today';void store.load(day);}):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));},()=>{void openGemini();});
   if(!ready){for(const b of Array.from(view.querySelectorAll('button,input,select,textarea')))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
   main.replaceChildren(...(state.phase==='stale'||state.phase==='loading'?[el('p',state.phase==='stale'?'Previous snapshot · refresh required':'Refreshing evidence…','notice')]:[]),view);
  }
@@ -582,10 +635,10 @@ function lifePage(snapshot,add,toggle){
 return Object.freeze({lifePage});
 });
 define("src/frontend/pages/rhythm/index.mjs",function(load){
-const { el,field } = load("src/frontend/shared/ui/index.mjs");
+const { el,field,button } = load("src/frontend/shared/ui/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Output<'observatory.get'>} Series */
-/** @param {Series} data */
-function chart(data){
+/** @param {Series} data @param {(day:string)=>void} openDay */
+function chart(data,openDay){
  const wrap=el('div','','chart'),values=data.points.flatMap(p=>p.value===null?[]:[p.value]);
  if(!values.length){wrap.append(el('p','No recorded values in this range.'));return wrap;}
  const low=Math.min(...values),high=Math.max(...values),span=high-low||1;
@@ -602,6 +655,7 @@ function chart(data){
  const stats=el('div','','signal-strip');
  for(const [label,value] of [['Coverage',data.observedDays+' / '+data.points.length],['Observed mean',data.mean===null?'—':data.mean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit],['Range',data.minimum===null?'—':data.minimum+' – '+data.maximum]]){const item=el('div');item.append(el('strong',value),el('small',label));stats.append(item);}
  wrap.append(stats);
+ const map=el('div','','evidence-map');map.setAttribute('aria-label','Recorded date coverage');for(const point of data.points){const day=button(point.date.slice(-2),()=>openDay(point.date),'evidence-day');day.dataset.observed=String(point.value!==null);day.title=point.date+' · '+(point.value===null?'Not recorded':String(point.value)+' '+data.unit);day.setAttribute('aria-label',day.title);map.append(day);}wrap.append(el('h2','Evidence calendar'),el('p','Filled dates contain recorded values. Select a date to inspect its records.','sub'),map);
  const week=data.points.slice(-7),previous=data.points.slice(-14,-7);
  const recorded=week.flatMap(p=>p.value===null?[]:[p.value]),prior=previous.flatMap(p=>p.value===null?[]:[p.value]);
  const review=el('section','','panel');review.append(el('span','WEEKLY REVIEW · SELECTED ACTIVITY','eyebrow'),el('h2','Evidence from your last seven days'),el('p',recorded.length+' of '+week.length+' days recorded. Missing dates are not treated as zero.','sub'));
@@ -614,15 +668,15 @@ function chart(data){
  const detail=el('details'),summary=el('summary','View daily evidence');detail.append(summary);
  for(const point of data.points)detail.append(el('p',point.date+' · '+(point.value===null?'Not recorded':point.value+' '+data.unit)+' · '+point.count+' records','record'));wrap.append(detail);return wrap;
 }
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} [enabled] */
-function rhythmPage(snapshot,client,enabled=true){
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay */
+function rhythmPage(snapshot,client,enabled,openDay){
  const page=el('section','','panel');page.append(el('span','PERSONAL OBSERVATORY','eyebrow'),el('h1','See the pattern, not a score.'),el('p','Only comparable observed values are summarized. Missing days stay missing.','sub'));
  const activities=snapshot.activities.filter(a=>a.type==='NUMBER'),metric=el('select'),range=el('select'),result=el('div');
  if(!activities.length){page.append(el('p','Enable a numeric activity to explore its history.'));return page;}
  for(const activity of activities){const option=el('option',activity.name);option.value=activity.id;metric.append(option);}
- for(const days of [7,30,90]){const option=el('option',days+' days');option.value=String(days);range.append(option);}
+ for(const days of [7,30,90]){const option=el('option',days+' days');option.value=String(days);range.append(option);}range.value='30';
  const controls=el('div','','controls');controls.append(field('Activity',metric),field('Window',range));page.append(controls,result);let generation=0;
- async function load(){const current=++generation;result.replaceChildren(el('p','Reading evidence…','sub'));try{const data=await client.call('observatory.get',{activityId:metric.value,end:snapshot.day>snapshot.today?snapshot.today:snapshot.day,days:Number(range.value)});if(current===generation)result.replaceChildren(chart(data));}catch(_){if(current===generation)result.replaceChildren(el('p','Evidence unavailable. Try again or check the configured activity.','sub'));}}
+ async function load(){const current=++generation;result.replaceChildren(el('p','Reading evidence…','sub'));try{const data=await client.call('observatory.get',{activityId:metric.value,end:snapshot.day>snapshot.today?snapshot.today:snapshot.day,days:Number(range.value)});if(current===generation)result.replaceChildren(chart(data,openDay));}catch(_){if(current===generation)result.replaceChildren(el('p','Evidence unavailable. Try again or check the configured activity.','sub'));}}
  metric.addEventListener('change',load);range.addEventListener('change',load);if(enabled)void load();else result.append(el('p','Refresh the selected snapshot to explore history.','sub'));return page;
 }
 
@@ -651,23 +705,24 @@ return Object.freeze({settingsPage});
 define("src/frontend/pages/today/index.mjs",function(load){
 const { dayBrief } = load("src/frontend/widgets/day-brief/index.mjs");
 const { el,button } = load("src/frontend/shared/ui/index.mjs");
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct */
-function todayPage(snapshot,capture,desk,priority,correct){
- const page=el('div','','page');page.append(dayBrief(snapshot,desk,capture,priority));
+const { formatValue,applicable } = load("src/frontend/shared/presentation/index.mjs");
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore */
+function todayPage(snapshot,capture,desk,priority,correct,explore){
+ const page=el('div','','page today-grid');page.append(dayBrief(snapshot,desk,capture,priority,explore));
  const section=el('section','','panel');section.append(el('span','YOUR RHYTHM','eyebrow'),el('h2','Daily observations'));
  const grid=el('div','','metrics');
- for(const a of snapshot.activities.filter(a=>a.quick)){
-  const item=button(a.name,()=>capture(a.id),'metric');item.append(el('strong',a.value===null||a.value===''?'Not recorded':String(a.value)+(a.unit&&typeof a.value==='number'?' '+a.unit:'')));item.append(el('small',a.count?a.count+' accepted observation'+(a.count===1?'':'s'):'No evidence yet'));
+ for(const a of snapshot.activities.filter(a=>a.quick&&(applicable(a,snapshot.day)||a.count>0))){
+  const item=button('',()=>capture(a.id),'metric');item.append(el('span',a.name,'metric-label'),el('strong',formatValue(a.value,a.unit)),el('small',a.count?a.count+' accepted observation'+(a.count===1?'':'s'):'No observation yet'));item.dataset.recorded=String(a.count>0);
   item.disabled=!snapshot.writesEnabled||snapshot.day>snapshot.today;grid.append(item);
  }
  if(!grid.childElementCount)grid.append(el('p','No configured quick activities.'));
  section.append(grid);const all=button('Log another activity',()=>capture(''),'primary');all.disabled=!snapshot.writesEnabled||snapshot.day>snapshot.today;section.append(all);page.append(section);
- const history=el('section','','panel');history.append(el('h2','Recent observations'),el('p','Recorded values only. Daily totals are not a time-of-day timeline.','sub'));
+ const history=el('section','','panel history-panel');history.append(el('h2','Recent observations'),el('p','Recorded values only. Daily totals are not a time-of-day timeline.','sub'));
  const filter=el('select'),list=el('div');filter.setAttribute('aria-label','Filter observations');
  const allEvents=el('option','All activities');allEvents.value='';filter.append(allEvents);
  for(const id of new Set(snapshot.events.map(e=>e.activity))){const option=el('option',snapshot.activities.find(a=>a.id===id)?.name||id);option.value=id;filter.append(option);}
  function renderEvents(){list.replaceChildren();const events=snapshot.events.filter(e=>!filter.value||e.activity===filter.value);
-  for(const event of events){const name=snapshot.activities.find(a=>a.id===event.activity)?.name||event.activity,row=el('div','','record task'),details=el('div');details.append(el('strong',name),el('p',String(event.value)+(event.unit?' '+event.unit:''),'record-value'),el('small',event.source));const action=button('Correct',()=>correct(event.id));action.disabled=!snapshot.writesEnabled;row.append(details,action);list.append(row);}
+  for(const event of events){const name=snapshot.activities.find(a=>a.id===event.activity)?.name||event.activity,row=el('div','','record task'),details=el('div');details.append(el('strong',name),el('p',formatValue(event.value,event.unit),'record-value'),el('small',event.source));const action=button('Correct',()=>correct(event.id));action.disabled=!snapshot.writesEnabled;row.append(details,action);list.append(row);}
   if(!events.length)list.append(el('p','No accepted observations on this date.','sub'));
  }
  filter.addEventListener('change',renderEvents);history.append(filter,list);renderEvents();
@@ -681,40 +736,85 @@ return Object.freeze({todayPage});
 define("src/frontend/widgets/day-brief/index.mjs",function(load){
 const { evidence } = load("src/frontend/entities/day/index.mjs");
 const { el,button } = load("src/frontend/shared/ui/index.mjs");
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} openDesk @param {(id:string)=>void} capture @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority */
-function dayBrief(snapshot,openDesk,capture,priority){
- const facts=evidence(snapshot),panel=el('section','','panel brief');
- panel.append(el('span','LIVING DAY · EVIDENCE, NOT A SCORE','eyebrow'),el('h1',snapshot.intention||'Make room for life.'));
- const signals=el('div','','signal-strip');
- for(const [number,label] of [[String(facts.observed),'Observed'],[String(facts.due),'Open commitments']]){const signal=el('div');signal.append(el('strong',number),el('small',label));signals.append(signal);}
- panel.append(signals,el('p',facts.observed+' of '+facts.configured+' configured observations recorded.','sub'));
+const { coverage,applicable,formatDay } = load("src/frontend/shared/presentation/index.mjs");
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} openDesk @param {(id:string)=>void} capture @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {()=>void} explore */
+function dayBrief(snapshot,openDesk,capture,priority,explore){
+ const facts=evidence(snapshot),progress=coverage(snapshot),panel=el('section','','panel brief'),intro=el('div','','brief-intro');
+ intro.append(el('span',formatDay(snapshot.day,{weekday:'long',month:'long',day:'numeric'}),'eyebrow'),el('h1',snapshot.intention||'Make room for life.'),el('p','A little attention to what matters. Nothing to prove.','hero-copy'));
+ const orbit=button('',explore,'coverage-orbit');orbit.setAttribute('aria-label','Observation coverage: '+progress.observed+' of '+progress.configured+' applicable activities. Open Observatory.');
+ orbit.style.setProperty('--coverage',String(progress.ratio*360)+'deg');const center=el('span','','orbit-center');center.append(el('strong',progress.observed+' / '+progress.configured),el('small','observed'));orbit.append(center);
+ const overview=el('div','','brief-overview');overview.append(intro,orbit);panel.append(overview);
+ const signals=el('div','','signal-strip');for(const [number,label] of [[String(facts.due),'Open commitments due'],[String(snapshot.events.length)+(snapshot.events.length===80?'+':''),'Recent accepted records']]){const signal=el('div');signal.append(el('strong',number),el('small',label));signals.append(signal);}
+ panel.append(signals,el('p','Observation coverage is evidence availability, not a life score.','sub'));
  if(priority==='off'||snapshot.day!==snapshot.today||!snapshot.writesEnabled)return panel;
- const action=el('div','','next-action');action.append(el('span','NEXT USEFUL ACTION','eyebrow'));
- const unrecorded=snapshot.activities.find(a=>a.quick&&a.value===null&&(!a.days||a.days.split(',').map(x=>x.trim()).includes(String(new Date(snapshot.day+'T12:00:00Z').getUTCDay()||7))));
- if(priority==='rhythm'&&unrecorded){action.append(el('h2',unrecorded.name),el('p','Not recorded today. Only log what actually happened.','sub'),button('Log observation',()=>capture(unrecorded.id)));}
+ const action=el('div','','next-action');action.append(el('span','ONE USEFUL NEXT STEP','eyebrow'));
+ const unrecorded=snapshot.activities.find(a=>a.quick&&a.value===null&&applicable(a,snapshot.day));
+ if(priority!=='rhythm'&&facts.next&&snapshot.tasksEnabled){action.append(el('h2',facts.next.title),button('Open Life Desk',openDesk));}
+ else if(priority!=='commitments'&&unrecorded){action.append(el('h2',unrecorded.name),el('p','If it happened, capture it. Otherwise leave it unrecorded.','sub'),button('Log observation',()=>capture(unrecorded.id)));}
  else if(facts.next&&snapshot.tasksEnabled){action.append(el('h2',facts.next.title),button('Open Life Desk',openDesk));}
- else if(priority!=='commitments'&&unrecorded){action.append(el('h2',unrecorded.name),el('p','Not recorded today. Only log what actually happened.','sub'),button('Log observation',()=>capture(unrecorded.id)));}
- else action.append(el('h2','Make room for the ordinary'),el('p','Nothing needs another prompt right now.','sub'));
+ else action.append(el('h2','Make space for the ordinary'),el('p','Nothing needs another prompt right now.','sub'));
  panel.append(action);return panel;
 }
 
-
 return Object.freeze({dayBrief});
+});
+define("src/frontend/widgets/navigation/index.mjs",function(load){
+const { el,button } = load("src/frontend/shared/ui/index.mjs");
+const { shiftDay,formatDay } = load("src/frontend/shared/presentation/index.mjs");
+const destinations=[
+ {id:'today',label:'Today',icon:'sun',hint:'Your living day'},
+ {id:'life',label:'Life Desk',icon:'tasks',hint:'Commitments'},
+ {id:'rhythm',label:'Observatory',icon:'chart',hint:'Patterns and evidence'},
+ {id:'journal',label:'Journal',icon:'book',hint:'Space to reflect'},
+ {id:'settings',label:'Settings',icon:'settings',hint:'Your preferences'}
+];
+/** @param {string} name */
+function glyph(name){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','22');svg.setAttribute('height','22');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+ const paths={sun:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10',tasks:'M9 6h11M9 12h11M9 18h11M3 6l1.5 1.5L7 4M3 12l1.5 1.5L7 10M3 18l1.5 1.5L7 16',chart:'M3 3v18h18M5 16l5-6 4 3 6-7',book:'M3 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H3zM21 4h-6a3 3 0 0 0-3 3m0 14a4 4 0 0 1 4-3h5V4',settings:'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12m0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
+ const path=document.createElementNS(ns,'path');path.setAttribute('d',paths[/** @type {keyof typeof paths} */(name)]||paths.sun);svg.append(path);return svg;
+}
+/** @param {HTMLElement} nav @param {string} active @param {boolean} busy @param {(id:string)=>void} navigate */
+function renderNav(nav,active,busy,navigate){
+ nav.replaceChildren(...destinations.map(item=>{
+  const b=button('',()=>navigate(item.id),'nav-link');b.append(glyph(item.icon),el('span',item.label));b.disabled=busy;b.setAttribute('aria-current',item.id===active?'page':'false');b.title=item.hint;return b;
+ }));
+}
+/** @param {string} selected @param {string} today @param {boolean} ready @param {(date:string)=>void} select */
+function dateRibbon(selected,today,ready,select){
+ const root=el('div','','date-ribbon');root.setAttribute('aria-label','Browse dates');
+ for(let i=-3;i<=3;i++){
+  const day=shiftDay(selected,i),b=button('',()=>select(day),'date-pill');b.append(el('small',formatDay(day,{weekday:'short'})),el('strong',day.slice(-2)));
+  b.setAttribute('aria-label',formatDay(day,{dateStyle:'full'}));b.setAttribute('aria-pressed',String(i===0));b.disabled=!ready;
+  if(day===today)b.dataset.today='true';root.append(b);
+ }
+ return root;
+}
+
+return Object.freeze({destinations,glyph,renderNav,dateRibbon});
 });
 define("src/frontend/widgets/workspace/index.mjs",function(load){
 const { el,button,field } = load("src/frontend/shared/ui/index.mjs");
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {Array<{id:string,label:string}>} routes @param {(id:string)=>void} navigate @param {(id:string)=>void} capture @param {()=>void} ask */
-function workspace(snapshot,routes,navigate,capture,ask){
- const root=el('div'),search=el('input'),results=el('div','','results');search.type='search';search.placeholder='Activities, commitments, pages';search.autocomplete='off';
- const update=()=>{const term=search.value.trim().toLowerCase(),matches=(/** @type {string} */v)=>v.toLowerCase().includes(term);results.replaceChildren();
-  const items=[...routes.filter(r=>matches(r.label)).map(r=>({label:r.label,kind:'Page',action:()=>navigate(r.id)})),...snapshot.activities.filter(a=>matches(a.name+' '+a.aliases)).map(a=>({label:a.name,kind:'Activity',action:()=>capture(a.id)})),...snapshot.tasks.filter(t=>t.status==='OPEN'&&matches(t.title)).map(t=>({label:t.title,kind:'Commitment',action:()=>navigate('life')}))].slice(0,18);
-  for(const item of items){const b=button(item.label,item.action,'result');b.append(el('small',item.kind));results.append(b);}if(!items.length)results.append(el('p','No local results.','sub'));
+const { searchRank,formatValue } = load("src/frontend/shared/presentation/index.mjs");
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {Array<{id:string,label:string}>} routes @param {(id:string)=>void} navigate @param {(id:string)=>void} capture @param {(initial?:string)=>void} ask @param {()=>void} task */
+function workspace(snapshot,routes,navigate,capture,ask,task){
+ const root=el('div','','workspace'),search=el('input'),results=el('div','','results');search.type='search';search.placeholder='Find activities, commitments, pages…';search.autocomplete='off';
+ const eligible=snapshot.writesEnabled&&snapshot.day<=snapshot.today;
+ const update=()=>{const term=search.value.trim();results.replaceChildren();
+  const entries=[...routes.map(r=>({label:r.label,kind:'Page',aliases:'',action:()=>navigate(r.id)})),
+  ...snapshot.activities.filter(()=>eligible).map(a=>({label:a.name,kind:'Log · '+formatValue(a.value,a.unit),aliases:a.aliases,action:()=>capture(a.id)})),
+  ...snapshot.tasks.filter(t=>t.status==='OPEN').map(t=>({label:t.title,kind:'Commitment',aliases:'',action:()=>navigate('life')}))];
+  const items=entries.map(item=>({...item,rank:searchRank(term,item.label,item.aliases)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).slice(0,18);
+  if(snapshot.tasksEnabled&&snapshot.writesEnabled&&!term)results.append(button('New commitment',task,'result'));
+  for(const item of items){const b=button(item.label,item.action,'result');b.append(el('small',item.kind));results.append(b);}
+  if(!items.length)results.append(el('p','No matches in this selected snapshot.','sub'));
+  if(snapshot.ai&&snapshot.writesEnabled){const b=button(term?'Prepare an Ask YUTORI draft':'Ask YUTORI',()=>ask(term),'result ask-result');b.append(el('small','Explicit review before saving'));results.append(b);}
  };
- search.addEventListener('input',update);search.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('button')?.focus();}else if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.click();}});
- results.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const buttons=Array.from(results.querySelectorAll('button')),index=buttons.findIndex(b=>b===document.activeElement);if(index<0)return;e.preventDefault();if(e.key==='ArrowUp'&&index===0)search.focus();else buttons[Math.max(0,Math.min(buttons.length-1,index+(e.key==='ArrowDown'?1:-1)))]?.focus();});
- root.append(button('Ask YUTORI',ask,'primary'),field('Find locally',search),results);update();return root;
+ search.addEventListener('input',update);search.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();const first=results.querySelector('button');if(e.key==='ArrowDown')first?.focus();else first?.click();}});
+ results.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;const buttons=Array.from(results.querySelectorAll('button')),index=buttons.findIndex(b=>b===document.activeElement);if(index<0)return;e.preventDefault();if(e.key==='ArrowUp'&&index===0)search.focus();else buttons[e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,index+(e.key==='ArrowDown'?1:-1)))]?.focus();});
+ root.append(el('p','Navigate or capture from one place. Search stays on this device.','sub'),field('Find locally',search),results);update();return root;
 }
-
 
 return Object.freeze({workspace});
 });

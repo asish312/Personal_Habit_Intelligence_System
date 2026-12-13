@@ -4,9 +4,9 @@ import { el,field,submitButton,button } from '../../shared/ui/index.mjs';
 export function prepareCapture(client,input){return client.call('intelligence.propose',input);}
 /** @param {import('../../shared/api/index.mjs').Client} client @param {string[]} ids */
 export function approveCapture(client,ids){return client.call('intelligence.confirm',{ids});}
-/** @param {(text:string)=>Promise<void>} prepare @param {'demo'|'live'} mode */
-export function askForm(prepare,mode){
- const form=el('form'),input=el('textarea'),save=submitButton('Prepare a proposal');input.required=true;input.rows=4;input.maxLength=2000;
+/** @param {(text:string)=>Promise<void>} prepare @param {'demo'|'live'} mode @param {string} [initial] */
+export function askForm(prepare,mode,initial=''){
+ const form=el('form'),input=el('textarea'),save=submitButton('Prepare a proposal');input.required=true;input.rows=4;input.maxLength=2000;input.value=initial.slice(0,2000);
  form.append(el('p',mode==='demo'?'Fictional local rules only. Try “read 20 minutes” or “task: water the plants”. No external provider.':'Only the explicit text and approved activity definitions go to the configured provider. Do not enter secrets. No record is written before confirmation.','sub'),field('What would you like to record?',input),save);
  form.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled)return;save.disabled=true;try{await prepare(input.value);}finally{save.disabled=false;}});
  return form;
