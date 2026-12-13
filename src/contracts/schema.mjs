@@ -64,7 +64,7 @@ export function object(shape) {
   return value => {
     const input = record(value);
     const keys = Object.keys(shape);
-    if (Object.keys(input).length !== keys.length || keys.some(key => !Object.hasOwn(input, key))) throw new ContractError();
+    if (Object.keys(input).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(input, key))) throw new ContractError();
     return /** @type {{[K in keyof S]: ReturnType<S[K]>}} */ (
       Object.fromEntries(keys.map(key => [key, shape[key](input[key])]))
     );

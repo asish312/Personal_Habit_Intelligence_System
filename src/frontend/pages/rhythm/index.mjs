@@ -5,15 +5,15 @@ function chart(data){
  const wrap=el('div','','chart'),values=data.points.flatMap(p=>p.value===null?[]:[p.value]);
  if(!values.length){wrap.append(el('p','No recorded values in this range.'));return wrap;}
  const low=Math.min(...values),high=Math.max(...values),span=high-low||1;
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 200');svg.setAttribute('role','img');svg.setAttribute('aria-label','Observed values by date; gaps are missing observations.');
- /** @type {string[]} */let path=[];const segments=[];
+ const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 200');svg.setAttribute('role','img');svg.setAttribute('aria-label','Observed values by date; gaps are missing observations.');
+ /** @type {string[]} */let path=[];/** @type {string[][]} */const segments=[];
  data.points.forEach((point,i)=>{
   if(point.value===null){if(path.length)segments.push(path);path=[];return;}
   const x=16+i*568/Math.max(1,data.points.length-1),y=178-(point.value-low)/span*150;
   path.push((path.length?'L':'M')+x+' '+y);
-  const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));dot.setAttribute('r','3.5');dot.setAttribute('fill','currentColor');const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=point.date+': '+point.value+' '+data.unit;dot.append(title);svg.append(dot);
+  const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));dot.setAttribute('r','3.5');dot.setAttribute('fill','currentColor');const title=document.createElementNS(ns,'title');title.textContent=point.date+': '+point.value+' '+data.unit;dot.append(title);svg.append(dot);
  });if(path.length)segments.push(path);
- for(const segment of segments){const line=document.createElementNS(svg.namespaceURI,'path');line.setAttribute('d',segment.join(' '));line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');line.setAttribute('fill','none');svg.prepend(line);}
+ for(const segment of segments){const line=document.createElementNS(ns,'path');line.setAttribute('d',segment.join(' '));line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');line.setAttribute('fill','none');svg.prepend(line);}
  wrap.append(svg,el('p',data.points[0].date+' — '+data.points.at(-1)?.date,'sub'));
  const stats=el('div','','signal-strip');
  for(const [label,value] of [['Coverage',data.observedDays+' / '+data.points.length],['Observed mean',data.mean===null?'—':data.mean.toLocaleString(undefined,{maximumFractionDigits:2})+' '+data.unit],['Range',data.minimum===null?'—':data.minimum+' – '+data.maximum]]){const item=el('div');item.append(el('strong',value),el('small',label));stats.append(item);}
@@ -21,8 +21,8 @@ function chart(data){
  const detail=el('details'),summary=el('summary','View daily evidence');detail.append(summary);
  for(const point of data.points)detail.append(el('p',point.date+' · '+(point.value===null?'Not recorded':point.value+' '+data.unit)+' · '+point.count+' records','record'));wrap.append(detail);return wrap;
 }
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client */
-export function rhythmPage(snapshot,client){
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} [enabled] */
+export function rhythmPage(snapshot,client,enabled=true){
  const page=el('section','','panel');page.append(el('span','PERSONAL OBSERVATORY','eyebrow'),el('h1','See the pattern, not a score.'),el('p','Only comparable observed values are summarized. Missing days stay missing.','sub'));
  const activities=snapshot.activities.filter(a=>a.type==='NUMBER'),metric=el('select'),range=el('select'),result=el('div');
  if(!activities.length){page.append(el('p','Enable a numeric activity to explore its history.'));return page;}
@@ -30,6 +30,6 @@ export function rhythmPage(snapshot,client){
  for(const days of [7,30,90]){const option=el('option',days+' days');option.value=String(days);range.append(option);}
  const controls=el('div','','controls');controls.append(field('Activity',metric),field('Window',range));page.append(controls,result);let generation=0;
  async function load(){const current=++generation;result.replaceChildren(el('p','Reading evidence…','sub'));try{const data=await client.call('observatory.get',{activityId:metric.value,end:snapshot.day>snapshot.today?snapshot.today:snapshot.day,days:Number(range.value)});if(current===generation)result.replaceChildren(chart(data));}catch(_){if(current===generation)result.replaceChildren(el('p','Evidence unavailable. Try again or check the configured activity.','sub'));}}
- metric.addEventListener('change',load);range.addEventListener('change',load);void load();return page;
+ metric.addEventListener('change',load);range.addEventListener('change',load);if(enabled)void load();else result.append(el('p','Refresh the selected snapshot to explore history.','sub'));return page;
 }
 

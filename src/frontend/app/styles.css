@@ -10,3 +10,5 @@ dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);bo
 @media(max-width:650px){#app{padding:14px 12px calc(145px + env(safe-area-inset-bottom))}.brand strong{font-size:16px}.top-actions button{padding:8px 10px;font-size:13px}.panel{padding:16px;border-radius:16px}.brief{padding:22px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:18px}nav{gap:2px}nav button{flex:1 1 0;min-width:0;font-size:11px;padding:8px 1px}.signal-strip{gap:15px}dialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:84dvh;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));overscroll-behavior:contain}dialog input,dialog select,dialog textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}[data-motion=false] *{animation:none!important;transition:none!important}
 
+
+@media(max-width:650px){dialog{bottom:var(--keyboard-inset,0px);max-height:min(84dvh,calc(var(--visual-height,100dvh) - 12px))}}

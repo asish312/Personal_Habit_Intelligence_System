@@ -13,8 +13,8 @@ import { rhythmPage } from '../pages/rhythm/index.mjs';
 import { journalPage } from '../pages/journal/index.mjs';
 import { settingsPage } from '../pages/settings/index.mjs';
 const routes=[{id:'today',label:'Today'},{id:'life',label:'Life Desk'},{id:'rhythm',label:'Observatory'},{id:'journal',label:'Journal'},{id:'settings',label:'Settings'}];
-/** @param {import('../shared/api/index.mjs').Transport} transport */
-export function mount(transport){
+/** @param {import('../shared/api/index.mjs').Transport} transport @param {()=>Promise<string>} [launchView] */
+export function mount(transport,launchView=async()=> ''){
  const client=createClient(transport),store=createDayStore(client),sheet=createDialog();
  let prefs=normalizePreferences(null),route='today',mutating=false;
  try{prefs=normalizePreferences(JSON.parse(localStorage.getItem('yutori-v2-prefs')||'null'));}catch(_){}
@@ -22,7 +22,7 @@ export function mount(transport){
  const top=el('header','','top'),brand=el('div','','brand'),mode=el('small','Connecting…'),main=el('main'),nav=el('nav'),feedback=el('p','','feedback'),scope=el('input');
  feedback.setAttribute('role','status');nav.setAttribute('aria-label','Main navigation');scope.type='date';scope.setAttribute('aria-label','Selected date');
  brand.append(el('strong','YUTORI'),mode);
- const find=button('Find / Ask',openWorkspace),refresh=button('↻',()=>{if(!mutating)void store.load(store.get().requestedDay);});refresh.setAttribute('aria-label','Refresh');
+ const find=button('Find / Ask',openWorkspace),refresh=button('↻',()=>{if(!mutating)void store.load(store.get().requestedDay);});refresh.setAttribute('aria-label','Refresh');find.dataset.find='';
  const actions=el('div','','top-actions');actions.append(find,refresh);top.append(brand,actions);
  const scopebar=el('div','','scopebar');scopebar.append(el('span','Your time · your space','eyebrow'),scope);
  const fab=button('+',quickAdd,'fab'),companion=button('✦',openAsk,'fab companion');fab.setAttribute('aria-label','Quick Add');companion.setAttribute('aria-label','Ask YUTORI');fab.hidden=true;companion.hidden=true;
@@ -36,7 +36,7 @@ export function mount(transport){
  /** @param {()=>Promise<unknown>} write @param {boolean} [closeOnSuccess] */
  async function mutate(write,closeOnSuccess=true){
   if(mutating||!snapshot())return;mutating=true;sheet.busy(true);feedback.textContent='Saving…';render();
-  try{await write();sheet.busy(false);if(closeOnSuccess)sheet.close();const fresh=await store.load(store.get().requestedDay);feedback.textContent=fresh?'Saved.':'Saved; refresh to see updated evidence.';}
+  try{await write();sheet.busy(false);if(closeOnSuccess)sheet.close();const fresh=await store.load(store.get().requestedDay);feedback.textContent=fresh?(closeOnSuccess?'Saved.':'Review the individual approval receipts.'):'Request acknowledged; refresh to see updated evidence.';}
   catch(error){const text=friendlyError(error);sheet.message(text);feedback.textContent=text;}
   finally{mutating=false;sheet.busy(false);render();}
  }
@@ -45,17 +45,17 @@ export function mount(transport){
  function task(){const s=snapshot();if(!s?.writesEnabled||!s.tasksEnabled)return;sheet.open('New commitment',commitmentForm(s.day,draft=>mutate(()=>createCommitment(client,draft))));}
  function openAsk(){const s=snapshot();if(!s||mutating)return;if(!s.ai||!s.writesEnabled){sheet.open('Ask YUTORI',el('p','Optional AI capture is off. Use local Find or manual capture.'));return;}
   sheet.open('Ask YUTORI',askForm(async text=>{if(mutating)return;mutating=true;sheet.busy(true);
-   try{const p=await prepareCapture(client,{text,day:s.day});const saved=new Set(),failures=new Map();sheet.busy(false);
+   try{const p=await prepareCapture(client,{text,day:s.day});/** @type {Set<string>} */const saved=new Set();/** @type {Map<string,string>} */const failures=new Map();sheet.busy(false);
     /** @param {string[]} ids */async function confirm(ids){await mutate(async()=>{const receipt=await approveCapture(client,ids);for(const r of receipt.results){if(r.ok){saved.add(r.id);failures.delete(r.id);}else failures.set(r.id,r.code==='EXPIRED'?'Expired: prepare a new proposal for this unsaved item.':'Not accepted. Review before retry.');}sheet.busy(false);sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));},false);}
     sheet.open('Review proposed updates',proposalReview(p,saved,confirm,failures));
    }catch(error){sheet.message(friendlyError(error));}finally{mutating=false;sheet.busy(false);}
-  }));
+  },s.mode));
  }
  function openWorkspace(){const s=snapshot();if(s&&!mutating)sheet.open('Find / Ask YUTORI',workspace(s,routes,navigate,capture,openAsk));}
  function quickAdd(){const s=snapshot();if(!s?.writesEnabled||mutating)return;const list=el('div','','results');
   if(s.tasksEnabled)list.append(button('New commitment',task,'result'));
   if(s.day<=s.today)for(const a of s.activities.filter(a=>a.quick||a.type==='TEXT'))list.append(button(a.name,()=>capture(a.id),'result'));
-  if(s.ai)list.append(button('Ask YUTORI',openAsk,'result'));sheet.open('Quick Add',list);
+  if(s.ai)list.append(button('Ask YUTORI',openAsk,'result'));if(!list.childElementCount)list.append(el('p','No eligible quick-capture options on this date.'));sheet.open('Quick Add',list);
  }
  function render(){
   const state=store.get(),s=state.snapshot,ready=state.phase==='ready'&&!mutating;
@@ -66,11 +66,11 @@ export function mount(transport){
   nav.replaceChildren(...routes.map(r=>{const b=button(r.label,()=>navigate(r.id));b.disabled=mutating;b.setAttribute('aria-current',r.id===route?'page':'false');return b;}));
   if(!s){mode.textContent='Waiting for data';main.replaceChildren(el('section',state.error||'Opening your space…','panel'));return;}
   scope.value=s.day;mode.textContent=s.mode==='demo'?'FICTIONAL · SESSION ONLY':'PRIVATE · STAGING';
-  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));});
+  const view=route==='today'?todayPage(s,capture,()=>navigate('life'),prefs.priority):route==='life'?lifePage(s,task,(id,status,expectedRevision)=>{void mutate(()=>changeCommitment(client,{id,status,expectedRevision}));}):route==='rhythm'?rhythmPage(s,client,ready):route==='journal'?journalPage(s,capture):settingsPage(s,prefs,changePrefs,()=>{void mutate(()=>client.call('inbox.reconcile',{}));});
   if(!ready){for(const b of view.querySelectorAll('button,input,select,textarea'))if(b instanceof HTMLButtonElement||b instanceof HTMLInputElement||b instanceof HTMLSelectElement||b instanceof HTMLTextAreaElement)b.disabled=true;}
   main.replaceChildren(...(state.phase==='stale'||state.phase==='loading'?[el('p',state.phase==='stale'?'Previous snapshot · refresh required':'Refreshing evidence…','notice')]:[]),view);
  }
- store.subscribe(render);render();void store.load(null);
+ store.subscribe(render);render();void store.load(null).then(async ready=>{if(!ready)return;let view='';try{view=await launchView();}catch(_){}if(sheet.dialog.open||mutating)return;if(view==='quick-add')quickAdd();else if(view==='observatory')navigate('rhythm');});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!mutating&&!sheet.dialog.open){e.preventDefault();openWorkspace();}});
 }
 

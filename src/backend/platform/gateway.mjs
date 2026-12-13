@@ -14,7 +14,7 @@ export function createGateway(handlers, guard) {
     try {
       guard.authorize();
       const request = envelope(raw);
-      if (!Object.hasOwn(allowed, request.route)) throw new ContractError();
+      if (!Object.prototype.hasOwnProperty.call(allowed, request.route)) throw new ContractError();
       route = request.route;
       guard.consume(route);
       const data = allowed[route](request.input);
