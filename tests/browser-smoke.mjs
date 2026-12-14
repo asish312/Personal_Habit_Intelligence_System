@@ -25,6 +25,13 @@ try {
     const noOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.equal(await noOverflow(), true, 'Today overflow at ' + width);
+    if (width === 390 || width === 1024) {
+      const renderer = await page.locator('.living-horizon').getAttribute('data-renderer');
+      const shot = await page.locator('.brief').screenshot({ type: 'jpeg', quality: 55 });
+      console.log('VISUAL_BEGIN ' + width + ' ' + renderer);
+      for (const chunk of shot.toString('base64').match(/.{1,6000}/g) || []) console.log(chunk);
+      console.log('VISUAL_END ' + width);
+    }
     const lens = page.locator('.next-action');
     await lens.getByRole('button', { name: 'Mark completed' }).click();
     await lens.getByRole('heading', { name: 'Plan a quiet family evening' }).waitFor();
