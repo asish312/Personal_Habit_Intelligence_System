@@ -35,13 +35,15 @@ export function glyph(name) {
 }
 /** @param {HTMLElement} nav @param {string} active @param {boolean} busy @param {(id:string)=>void} navigate */
 export function renderNav(nav, active, busy, navigate) {
+  const visible = destinations.filter((item) => item.id !== 'settings');
   nav.replaceChildren(
-    ...destinations.map((item) => {
+    ...visible.map((item) => {
       const b = button('', () => navigate(item.id), 'nav-link');
       b.append(glyph(item.icon), el('span', item.label));
       b.disabled = busy;
       b.setAttribute('aria-current', item.id === active ? 'page' : 'false');
-      b.title = item.hint;
+      b.title = item.label;
+      b.setAttribute('aria-label', item.label);
       return b;
     })
   );

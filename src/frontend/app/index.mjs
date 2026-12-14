@@ -18,12 +18,12 @@ import {
 } from '../features/ask-yutori/index.mjs';
 import { workspace } from '../widgets/workspace/index.mjs';
 import { todayPage } from '../pages/today/index.mjs';
-import { startHorizon } from '../widgets/living-horizon/index.mjs';
+import { livingHorizon, startHorizon } from '../widgets/living-horizon/index.mjs';
 import { lifePage } from '../pages/life/index.mjs';
 import { rhythmPage } from '../pages/rhythm/index.mjs';
 import { journalPage } from '../pages/journal/index.mjs';
 import { settingsPage } from '../pages/settings/index.mjs';
-import { destinations, renderNav, dateRibbon } from '../widgets/navigation/index.mjs';
+import { destinations, renderNav, dateRibbon, glyph } from '../widgets/navigation/index.mjs';
 const routes = destinations;
 /** @param {import('../shared/api/index.mjs').Transport} transport @param {()=>Promise<string>} [launchView] */
 export function mount(transport, launchView = async () => '') {
@@ -33,7 +33,8 @@ export function mount(transport, launchView = async () => '') {
   let prefs = normalizePreferences(null),
     route = 'today',
     mutating = false;
-  let stopHorizon = () => {};
+  let settingsSection = '';
+  let datesExpanded = false;
   try {
     prefs = normalizePreferences(JSON.parse(localStorage.getItem('yutori-v2-prefs') || 'null'));
   } catch (_) {}
@@ -60,7 +61,15 @@ export function mount(transport, launchView = async () => '') {
   refresh.setAttribute('aria-label', 'Refresh');
   find.dataset.find = '';
   const actions = el('div', '', 'top-actions');
-  actions.append(find, refresh);
+  const settings = button('', () => navigate('settings'), 'icon-action');
+  settings.append(glyph('settings'));
+  settings.setAttribute('aria-label', 'Settings');
+  settings.title = 'Settings';
+  const sidebar = button('☰', () => changePrefs({ compactNav: !prefs.compactNav }), 'nav-toggle');
+  sidebar.setAttribute('aria-label', 'Toggle navigation');
+  sidebar.setAttribute('aria-controls', 'primary-navigation');
+  nav.id = 'primary-navigation';
+  actions.append(find, refresh, settings, sidebar);
   top.append(brand, actions);
   const scopebar = el('div', '', 'scopebar'),
     dateCaption = el('div', '', 'scope-label'),
@@ -69,6 +78,13 @@ export function mount(transport, launchView = async () => '') {
     if (!mutating) void store.load(null);
   });
   scopebar.append(dateCaption, scope, reset);
+  const dates = button('Date', () => {
+    datesExpanded = !datesExpanded;
+    render();
+  });
+  dates.setAttribute('aria-controls', 'date-controls');
+  scopebar.id = 'date-controls';
+  actions.insertBefore(dates, refresh);
   const fab = button('+', quickAdd, 'fab'),
     companion = button('✦', openAsk, 'fab companion');
   fab.setAttribute('aria-label', 'Quick Add');
@@ -77,6 +93,9 @@ export function mount(transport, launchView = async () => '') {
   companion.hidden = true;
   const floating = el('div', '', 'floating');
   floating.append(companion, fab);
+  const sky = livingHorizon();
+  document.body.prepend(sky);
+  const syncHorizon = startHorizon(sky, () => store.get().snapshot);
   root.append(top, nav, scopebar, ribbon, feedback, main, floating);
   scope.addEventListener('change', () => {
     if (!mutating && scope.value) void store.load(scope.value);
@@ -86,6 +105,8 @@ export function mount(transport, launchView = async () => '') {
     if (mutating || !routes.some((r) => r.id === id)) return;
     sheet.close();
     route = id;
+    settingsSection = '';
+    datesExpanded = false;
     render();
     window.scrollTo(0, 0);
   }
@@ -286,13 +307,19 @@ export function mount(transport, launchView = async () => '') {
     sheet.open('Quick Add', list);
   }
   function render() {
-    stopHorizon();
-    stopHorizon = () => {};
     const state = store.get(),
       s = state.snapshot,
       ready = state.phase === 'ready' && !mutating;
     document.documentElement.dataset.theme = prefs.theme;
     document.documentElement.dataset.motion = String(prefs.motion);
+    document.documentElement.dataset.atmosphere = prefs.atmosphere;
+    document.documentElement.dataset.compactNav = String(prefs.compactNav);
+    sidebar.setAttribute('aria-expanded', String(!prefs.compactNav));
+    settings.setAttribute('aria-current', route === 'settings' ? 'page' : 'false');
+    settings.disabled = !ready;
+    dates.hidden = route === 'settings';
+    dates.disabled = !ready;
+    syncHorizon();
     scope.disabled = !ready;
     find.disabled = !ready;
     refresh.disabled = mutating;
@@ -326,7 +353,10 @@ export function mount(transport, launchView = async () => '') {
       el('span', routes.find((r) => r.id === route)?.label || 'Today', 'eyebrow'),
       el('strong', s.day === s.today ? 'Current day' : 'Selected date')
     );
-    ribbon.hidden = route === 'settings' || (route === 'today' && s.day === s.today);
+    scopebar.hidden =
+      route === 'settings' || (route === 'today' && !datesExpanded && s.day === s.today);
+    dates.setAttribute('aria-expanded', String(!scopebar.hidden));
+    ribbon.hidden = scopebar.hidden;
     ribbon.replaceChildren(
       dateRibbon(s.day, s.today, ready, (day) => {
         void store.load(day);
@@ -367,6 +397,11 @@ export function mount(transport, launchView = async () => '') {
                   },
                   () => {
                     void openGemini();
+                  },
+                  settingsSection,
+                  (id) => {
+                    settingsSection = id;
+                    render();
                   }
                 );
     if (!ready) {
@@ -393,7 +428,6 @@ export function mount(transport, launchView = async () => '') {
         : []),
       view
     );
-    stopHorizon = startHorizon(view);
   }
   store.subscribe(render);
   render();

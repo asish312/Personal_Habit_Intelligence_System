@@ -1,11 +1,9 @@
-# YUTORI — Experience standards
+# YUTORI — Living universe
 
-The daily application is a professional personal intelligence workspace. The next action and real observations take priority. Cosmic Dark / Obsidian Black, warm neutral typography, restrained living teal and Saturnian gold support the identity without making it a game.
+The supplied reference imagery defines the visual target: a coherent inhabited Saturnian world with organic life, fluid movement, celestial scale and meaningful data. Do not confuse a photographic background or simple illustration with finished cinematic quality.
 
-The current Living Horizon uses the authentic natural-color Cassini Saturn mosaic PIA06193 (NASA/JPL/Space Science Institute, October 2004). Image source: https://science.nasa.gov/svs/true-saturn/. The original JPEG is kept in src/frontend/assets with its provenance and embedded at build time; no runtime third-party image requests. Slow cinematic framing and ambient lighting respond to local IST or explicit previews. The photograph is deliberately framed closer rather than presented as a small illustration floating in black space. The archival image is not a live astronomical view, and the light treatment is artistic. Motion pauses offscreen or in a hidden document; reduced-motion and the existing motion setting disable it.
+The current renderer is a layered procedural foundation, not a photorealistic 3D simulation. The sky, canopy, water and independent particles evolve with the clock. The configured activity dimensions generate separate evidence traces; accepted observations add light to the corresponding nodes. Missing observations do not damage nature or indicate failure. The domain legend shows actual recorded and configured counts.
 
-The home places action first on phones and beside the photographic horizon on larger screens. Observations are directly accessible; history is expandable. Coverage is a compact factual indicator, not a life score. Begin never records completion. Navigation, record correction, analytics, AI approval and data contracts remain intact.
+The shell remains quiet: compact navigation, Find / Ask, one contextual action, expandable observations and recent records. Appearance, scene selection, motion and intelligence are in categorized Settings. Habitat, canopy, weave, orrery and silent modes use the same record source. Pointer light and ripples are decorative and never count as achievement. Reduced motion and hidden tabs suspend continuous rendering.
 
-The original cinematic living habitat and ecological simulation remain long-term creative directions. Do not represent a cartoon shader or static art as a finished ecosystem. Future scene assets require realistic visual acceptance, readable mobile layout and device performance evidence before inclusion.
-
-Private deployment remains apps-script/ with both generated artifacts; docs/index.html is fictional public data. Validate format, types, boundaries, behavior, generated parity and browser workflows before merging.
+No workbook or API migration. Preserve capture, correction, revision-checked commitments, historical analytics, AI approval and private deployment. Authored high-fidelity environment assets, distinct creature behavior, persistent longitudinal formations and memory retrieval remain separate future work.

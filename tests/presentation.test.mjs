@@ -1,4 +1,4 @@
-import { horizonClock } from '../src/frontend/widgets/living-horizon/index.mjs';
+import { horizonClock, worldEvidence } from '../src/frontend/widgets/living-horizon/index.mjs';
 import assert from 'node:assert/strict';
 import {
   shiftDay,
@@ -34,3 +34,18 @@ assert.equal(horizonClock(new Date('2026-12-14T00:30:00Z')).phase, 'dawn');
 assert.equal(horizonClock(new Date('2026-12-14T06:30:00Z')).phase, 'day');
 assert.equal(horizonClock(new Date('2026-12-14T12:30:00Z')).phase, 'dusk');
 assert.equal(horizonClock(new Date('2026-12-14T18:30:00Z')).label, '00:00 IST');
+
+assert.deepEqual(worldEvidence(null), []);
+assert.deepEqual(
+  worldEvidence({
+    activities: [
+      { dimension: 'Growth', count: 1, value: 0 },
+      { dimension: 'Growth', count: 0, value: null },
+      { dimension: 'Connection', count: 1, value: 'Recorded' }
+    ]
+  }).map(({ name, observed, total }) => [name, observed, total]),
+  [
+    ['Growth', 1, 2],
+    ['Connection', 1, 1]
+  ]
+);

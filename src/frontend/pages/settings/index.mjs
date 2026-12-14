@@ -1,6 +1,6 @@
 import { el, button, field } from '../../shared/ui/index.mjs';
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/preferences/index.mjs').Preferences} prefs @param {(patch:Partial<import('../../shared/preferences/index.mjs').Preferences>)=>void} change @param {()=>void} reconcile @param {()=>void} gemini */
-export function settingsPage(snapshot, prefs, change, reconcile, gemini) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/preferences/index.mjs').Preferences} prefs @param {(patch:Partial<import('../../shared/preferences/index.mjs').Preferences>)=>void} change @param {()=>void} reconcile @param {()=>void} gemini @param {string} selected @param {(id:string)=>void} select */
+export function settingsPage(snapshot, prefs, change, reconcile, gemini, selected, select) {
   const page = el('div', '', 'page'),
     header = el('section', '', 'panel page-intro');
   header.append(
@@ -9,6 +9,23 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini) {
     el('p', 'Preferences on this device do not change the workbook or enable AI.', 'sub')
   );
   page.append(header);
+  if (!selected) {
+    const categories = el('section', '', 'panel settings-categories');
+    for (const [id, label, hint] of [
+      ['appearance', 'Appearance & living sky', 'Theme, atmosphere and motion'],
+      ['life', 'Life & intelligence', 'Next action and optional companion'],
+      ['data', 'Data & trust', 'Connection status and draft review']
+    ]) {
+      const row = button('', () => select(id), 'settings-category');
+      const text = el('span');
+      text.append(el('strong', label), el('small', hint));
+      row.append(text, el('span', '›'));
+      categories.append(row);
+    }
+    page.append(categories);
+    return page;
+  }
+  page.append(button('← All settings', () => select(''), 'settings-back'));
   const grid = el('div', '', 'desk-grid'),
     appearance = el('section', '', 'panel'),
     life = el('section', '', 'panel'),
@@ -21,7 +38,30 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini) {
   const theme = button('Theme: ' + prefs.theme, () =>
     change({ theme: prefs.theme === 'obsidian' ? 'moonstone' : 'obsidian' })
   );
-  appearance.append(theme, motion);
+  const atmosphere = el('select');
+  for (const [value, label] of [
+    ['habitat', 'Single universe'],
+    ['canopy', 'Sacred canopy'],
+    ['weave', 'Cosmic weave'],
+    ['orrery', 'Kinetic orrery'],
+    ['silent', 'Silent / no background']
+  ]) {
+    const option = el('option', label);
+    option.value = value;
+    atmosphere.append(option);
+  }
+  atmosphere.value = prefs.atmosphere;
+  atmosphere.addEventListener('change', () => {
+    if (
+      atmosphere.value === 'habitat' ||
+      atmosphere.value === 'canopy' ||
+      atmosphere.value === 'weave' ||
+      atmosphere.value === 'orrery' ||
+      atmosphere.value === 'silent'
+    )
+      change({ atmosphere: atmosphere.value });
+  });
+  appearance.append(theme, field('Living background', atmosphere), motion);
   life.append(
     el('h2', 'Life & companion'),
     el('p', 'Choose whether the next step should focus on commitments or observations.', 'sub')
@@ -80,7 +120,7 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini) {
     inbox.disabled = !snapshot.writesEnabled;
     data.append(inbox);
   }
-  grid.append(appearance, life, data);
+  grid.append(selected === 'appearance' ? appearance : selected === 'life' ? life : data);
   page.append(grid);
   return page;
 }

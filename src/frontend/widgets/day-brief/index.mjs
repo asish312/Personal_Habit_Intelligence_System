@@ -13,8 +13,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
       'eyebrow'
     ),
-    el('h1', 'Today'),
-    el('p', snapshot.intention || 'Make room for life.', 'hero-copy')
+    el('h1', snapshot.intention || 'Make room for life.')
   );
   const orbit = button('', explore, 'coverage-orbit');
   orbit.setAttribute(
@@ -54,7 +53,6 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
   }
   const footer = el('div', '', 'brief-evidence');
   footer.append(orbit, signals);
-  footer.append(el('p', 'Coverage is not a life score.', 'sub'));
   if (priority === 'off' || snapshot.day !== snapshot.today || !snapshot.writesEnabled) {
     panel.append(footer);
     return panel;

@@ -17,7 +17,7 @@ Imagine arriving in a living Saturnian habitat. Light changes across its rings, 
 - Choose a commitment and record its actual outcome.
 - Capture observations, explore measured patterns and revisit evidence.
 - Reflect privately and optionally ask AI to propose records for approval.
-- Experience a photographic Living Horizon with real Cassini imagery, a local IST clock and optional ambient lighting previews.
+- Experience an application-wide living canvas, with automatic local-time lighting, a branching canopy, water, evidence traces and pointer-responsive light. Change perspectives in Settings.
 
 The preview uses fictional, session-only records. The cinematic world, adaptive recovery loop, Living Strata and Light Echoes are evolving directions, not finished capabilities. No claims of medical benefit or guaranteed behavior change.
 
