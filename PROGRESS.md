@@ -40,3 +40,5 @@ Formatted authored Apps Script, ES modules, CSS, declarations, scripts and tests
 - Initial authored WebGL habitat with an illustrative IST day/night cycle, natural-color Saturn and rings, Uranus, distant Earth, water and independent luminous motion; static fallback and existing motion controls. Existing capture and navigation remain available. No schema, backend, workbook or AI changes. Full cinematic art direction, exact solar geometry and device acceptance remain open.
 
 - Phase 1B initial context lens: deterministic reason for suggested action or observation, with existing priority and navigation controls. Fixed private browser-smoke fixture routing for query strings.
+
+- The context lens now records explicit completion directly through the existing revision-checked commitment API and refreshes the next action. No invented progress or new workbook columns. The broader adaptive cue/floor/recovery workflow remains open.

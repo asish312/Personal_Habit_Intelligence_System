@@ -2417,7 +2417,12 @@ function mount(transport, launchView = async () => '') {
             () => navigate('life'),
             prefs.priority,
             correct,
-            () => navigate('rhythm')
+            () => navigate('rhythm'),
+            (id, expectedRevision) => {
+              void mutate(() =>
+                changeCommitment(client, { id, status: 'COMPLETED', expectedRevision })
+              );
+            }
           )
         : route === 'life'
           ? lifePage(s, task, (id, status, expectedRevision) => {
@@ -2984,10 +2989,10 @@ const { dayBrief } = load("src/frontend/widgets/day-brief/index.mjs");
 const { livingHorizon } = load("src/frontend/widgets/living-horizon/index.mjs");
 const { el, button } = load("src/frontend/shared/ui/index.mjs");
 const { formatValue, applicable } = load("src/frontend/shared/presentation/index.mjs");
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore */
-function todayPage(snapshot, capture, desk, priority, correct, explore) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
+function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
   const page = el('div', '', 'page today-grid');
-  const brief = dayBrief(snapshot, desk, capture, priority, explore);
+  const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
   brief.prepend(livingHorizon());
   page.append(brief);
   const section = el('section', '', 'panel');
@@ -3067,8 +3072,8 @@ define("src/frontend/widgets/day-brief/index.mjs",function(load){
 const { evidence } = load("src/frontend/entities/day/index.mjs");
 const { el, button } = load("src/frontend/shared/ui/index.mjs");
 const { coverage, applicable, formatDay } = load("src/frontend/shared/presentation/index.mjs");
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} openDesk @param {(id:string)=>void} capture @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {()=>void} explore */
-function dayBrief(snapshot, openDesk, capture, priority, explore) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} openDesk @param {(id:string)=>void} capture @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
+function dayBrief(snapshot, openDesk, capture, priority, explore, complete) {
   const facts = evidence(snapshot),
     progress = coverage(snapshot),
     panel = el('section', '', 'panel brief'),
@@ -3125,10 +3130,19 @@ function dayBrief(snapshot, openDesk, capture, priority, explore) {
   const unrecorded = snapshot.activities.find(
     (a) => a.quick && a.value === null && applicable(a, snapshot.day)
   );
-  if (priority !== 'rhythm' && facts.next && snapshot.tasksEnabled) {
+  const next = snapshot.tasksEnabled ? facts.next : null;
+  if (next && (priority !== 'rhythm' || !unrecorded)) {
     action.append(
-      el('h2', facts.next.title),
-      el('p', 'Shown because you have an open commitment due today or earlier.', 'sub'),
+      el('h2', next.title),
+      el(
+        'p',
+        next.date
+          ? 'Shown because this open commitment is due today or earlier.'
+          : 'Shown because this is an open, unscheduled commitment.',
+        'sub'
+      ),
+      el('p', 'Mark it complete only after the actual action.', 'sub'),
+      button('Mark completed', () => complete(next.id, next.revision), 'primary'),
       button('Open Life Desk', openDesk)
     );
   } else if (priority !== 'commitments' && unrecorded) {
@@ -3137,12 +3151,6 @@ function dayBrief(snapshot, openDesk, capture, priority, explore) {
       el('p', 'Shown because this applicable activity has no observation yet.', 'sub'),
       el('p', 'If it happened, capture it. Otherwise leave it unrecorded.', 'sub'),
       button('Log observation', () => capture(unrecorded.id))
-    );
-  } else if (facts.next && snapshot.tasksEnabled) {
-    action.append(
-      el('h2', facts.next.title),
-      el('p', 'Shown because you have an open commitment due today or earlier.', 'sub'),
-      button('Open Life Desk', openDesk)
     );
   } else
     action.append(

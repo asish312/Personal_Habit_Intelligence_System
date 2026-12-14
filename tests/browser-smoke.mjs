@@ -25,6 +25,10 @@ try {
     const noOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.equal(await noOverflow(), true, 'Today overflow at ' + width);
+    const lens = page.locator('.next-action');
+    await lens.getByRole('button', { name: 'Mark completed' }).click();
+    await lens.getByRole('heading', { name: 'Plan a quiet family evening' }).waitFor();
+    await page.getByText('Saved.', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Find / Ask', exact: true }).click();
     await page.locator('dialog input[type=search]').fill('Reading');
     await page.locator('dialog .result').first().click();

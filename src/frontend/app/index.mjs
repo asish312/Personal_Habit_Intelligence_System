@@ -340,7 +340,12 @@ export function mount(transport, launchView = async () => '') {
             () => navigate('life'),
             prefs.priority,
             correct,
-            () => navigate('rhythm')
+            () => navigate('rhythm'),
+            (id, expectedRevision) => {
+              void mutate(() =>
+                changeCommitment(client, { id, status: 'COMPLETED', expectedRevision })
+              );
+            }
           )
         : route === 'life'
           ? lifePage(s, task, (id, status, expectedRevision) => {
