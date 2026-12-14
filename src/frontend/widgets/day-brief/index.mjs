@@ -76,10 +76,14 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       el('p', 'Begin with the smallest useful step.', 'sub')
     );
     const actions = el('div', '', 'lens-actions');
-    const begin = button('Begin', () => {
-      begin.hidden = true;
-      guidance.hidden = false;
-    }, 'primary');
+    const begin = button(
+      'Begin',
+      () => {
+        begin.hidden = true;
+        guidance.hidden = false;
+      },
+      'primary'
+    );
     const guidance = el('p', 'Do the action away from the screen. Return when ready.', 'sub');
     guidance.hidden = true;
     actions.append(
