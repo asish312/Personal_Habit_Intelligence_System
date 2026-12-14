@@ -79,7 +79,9 @@ export function startHorizon(sky) {
       const star = stars[i];
       const x = ((star.x * w + time * star.depth * 0.45) % w + w) % w;
       paint.globalAlpha = (0.26 + 0.14 * Math.sin(star.phase + time * 0.18)) * star.depth;
-      paint.fillStyle = star.tone > 0.85 ? '#e9cba4' : star.tone < 0.2 ? '#abc8ee' : '#ebedf4';
+      paint.fillStyle = '#ebedf4';
+      if (star.tone > 0.85) paint.fillStyle = '#e9cba4';
+      else if (star.tone < 0.2) paint.fillStyle = '#abc8ee';
       paint.beginPath();
       paint.arc(x, star.y * h, 0.45 + star.depth * 0.65, 0, Math.PI * 2);
       paint.fill();

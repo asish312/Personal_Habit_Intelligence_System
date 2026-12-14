@@ -35,8 +35,9 @@ export function glyph(name) {
 }
 /** @param {HTMLElement} nav @param {string} active @param {boolean} busy @param {(id:string)=>void} navigate */
 export function renderNav(nav, active, busy, navigate) {
+  const visible = destinations.filter((item) => item.id !== 'settings');
   nav.replaceChildren(
-    ...destinations.filter((item) => item.id !== 'settings').map((item) => {
+    ...visible.map((item) => {
       const b = button('', () => navigate(item.id), 'nav-link');
       b.append(glyph(item.icon), el('span', item.label));
       b.disabled = busy;
