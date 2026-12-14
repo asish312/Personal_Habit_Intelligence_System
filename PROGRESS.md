@@ -38,3 +38,5 @@ Formatted authored Apps Script, ES modules, CSS, declarations, scripts and tests
 ## Phase 1A — Living Horizon
 
 - Initial authored WebGL habitat with an illustrative IST day/night cycle, natural-color Saturn and rings, Uranus, distant Earth, water and independent luminous motion; static fallback and existing motion controls. Existing capture and navigation remain available. No schema, backend, workbook or AI changes. Full cinematic art direction, exact solar geometry and device acceptance remain open.
+
+- Phase 1B initial context lens: deterministic reason for suggested action or observation, with existing priority and navigation controls. Fixed private browser-smoke fixture routing for query strings.

@@ -12,13 +12,7 @@ export function horizonClock(now) {
   const minute = Number(parts.find((p) => p.type === 'minute')?.value || 0);
   const hours = hour + minute / 60;
   const phase =
-    hours < 5 || hours >= 19
-      ? 'night'
-      : hours < 7
-        ? 'dawn'
-        : hours < 17
-          ? 'day'
-          : 'dusk';
+    hours < 5 || hours >= 19 ? 'night' : hours < 7 ? 'dawn' : hours < 17 ? 'day' : 'dusk';
   return {
     hours,
     phase,
@@ -170,27 +164,30 @@ export function livingHorizon() {
 
 /** Own the renderer lifecycle; no continuous rendering when paused or hidden. @param {HTMLElement} view */
 export function startHorizon(view) {
-  const section = view.querySelector('.living-horizon');
-  if (!(section instanceof HTMLElement)) return () => {};
-  const canvas = section.querySelector('canvas');
-  const clock = section.querySelector('.horizon-clock');
-  if (!(canvas instanceof HTMLCanvasElement) || !clock) return () => {};
+  const root = view.querySelector('.living-horizon');
+  if (!(root instanceof HTMLElement)) return () => {};
+  const surface = root.querySelector('canvas');
+  const clock = root.querySelector('.horizon-clock');
+  if (!(surface instanceof HTMLCanvasElement) || !clock) return () => {};
+  const section = root;
+  const canvas = surface;
   let state = horizonClock(new Date());
   function updateClock() {
     state = horizonClock(new Date());
-    section instanceof HTMLElement && (section.dataset.phase = state.phase);
+    section.dataset.phase = state.phase;
     if (clock) clock.textContent = state.label + ' · ' + state.phase;
   }
   updateClock();
-  const gl = canvas.getContext('webgl', {
+  const context = canvas.getContext('webgl', {
     alpha: false,
     antialias: false,
     powerPreference: 'low-power'
   });
-  if (!gl) {
+  if (!context) {
     const timer = window.setInterval(updateClock, 60000);
     return () => window.clearInterval(timer);
   }
+  const gl = context;
   const vs = compile(gl, gl.VERTEX_SHADER, vertex);
   const fs = compile(gl, gl.FRAGMENT_SHADER, fragment);
   const program = gl.createProgram();
@@ -245,7 +242,7 @@ export function startHorizon(view) {
   }
   /** @param {number} timestamp */
   function draw(timestamp) {
-    if (!gl || !canvas || lost || stopped || document.hidden || !visible) return;
+    if (lost || stopped || document.hidden || !visible) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5, 1100 / rect.width);
@@ -280,8 +277,8 @@ export function startHorizon(view) {
   }
   function contextLost() {
     lost = true;
-    canvas instanceof HTMLCanvasElement && (canvas.hidden = true);
-    section instanceof HTMLElement && (section.dataset.renderer = 'static');
+    canvas.hidden = true;
+    section.dataset.renderer = 'static';
     sync();
   }
   canvas.addEventListener('webglcontextlost', contextLost);

@@ -998,8 +998,14 @@ button:active:not(:disabled) {
     radial-gradient(ellipse at 17% 20%, #ffffff88 0 0.6px, transparent 1px),
     radial-gradient(ellipse at 65% 37%, #ffffff77 0 0.5px, transparent 1px),
     radial-gradient(ellipse at 78% 13%, #ffffff77 0 0.7px, transparent 1px),
-    radial-gradient(ellipse at 50% 85%, #304b55, transparent 72%), #040912;
-  background-size: 29px 37px, 49px 53px, 71px 59px, auto, auto;
+    radial-gradient(ellipse at 50% 85%, #304b55, transparent 72%),
+    #040912;
+  background-size:
+    29px 37px,
+    49px 53px,
+    71px 59px,
+    auto,
+    auto;
 }
 .living-horizon[data-phase='day'] .horizon-fallback {
   background-color: #264c5b;

@@ -7,7 +7,8 @@ const html = readFileSync('docs/index.html');
 const privateHtml = readFileSync('apps-script/Index.html');
 const server = createServer((req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(req.url === '/private' ? privateHtml : html);
+  const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+  res.end(pathname === '/private' ? privateHtml : html);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const url = 'http://127.0.0.1:' + server.address().port;

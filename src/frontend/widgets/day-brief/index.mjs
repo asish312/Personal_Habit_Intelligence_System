@@ -55,19 +55,29 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore) {
     return panel;
   const action = el('div', '', 'next-action');
   action.append(el('span', 'ONE USEFUL NEXT STEP', 'eyebrow'));
+  action.setAttribute('aria-label', 'Context lens');
   const unrecorded = snapshot.activities.find(
     (a) => a.quick && a.value === null && applicable(a, snapshot.day)
   );
   if (priority !== 'rhythm' && facts.next && snapshot.tasksEnabled) {
-    action.append(el('h2', facts.next.title), button('Open Life Desk', openDesk));
+    action.append(
+      el('h2', facts.next.title),
+      el('p', 'Shown because you have an open commitment due today or earlier.', 'sub'),
+      button('Open Life Desk', openDesk)
+    );
   } else if (priority !== 'commitments' && unrecorded) {
     action.append(
       el('h2', unrecorded.name),
+      el('p', 'Shown because this applicable activity has no observation yet.', 'sub'),
       el('p', 'If it happened, capture it. Otherwise leave it unrecorded.', 'sub'),
       button('Log observation', () => capture(unrecorded.id))
     );
   } else if (facts.next && snapshot.tasksEnabled) {
-    action.append(el('h2', facts.next.title), button('Open Life Desk', openDesk));
+    action.append(
+      el('h2', facts.next.title),
+      el('p', 'Shown because you have an open commitment due today or earlier.', 'sub'),
+      button('Open Life Desk', openDesk)
+    );
   } else
     action.append(
       el('h2', 'Make space for the ordinary'),
