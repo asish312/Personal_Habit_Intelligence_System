@@ -1109,123 +1109,61 @@ nav button {
 .completion-action {
   color: var(--signal);
 }
-.living-horizon {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(120px, 1fr) auto;
-  min-width: 0;
-  background: #08090c;
-  color: #edf0f3;
-  overflow: hidden;
-  isolation: isolate;
-  border-top: 1px solid var(--line);
-}
-.horizon-caption {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px 4px;
-  z-index: 1;
-}
-.horizon-caption p {
-  color: #ddd9d0;
-  font-size: 14px;
-  font-weight: 500;
-}
-.horizon-caption .eyebrow {
-  color: #a5acb6;
-}
-.horizon-tools {
-  display: grid;
-  gap: 4px;
-  justify-items: end;
-  flex: none;
-}
-.horizon-clock {
-  color: #b6bfc8;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-.sky-preview {
-  width: auto;
-  padding: 4px 7px;
-  font-size: 12px;
-  min-height: 36px;
-  color: #c9d0d8;
-  border-color: #303640;
-  background: #15181e;
-}
-.horizon-scene {
-  position: relative;
-  min-height: 150px;
-  overflow: hidden;
-  background: #000;
-}
-.horizon-photo {
-  position: absolute;
+/* Shared living sky, never a separate dashboard card. */
+.living-sky {
+  position: fixed;
   inset: 0;
-  background-image: url('__CASSINI_IMAGE__');
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: 50% 52%;
-  transform: scale(1.015);
-  animation: cassini-drift 48s ease-in-out infinite alternate;
-}
-.horizon-scene::after {
-  position: absolute;
-  inset: 0;
-  content: '';
   pointer-events: none;
-  background: linear-gradient(0deg, #08090c, transparent 12%, transparent 90%, #08090c);
+  overflow: hidden;
+  z-index: 0;
+  background: radial-gradient(ellipse at 70% 8%, #1d244044, transparent 54%);
 }
-.living-horizon[data-phase='dawn'] .horizon-scene {
-  background: radial-gradient(ellipse at 75% 80%, #372b23, #000 74%);
+.sky-stars,
+.sky-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.living-horizon[data-phase='day'] .horizon-scene {
-  background: radial-gradient(ellipse at 70% 20%, #202b38, #000 74%);
+.sky-photo {
+  display: none;
+  background-image: url('__CASSINI_IMAGE__');
+  background-size: min(95vw, 1400px) auto;
+  background-repeat: no-repeat;
+  background-position: right 12% top 8%;
+  opacity: 0.24;
+  animation: sky-drift 80s ease-in-out infinite alternate;
 }
-.living-horizon[data-phase='dusk'] .horizon-scene {
-  background: radial-gradient(ellipse at 35% 75%, #302638, #000 75%);
+[data-atmosphere='saturn'] .sky-photo {
+  display: block;
 }
-.living-horizon[data-phase='night'] .horizon-photo {
-  filter: brightness(0.96);
+[data-atmosphere='saturn'] .sky-stars,
+[data-atmosphere='silent'] .living-sky {
+  display: none;
 }
-.living-horizon[data-phase='dawn'] .horizon-photo {
-  filter: brightness(1.05) sepia(0.07);
+[data-sky-phase='dawn'] .living-sky {
+  background: radial-gradient(ellipse at 75% 0, #49352844, transparent 60%);
 }
-.living-horizon[data-phase='dusk'] .horizon-photo {
-  filter: brightness(0.92) sepia(0.04);
+[data-sky-phase='day'] .living-sky {
+  background: radial-gradient(ellipse at 75% 0, #223b4c55, transparent 60%);
 }
-.horizon-foot {
-  display: grid;
-  gap: 2px;
-  padding: 7px 16px 12px;
-  font-size: 10px;
+[data-sky-phase='dusk'] .living-sky {
+  background: radial-gradient(ellipse at 75% 0, #452f4244, transparent 60%);
 }
-.horizon-foot .sub,
-.horizon-credit {
-  color: #a5acb6;
-  font-size: 10px;
+[data-sky-awake='false'] .sky-photo {
+  animation-play-state: paused;
 }
-.horizon-credit {
-  text-decoration: none;
-}
-.horizon-credit:hover,
-.horizon-credit:focus-visible {
-  text-decoration: underline;
-}
-@keyframes cassini-drift {
+@keyframes sky-drift {
   from {
-    transform: translateX(-0.6%) scale(1.015);
+    transform: translateX(-0.5%) scale(1.01);
   }
   to {
-    transform: translateX(0.6%) scale(1.045);
+    transform: translateX(0.5%) scale(1.035);
   }
 }
-.living-horizon[data-visible='false'] .horizon-photo,
-.living-horizon[data-awake='false'] .horizon-photo {
-  animation-play-state: paused;
+#app {
+  position: relative;
+  z-index: 1;
 }
 .brief-evidence {
   display: flex;
@@ -1329,15 +1267,7 @@ section.daily-detail {
 }
 @media (min-width: 1024px) {
   .brief {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  }
-  .living-horizon {
-    border-top: 0;
-    border-left: 1px solid var(--line);
-    min-height: 270px;
-  }
-  .horizon-photo {
-    background-size: auto 100%;
+    grid-template-columns: minmax(0, 1fr);
   }
   .brief-evidence {
     grid-column: 1 / -1;
@@ -1369,15 +1299,6 @@ section.daily-detail {
     font-size: 12px;
     padding: 8px 9px;
   }
-  .horizon-scene {
-    height: clamp(150px, 45vw, 235px);
-  }
-  .horizon-caption {
-    padding: 10px 12px 2px;
-  }
-  .horizon-foot {
-    padding: 5px 12px 10px;
-  }
   .brief-evidence {
     gap: 12px;
     padding: 12px 14px;
@@ -1393,10 +1314,155 @@ section.daily-detail {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .horizon-photo {
+  .sky-photo {
     animation: none;
   }
 }
-[data-motion='false'] .horizon-photo {
+[data-motion='false'] .sky-photo {
   animation: none;
+}
+
+/* Quiet workspace patterns from FINORA and Growing Together. */
+:root[data-theme='obsidian'] {
+  --bg: #030407;
+  --panel: #0c1018;
+  --surface: #121823;
+  --line: #30394a;
+  --accent: #e6cda3;
+  --signal: #83ddc2;
+}
+:root {
+  --nav-width: 204px;
+}
+:root[data-compact-nav='true'] {
+  --nav-width: 66px;
+}
+.panel,
+.page-intro {
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  border-color: color-mix(in srgb, var(--line) 76%, transparent);
+}
+.brief {
+  background: color-mix(in srgb, var(--panel) 74%, transparent);
+}
+.metric {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+}
+.top {
+  align-items: center;
+}
+.brand {
+  gap: 6px;
+}
+.brand small {
+  padding: 2px 5px;
+  font-size: 10px;
+}
+.top-actions {
+  gap: 5px;
+  align-items: center;
+}
+.top-actions button {
+  min-height: 44px;
+  padding: 7px 10px;
+}
+.icon-action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.icon-action[aria-current='page'] {
+  color: var(--accent);
+}
+.nav-toggle {
+  display: none;
+}
+.settings-categories {
+  gap: 2px;
+  padding: 8px 16px;
+}
+.settings-category {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 15px 4px;
+}
+.settings-category:last-child {
+  border-bottom: 0;
+}
+.settings-category > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+.settings-category small {
+  font-size: 12px;
+}
+.settings-back {
+  justify-self: start;
+}
+.arrival-lens {
+  gap: 12px;
+}
+.brief-evidence {
+  padding: 10px 20px;
+}
+@media (min-width: 1024px) {
+  .nav-toggle {
+    display: block;
+  }
+  nav {
+    padding: 92px 9px 18px;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+  }
+  [data-compact-nav='true'] nav {
+    padding-inline: 7px;
+  }
+  [data-compact-nav='true'] nav::before {
+    content: 'Y';
+    left: 24px;
+    color: var(--accent);
+    font-size: 18px;
+  }
+  [data-compact-nav='true'] nav .nav-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  [data-compact-nav='true'] nav .nav-link span {
+    display: none;
+  }
+  #app {
+    padding-left: calc(var(--nav-width) + 24px);
+  }
+}
+@media (max-width: 650px) {
+  .brand {
+    display: grid;
+    gap: 2px;
+  }
+  .brand small {
+    justify-self: start;
+    font-size: 9px;
+  }
+  .tagline {
+    font-size: 10px;
+  }
+  .top-actions button {
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+  .top-actions .icon-action {
+    width: 38px;
+  }
+  .top-actions .icon-action svg {
+    width: 19px;
+  }
+  .brief-evidence {
+    padding: 10px 14px;
+  }
 }

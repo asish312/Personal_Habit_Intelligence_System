@@ -20,48 +20,25 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url);
     await page.locator('.coverage-orbit').waitFor();
-    assert.equal(await page.locator('.living-horizon').count(), 1);
-    assert.match(await page.locator('.horizon-clock').textContent(), /IST/);
+    assert.equal(await page.locator('.living-sky').count(), 1);
+    assert.equal(await page.locator('.living-horizon').count(), 0);
+    assert.equal(await page.locator('html').getAttribute('data-atmosphere'), 'starlight');
+    assert.equal(await page.locator('.scopebar').isVisible(), false);
+    assert.equal(await page.locator('nav').getByRole('button', { name: 'Settings' }).count(), 0);
     const noOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.equal(await noOverflow(), true, 'Today overflow at ' + width);
-    const scene = await page.locator('.horizon-scene').boundingBox();
-    const action = await page.locator('.arrival-lens').boundingBox();
-    assert.ok(scene && action, 'Visible arrival regions');
-    assert.ok(
-      action.x + action.width <= scene.x + 2 || action.y + action.height <= scene.y + 2,
-      'Action must not cover the landscape at ' + width
-    );
-    assert.ok(scene.height >= 120, 'Photographic horizon remains visible');
-    assert.equal(await page.locator('.living-horizon').getAttribute('data-renderer'), 'photograph');
-    assert.equal(await page.locator('.living-horizon canvas').count(), 0);
-    const photoLoaded = await page.locator('.horizon-photo').evaluate(async (node) => {
-      const background = getComputedStyle(node).backgroundImage;
-      const url = background.slice(5, -2);
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      return image.naturalWidth > 1000 && image.naturalHeight > 500;
-    });
-    assert.ok(photoLoaded, 'Embedded Cassini photograph decoded');
+    await page.getByRole('button', { name: 'Date', exact: true }).click();
+    assert.equal(await page.locator('.scopebar').isVisible(), true);
+    await page.getByRole('button', { name: 'Date', exact: true }).click();
+    assert.equal(await page.locator('.scopebar').isVisible(), false);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    assert.equal(
-      await page.locator('.horizon-photo').evaluate((node) => getComputedStyle(node).animationName),
-      'none'
-    );
+    await page.locator('.living-sky[data-running="false"]').waitFor();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    const sky = page.getByRole('combobox', { name: 'Sky preview' });
-    await sky.selectOption('6');
-    assert.equal(await page.locator('.living-horizon').getAttribute('data-phase'), 'dawn');
-    await sky.selectOption('12');
-    assert.equal(await page.locator('.living-horizon').getAttribute('data-phase'), 'day');
-    await sky.selectOption('0');
-    assert.equal(await page.locator('.living-horizon').getAttribute('data-phase'), 'night');
-    await sky.selectOption('live');
+    await page.locator('.living-sky[data-running="true"]').waitFor();
     if (width === 390 || width === 1024) {
-      const renderer = await page.locator('.living-horizon').getAttribute('data-renderer');
-      const shot = await page.locator('.brief').screenshot({ type: 'jpeg', quality: 55 });
-      console.log('VISUAL_BEGIN ' + width + ' ' + renderer);
+      const shot = await page.screenshot({ type: 'jpeg', quality: 55 });
+      console.log('VISUAL_BEGIN ' + width + ' starlight');
       for (const chunk of shot.toString('base64').match(/.{1,6000}/g) || []) console.log(chunk);
       console.log('VISUAL_END ' + width);
     }
@@ -88,9 +65,25 @@ try {
     await page.getByRole('heading', { name: 'Make room for what matters.' }).waitFor();
     await page.locator('nav').getByRole('button', { name: 'Journal' }).click();
     await page.getByRole('heading', { name: 'A quiet space for reflection.' }).waitFor();
-    await page.locator('nav').getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'Motion: On' }).count(), 0);
+    await page.getByRole('button', { name: /Appearance & living sky/ }).click();
     await page.getByRole('button', { name: 'Motion: On' }).click();
     assert.equal(await page.locator('html').getAttribute('data-motion'), 'false');
+    await page.getByLabel('Living background').selectOption('saturn');
+    assert.equal(await page.locator('html').getAttribute('data-atmosphere'), 'saturn');
+    assert.equal(await page.locator('.sky-photo').isVisible(), true);
+    await page.getByLabel('Living background').selectOption('silent');
+    assert.equal(await page.locator('.living-sky').isVisible(), false);
+    await page.getByRole('button', { name: '← All settings' }).click();
+    assert.equal(await page.getByLabel('Living background').count(), 0);
+    if (width >= 1024) {
+      const toggle = page.getByRole('button', { name: 'Toggle navigation' });
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      await toggle.click();
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      await toggle.click();
+    }
     assert.equal(await noOverflow(), true, 'Settings overflow at ' + width);
     assert.deepEqual(errors, [], 'Browser errors at ' + width);
     await page.close();

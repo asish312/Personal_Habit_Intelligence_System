@@ -20,88 +20,102 @@ export function horizonClock(now) {
   };
 }
 
+// Shared ambient layer, inspired by Growing Together's bounded Living Galaxy.
 export function livingHorizon() {
-  const section = el('section', '', 'living-horizon');
-  section.setAttribute('aria-label', 'Living Horizon · Cassini photographic study');
-  section.dataset.renderer = 'photograph';
-  section.dataset.phase = 'night';
-  section.dataset.visible = 'true';
-  const scene = el('div', '', 'horizon-scene');
-  const art = el('div', '', 'horizon-photo');
-  art.setAttribute('aria-hidden', 'true');
-  scene.append(art);
-  const caption = el('div', '', 'horizon-caption');
-  const identity = el('div');
-  identity.append(el('span', 'LIVING HORIZON', 'eyebrow'), el('p', 'Saturn · Cassini'));
-  const clock = el('span', '', 'horizon-clock');
-  const sky = el('select', '', 'sky-preview');
-  sky.setAttribute('aria-label', 'Sky preview');
-  for (const [value, label] of [
-    ['live', 'Auto light'],
-    ['6', 'Dawn'],
-    ['12', 'Daylight'],
-    ['18', 'Dusk'],
-    ['0', 'Night']
-  ]) {
-    const option = el('option', label);
-    option.value = value;
-    sky.append(option);
-  }
-  const controls = el('div', '', 'horizon-tools');
-  controls.append(clock, sky);
-  caption.append(identity, controls);
-  const credit = el('a', 'Cassini · NASA/JPL/SSI · 2004', 'horizon-credit');
-  credit.href = 'https://science.nasa.gov/svs/true-saturn/';
-  credit.target = '_blank';
-  credit.rel = 'noopener noreferrer';
-  const foot = el('div', '', 'horizon-foot');
-  foot.append(credit, el('span', 'Archival image · ambient local light', 'sub'));
-  section.append(caption, scene, foot);
-  return section;
+  const sky = el('div', '', 'living-sky');
+  sky.setAttribute('aria-hidden', 'true');
+  sky.append(el('div', '', 'sky-photo'), el('canvas', '', 'sky-stars'));
+  return sky;
 }
 
-/** @param {HTMLElement} view */
-export function startHorizon(view) {
-  const root = view.querySelector('.living-horizon');
-  if (!(root instanceof HTMLElement)) return () => {};
-  const section = root;
-  const clock = section.querySelector('.horizon-clock');
-  const sky = section.querySelector('.sky-preview');
-  if (!clock || !(sky instanceof HTMLSelectElement)) return () => {};
-  const preview = sky;
-  function sync() {
-    const state = horizonClock(new Date());
-    const phase =
-      preview.value === 'live'
-        ? state.phase
-        : preview.value === '6'
-          ? 'dawn'
-          : preview.value === '12'
-            ? 'day'
-            : preview.value === '18'
-              ? 'dusk'
-              : 'night';
-    section.dataset.phase = phase;
-    section.dataset.awake = String(!document.hidden);
-    if (clock)
-      clock.textContent =
-        preview.value === 'live' ? state.label + ' · ' + phase : 'Preview · ' + phase;
+/** @param {HTMLElement} sky */
+export function startHorizon(sky) {
+  const surface = sky.querySelector('canvas');
+  const ctx = surface?.getContext('2d');
+  if (!surface || !ctx) return () => {};
+  const canvas = surface;
+  const paint = ctx;
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const html = document.documentElement;
+  let seed = 9173;
+  function random() {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
   }
-  const observer =
-    typeof IntersectionObserver === 'undefined'
-      ? null
-      : new IntersectionObserver((entries) => {
-          section.dataset.visible = String(entries.some((entry) => entry.isIntersecting));
-        });
-  observer?.observe(section);
-  preview.addEventListener('change', sync);
+  const stars = Array.from({ length: 144 }, () => ({
+    x: random(),
+    y: random(),
+    depth: 0.2 + random() * 0.8,
+    phase: random() * Math.PI * 2,
+    tone: random()
+  }));
+  let w = 1;
+  let h = 1;
+  let scale = 1;
+  let frame = 0;
+  let last = 0;
+  let time = 0;
+  function resize() {
+    w = Math.max(1, window.innerWidth);
+    h = Math.max(1, window.innerHeight);
+    scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2000000 / (w * h)));
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+  }
+  function active() {
+    return (
+      !document.hidden &&
+      !media.matches &&
+      html.dataset.motion !== 'false' &&
+      html.dataset.atmosphere === 'starlight'
+    );
+  }
+  function draw() {
+    paint.setTransform(scale, 0, 0, scale, 0, 0);
+    paint.clearRect(0, 0, w, h);
+    if (html.dataset.atmosphere !== 'starlight') return;
+    const count = w < 768 ? 74 : stars.length;
+    for (let i = 0; i < count; i++) {
+      const star = stars[i];
+      const x = ((star.x * w + time * star.depth * 0.45) % w + w) % w;
+      paint.globalAlpha = (0.26 + 0.14 * Math.sin(star.phase + time * 0.18)) * star.depth;
+      paint.fillStyle = star.tone > 0.85 ? '#e9cba4' : star.tone < 0.2 ? '#abc8ee' : '#ebedf4';
+      paint.beginPath();
+      paint.arc(x, star.y * h, 0.45 + star.depth * 0.65, 0, Math.PI * 2);
+      paint.fill();
+    }
+    paint.globalAlpha = 1;
+  }
+  /** @param {number} timestamp */
+  function tick(timestamp) {
+    frame = 0;
+    if (!active()) return;
+    if (!last || timestamp - last >= 42) {
+      time += last ? Math.min((timestamp - last) / 1000, 0.1) : 0;
+      last = timestamp;
+      draw();
+    }
+    frame = window.requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (frame) window.cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+    html.dataset.skyPhase = horizonClock(new Date()).phase;
+    html.dataset.skyAwake = String(!document.hidden);
+    sky.dataset.running = String(active());
+    if (!document.hidden) draw();
+    if (active()) frame = window.requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', () => {
+    resize();
+    sync();
+  });
   document.addEventListener('visibilitychange', sync);
-  const timer = window.setInterval(sync, 60000);
+  media.addEventListener('change', sync);
+  window.setInterval(sync, 60000);
+  resize();
   sync();
-  return () => {
-    window.clearInterval(timer);
-    observer?.disconnect();
-    preview.removeEventListener('change', sync);
-    document.removeEventListener('visibilitychange', sync);
-  };
+  // One instance per application mount; route changes only synchronize preferences.
+  return sync;
 }
