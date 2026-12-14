@@ -248,6 +248,7 @@ export function startHorizon(sky, read) {
   const leaves = foliage;
   const html = document.documentElement;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = media.matches;
   let w = 1,
     h = 1,
     scale = 1,
@@ -266,7 +267,7 @@ export function startHorizon(sky, read) {
   let realms = worldEvidence(null);
   function active() {
     return (
-      !document.hidden && !media.matches && html.dataset.motion !== 'false' && mode !== 'silent'
+      !document.hidden && !reduced && html.dataset.motion !== 'false' && mode !== 'silent'
     );
   }
   function prepare() {
@@ -401,7 +402,10 @@ export function startHorizon(sky, read) {
   /** @param {number} timestamp */
   function tick(timestamp) {
     frame = 0;
-    if (!active()) return;
+    if (!active()) {
+      sky.dataset.running = 'false';
+      return;
+    }
     if (timestamp - last >= 42) {
       time += Math.min(0.08, (timestamp - last) / 1000);
       last = timestamp;
@@ -414,6 +418,7 @@ export function startHorizon(sky, read) {
     frame = requestAnimationFrame(tick);
   }
   function sync() {
+    reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     prepare();
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
@@ -449,6 +454,9 @@ export function startHorizon(sky, read) {
   window.addEventListener('pointerdown', magic, { passive: true });
   document.addEventListener('visibilitychange', sync);
   media.addEventListener('change', sync);
+  window.setInterval(() => {
+    if (reduced !== matchMedia('(prefers-reduced-motion: reduce)').matches) sync();
+  }, 250);
   window.setInterval(sync, 60000);
   sync();
   return sync;
