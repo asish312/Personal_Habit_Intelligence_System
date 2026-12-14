@@ -1131,7 +1131,9 @@ nav button {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #03071355, transparent 55%), linear-gradient(0deg, #050b14bd, transparent 60%);
+  background:
+    linear-gradient(90deg, #03071355, transparent 55%),
+    linear-gradient(0deg, #050b14bd, transparent 60%);
 }
 #app {
   position: relative;

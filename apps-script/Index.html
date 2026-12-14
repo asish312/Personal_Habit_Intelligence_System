@@ -1131,7 +1131,9 @@ nav button {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #03071355, transparent 55%), linear-gradient(0deg, #050b14bd, transparent 60%);
+  background:
+    linear-gradient(90deg, #03071355, transparent 55%),
+    linear-gradient(0deg, #050b14bd, transparent 60%);
 }
 #app {
   position: relative;
@@ -2361,7 +2363,13 @@ function normalizePreferences(raw) {
     theme: p.theme === 'moonstone' ? 'moonstone' : 'obsidian',
     motion: p.motion !== false,
     companion: p.companion === true,
-    atmosphere: p.atmosphere === 'canopy' || p.atmosphere === 'weave' || p.atmosphere === 'orrery' || p.atmosphere === 'silent' ? p.atmosphere : 'habitat',
+    atmosphere:
+      p.atmosphere === 'canopy' ||
+      p.atmosphere === 'weave' ||
+      p.atmosphere === 'orrery' ||
+      p.atmosphere === 'silent'
+        ? p.atmosphere
+        : 'habitat',
     compactNav: p.compactNav !== false,
     priority:
       p.priority === 'commitments' || p.priority === 'rhythm' || p.priority === 'off'
@@ -3828,7 +3836,7 @@ function planet(c, x, y, r) {
       c.fillStyle = g;
       c.fillRect(-r, -r, r * 2, r * 2);
       for (let i = 0; i < 118; i++) {
-        const yy = -r + i * r / 59;
+        const yy = -r + (i * r) / 59;
         c.strokeStyle = i % 3 === 0 ? '#382c263d' : '#fff2ce26';
         c.lineWidth = r * (0.005 + random(i) * 0.023);
         c.beginPath();
@@ -3846,10 +3854,19 @@ function planet(c, x, y, r) {
     }
     for (let i = 0; i < 70; i++) {
       const radius = r * (1.24 + i * 0.019);
-      c.strokeStyle = i > 37 && i < 43 ? '#11182378' : 'rgba(237,211,172,' + (0.13 + random(i + 44) * 0.43) + ')';
+      c.strokeStyle =
+        i > 37 && i < 43 ? '#11182378' : 'rgba(237,211,172,' + (0.13 + random(i + 44) * 0.43) + ')';
       c.lineWidth = Math.max(0.5, r * 0.019);
       c.beginPath();
-      c.ellipse(0, 0, radius, radius * 0.31, 0, pass === 0 ? Math.PI : 0, pass === 0 ? Math.PI * 2 : Math.PI);
+      c.ellipse(
+        0,
+        0,
+        radius,
+        radius * 0.31,
+        0,
+        pass === 0 ? Math.PI : 0,
+        pass === 0 ? Math.PI * 2 : Math.PI
+      );
       c.stroke();
     }
   }
@@ -3884,7 +3901,8 @@ function branch(c, x, y, len, angle, depth, seed) {
   }
   branch(c, nx, ny, len * 0.72, angle - 0.34 - random(seed + 4) * 0.31, depth - 1, seed * 3 + 1);
   branch(c, nx, ny, len * 0.69, angle + 0.33 + random(seed + 8) * 0.29, depth - 1, seed * 3 + 2);
-  if (depth > 2) branch(c, nx, ny, len * 0.58, angle + (random(seed + 9) - 0.5) * 0.45, depth - 1, seed * 3 + 3);
+  if (depth > 2)
+    branch(c, nx, ny, len * 0.58, angle + (random(seed + 9) - 0.5) * 0.45, depth - 1, seed * 3 + 3);
 }
 
 /** @param {CanvasRenderingContext2D} c @param {number} w @param {number} h @param {string} phase @param {string} mode */
@@ -3899,7 +3917,7 @@ function backdrop(c, w, h, phase, mode) {
   c.fillStyle = sky;
   c.fillRect(0, 0, w, h);
   glow(c, w * 0.68, h * 0.25, w * 0.36, '#7061b23b');
-  glow(c, w * 0.18, h * 0.47, w * 0.30, twilight ? '#ffd2a56b' : '#318c9b40');
+  glow(c, w * 0.18, h * 0.47, w * 0.3, twilight ? '#ffd2a56b' : '#318c9b40');
   for (let i = 0; i < 1400; i++) {
     c.fillStyle = 'rgba(208,226,250,' + (0.09 + random(i * 3 + 2) * 0.45) * (day ? 0.28 : 1) + ')';
     const size = i % 73 === 0 ? 1.45 : 0.55;
@@ -3948,7 +3966,7 @@ function backdrop(c, w, h, phase, mode) {
     c.stroke();
   }
   for (let i = 0; i < 3; i++) {
-    const x = w * (0.08 + i * 0.40);
+    const x = w * (0.08 + i * 0.4);
     const y = h * (0.59 + (i % 2) * 0.04);
     const r = w * 0.13;
     const stone = c.createLinearGradient(x, y, x + r, y + h * 0.16);
@@ -3989,12 +4007,26 @@ function startHorizon(sky, read) {
   const leaves = foliage;
   const html = document.documentElement;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  let w = 1, h = 1, scale = 1, frame = 0, last = 0, time = 0;
-  let mode = 'habitat', phase = 'night', signature = '';
-  let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, presence = 0, ripple = 0;
+  let w = 1,
+    h = 1,
+    scale = 1,
+    frame = 0,
+    last = 0,
+    time = 0;
+  let mode = 'habitat',
+    phase = 'night',
+    signature = '';
+  let mx = 0.5,
+    my = 0.5,
+    tx = 0.5,
+    ty = 0.5,
+    presence = 0,
+    ripple = 0;
   let realms = worldEvidence(null);
   function active() {
-    return !document.hidden && !media.matches && html.dataset.motion !== 'false' && mode !== 'silent';
+    return (
+      !document.hidden && !media.matches && html.dataset.motion !== 'false' && mode !== 'silent'
+    );
   }
   function prepare() {
     mode = html.dataset.atmosphere || 'habitat';
@@ -4017,7 +4049,8 @@ function startHorizon(sky, read) {
       const y = h * 0.78;
       glow(leaves, x, y - size * 0.24, size * 0.39, '#69bda32c');
       branch(leaves, x, y, size * 0.18, -Math.PI / 2 + 0.13, 6, 9);
-      for (let i = 0; i < 5; i++) branch(leaves, x, y, size * 0.085, Math.PI * (0.06 + i * 0.21), 3, i + 20);
+      for (let i = 0; i < 5; i++)
+        branch(leaves, x, y, size * 0.085, Math.PI * (0.06 + i * 0.21), 3, i + 20);
     }
   }
   function draw() {
@@ -4036,7 +4069,14 @@ function startHorizon(sky, read) {
           c.lineWidth = 0.8 + random(j) * 2;
           c.beginPath();
           c.moveTo(x + j * 1.5, y);
-          c.bezierCurveTo(x + j * 1.5, y + h * 0.04, x + j * 1.5 + Math.sin(time + j) * 3, h * 0.72, x + j * 2 + 8, h * 0.76);
+          c.bezierCurveTo(
+            x + j * 1.5,
+            y + h * 0.04,
+            x + j * 1.5 + Math.sin(time + j) * 3,
+            h * 0.72,
+            x + j * 2 + 8,
+            h * 0.76
+          );
           c.stroke();
         }
         glow(c, x + 8, h * 0.76, 25, '#9de3dd44');
@@ -4060,15 +4100,25 @@ function startHorizon(sky, read) {
         c.strokeStyle = '#e9d2a54d';
         c.lineWidth = 0.9;
         c.beginPath();
-        c.ellipse(cx, cy, size * (0.13 + i * 0.043), size * (0.055 + i * 0.034), i * 0.54 + time * 0.016, 0, Math.PI * 2);
+        c.ellipse(
+          cx,
+          cy,
+          size * (0.13 + i * 0.043),
+          size * (0.055 + i * 0.034),
+          i * 0.54 + time * 0.016,
+          0,
+          Math.PI * 2
+        );
         c.stroke();
       }
     }
     for (let i = 0; i < (w < 700 ? 75 : 150); i++) {
       const depth = 0.3 + random(i + 500) * 0.7;
-      const x = random(i + 87) * w + Math.sin(time * 0.14 + i) * 22 * depth + (mx - 0.5) * depth * 28;
+      const x =
+        random(i + 87) * w + Math.sin(time * 0.14 + i) * 22 * depth + (mx - 0.5) * depth * 28;
       const y = random(i + 193) * h + Math.cos(time * 0.12 + i * 2) * 17;
-      c.fillStyle = 'rgba(188,231,218,' + (0.27 + 0.34 * (1 + Math.sin(time * 0.8 + i)) / 2) + ')';
+      c.fillStyle =
+        'rgba(188,231,218,' + (0.27 + (0.34 * (1 + Math.sin(time * 0.8 + i))) / 2) + ')';
       c.beginPath();
       c.arc(x, y, 0.5 + depth * 1.1, 0, Math.PI * 2);
       c.fill();
@@ -4076,7 +4126,7 @@ function startHorizon(sky, read) {
     }
     // Each observed domain has an evidence trace. Unknown records do not diminish nature.
     realms.slice(0, 14).forEach((realm, i) => {
-      const a = i / Math.max(1, realms.length) * Math.PI * 2 + time * 0.024;
+      const a = (i / Math.max(1, realms.length)) * Math.PI * 2 + time * 0.024;
       const x = cx + Math.cos(a) * size * 0.27;
       const y = cy + Math.sin(a) * size * 0.17;
       const r = realm.observed ? 4.5 : 2.5;
@@ -4084,7 +4134,12 @@ function startHorizon(sky, read) {
       c.lineWidth = 0.8;
       c.beginPath();
       c.moveTo(cx, cy);
-      c.quadraticCurveTo(cx + Math.cos(a + 0.65) * size * 0.15, cy + Math.sin(a + 0.65) * size * 0.14, x, y);
+      c.quadraticCurveTo(
+        cx + Math.cos(a + 0.65) * size * 0.15,
+        cy + Math.sin(a + 0.65) * size * 0.14,
+        x,
+        y
+      );
       c.stroke();
       glow(c, x, y, r * 6, realm.color + (realm.observed ? '65' : '23'));
       c.fillStyle = realm.color;
@@ -4138,7 +4193,12 @@ function startHorizon(sky, read) {
   }
   /** @param {PointerEvent} event */
   function magic(event) {
-    if (!active() || !(event.target instanceof Element) || event.target.closest('button,input,select,textarea,summary,a,dialog,.panel,header,nav')) return;
+    if (
+      !active() ||
+      !(event.target instanceof Element) ||
+      event.target.closest('button,input,select,textarea,summary,a,dialog,.panel,header,nav')
+    )
+      return;
     tx = mx = event.clientX / w;
     ty = my = event.clientY / h;
     presence = ripple = 1;

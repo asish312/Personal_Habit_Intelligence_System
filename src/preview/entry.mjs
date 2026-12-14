@@ -75,7 +75,8 @@ export function previewTransport(today = localDay()) {
     options: [],
     days: '1,2,3,4,5,6,7',
     aliases: '',
-    dimension: a.id === 'STEPS' ? 'Health & vitality' : a.id === 'REFLECTION' ? 'Reflection' : 'Learning & focus'
+    dimension:
+      a.id === 'STEPS' ? 'Health & vitality' : a.id === 'REFLECTION' ? 'Reflection' : 'Learning & focus'
   }));
   /** @type {Array<Snapshot['events'][number]&{date:string}>} */ const events = [];
   /** @type {Map<string,string>} */ const voided = new Map();

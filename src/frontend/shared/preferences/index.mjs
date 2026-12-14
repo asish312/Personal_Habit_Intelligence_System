@@ -6,7 +6,13 @@ export function normalizePreferences(raw) {
     theme: p.theme === 'moonstone' ? 'moonstone' : 'obsidian',
     motion: p.motion !== false,
     companion: p.companion === true,
-    atmosphere: p.atmosphere === 'canopy' || p.atmosphere === 'weave' || p.atmosphere === 'orrery' || p.atmosphere === 'silent' ? p.atmosphere : 'habitat',
+    atmosphere:
+      p.atmosphere === 'canopy' ||
+      p.atmosphere === 'weave' ||
+      p.atmosphere === 'orrery' ||
+      p.atmosphere === 'silent'
+        ? p.atmosphere
+        : 'habitat',
     compactNav: p.compactNav !== false,
     priority:
       p.priority === 'commitments' || p.priority === 'rhythm' || p.priority === 'off'

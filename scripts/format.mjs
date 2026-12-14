@@ -33,11 +33,9 @@ for (const file of paths) {
   if (write) writeFileSync(path, formatted);
   else {
     mismatches.push(path);
-    if (path.endsWith('living-horizon/index.mjs')) {
-      console.error('FORMAT_EXPECTED_BEGIN');
-      console.error(formatted);
-      console.error('FORMAT_EXPECTED_END');
-    }
+    console.error('FORMAT_EXPECTED_BEGIN ' + path);
+    console.error(formatted);
+    console.error('FORMAT_EXPECTED_END ' + path);
   }
 }
 
