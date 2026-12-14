@@ -71,7 +71,11 @@ These are speculative inspirations, not a mandatory list of features or claims a
 
 V001 (2026-12-14): panoramic Saturn/Uranus/Earth habitat with sunrise, water, living creatures and a birth-to-legacy motif. Artwork retained in the conversation, not committed. The concept explored scale and belonging; its density, labels, portals and human figure are not requirements. Owner assessment pending.
 
-Next exploration: a quieter first encounter, with greater negative space and subtle evidence of independent life. Explore how time, returning familiarity and personal traces feel together. Do not finalize navigation, technology, architecture or plot.
+Owner's visual references (2026-12-14): twelve movie-inspired images of immense planetary skies, airborne organic vessels, delicate luminous seeds, fire, golden structures above clouds, snowy flight, a human earning a dragon's trust, a child at a waterfall, bioluminescent forests and marine coexistence. They establish a preference for cinematic scale combined with intimate encounters, tactile organic forms, believable independent creatures, layered depth, contrasting biomes and emotional range. Their specific characters, species, architecture and imagery are references, not assets or designs to reproduce.
+
+**Creative shift:** From beautiful scenery to the feeling of inhabiting a world. Preserve a familiar quiet home while allowing exploration at radically different scales (cosmic, landscape, organism, intimate encounter). Let motion and relationships carry meaning without persistent captions, dashboards or spectacle. Darkness is a foundation, not a restriction on daylight, water, fire, snow or warm natural colors. Trust is offered through reciprocal, optional encounters, not ownership or rewards for logging. 
+
+Next exploration: one continuous imagined encounter moving from the Saturnian sky into a living habitat and down to the scale of a single unfamiliar organism. Test wonder, curiosity and quiet belonging; preserve independent life, the IST rhythm and the formless Presence. Do not finalize navigation, technology, architecture or plot.
 
 Open questions: viewpoint and astronomical realism; appearance and independence of living organisms; how the Presence is felt without a physical representation; how personal growth becomes visible without scores or clutter.
 
@@ -97,6 +101,8 @@ Open questions: viewpoint and astronomical realism; appearance and independence 
 | 2026-12-14 | Community research reinforced continuity over cosmetic variety. Proposed a quiet first encounter and three interacting timescales. Consolidated this document. |
 
 | 2026-12-14 | Refined motion to maximal aliveness with minimal clutter; emphasized connected ecology, sustenance, the Middle Way, inner agency and selective attention. Inner-journey visualization remains exploratory. |
+
+| 2026-12-14 | Owner's cinematic references clarified the experiential direction: inhabited world, emotional encounters, independent life, trust, scale and rich environmental contrast. |
 
 **Maintenance rule:** Keep this document a concise source of current creative direction. Incorporate only meaningful progress, owner decisions, and unresolved questions; merge duplicates and remove superseded detail rather than append conversation transcripts. Git history preserves prior versions. Record research only when it changes the direction. Clearly distinguish proposals from accepted choices. Keep YUTORI's name and established tagline.
 
