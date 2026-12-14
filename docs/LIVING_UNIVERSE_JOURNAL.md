@@ -13,16 +13,16 @@
 
 YUTORI is an evolving personal journey through life, time and space. It helps people appreciate ordinary moments, develop healthy routines, learn, act with compassion and pursue their potential. Birth and death remind us that time is finite; our choices in between matter, even when outcomes are beyond our control.
 
-Small efforts and achievements accumulate into meaningful growth. Failure can teach; rest has value; gratitude is not a metric. The world should enrich real life, not demand attention or become another obligation.
+Small efforts and achievements accumulate into meaningful growth. Failure can teach; rest has value; gratitude is not a metric. The world should enrich real life, not demand attention or become another obligation. Spirituality here means lived mindfulness, ethical action, sustainable discipline and self-regulation rather than outward display or compulsory rituals. Take responsibility for choices within your influence without blaming yourself for circumstances beyond it. Health, air, water, food, shelter, family, care and practical survival skills are foundations of well-being, not secondary to self-development. Adapt when life changes; protect boundaries rather than tolerate harm.
 
 ## The world we imagine
 
 - A persistent, interconnected cosmos of darkness, light, matter and independent life. Cosmic Dark and Obsidian Black are visual references, not finalized themes.
 - Saturn is the visual home, with Cassini-inspired natural-color rings. Uranus is nearby; distant Earth represents belonging and real life. The Sun and Moon participate in a gradually changing IST day/night rhythm. The composition is artistic, not a literal view from Saturn's nonexistent solid surface.
-- Every visible detail has an ecological, atmospheric, emotional or practical purpose; not everything represents user data. Minimal, subtle animation and generous darkness preserve wonder and calm.
+- Every visible detail has an ecological, atmospheric, emotional or practical purpose; not everything represents user data. Maximum environmental aliveness and emotional depth, minimal interface clutter and interruption. Layer celestial, ecological and responsive motion with quiet focal points; stillness and reduced-motion alternatives remain meaningful.
 - Plants, animals and unfamiliar light-based organisms may coexist, communicate and evolve independently. The provisional Lumens concept explores organisms without fixed form. They are not pets that require user activity to survive.
 - Spiritual inspiration includes the formless divine, karma as the consequences of choices, compassion, discipline, the Yugas and Lokas as possible perspectives on existence. No claim of religious authority, moral scoring, deserved suffering or compulsory belief.
-- The unseen Presence expresses empathy and continuity. AI is a separate, limited tool supporting human potential through authorized information and grounded insight. It is neither God nor an omniscient observer.
+- The unseen Presence expresses empathy and continuity; a distributed fictional field (working idea: the Weave) could connect living ecosystems, personal traces and remembrance without copying Eywa or depicting God. AI is a separate, limited tool supporting human potential through authorized information and grounded insight. It is neither God nor an omniscient observer.
 
 ## The unwritten journey
 
@@ -35,6 +35,12 @@ The story is not a campaign with a predetermined ending. It develops through thr
 The same person can return to familiar places at different moments and discover something changed. Different people develop distinct journeys. Repeated meaningful practices enrich personal history; they do not purchase beauty, unlock spiritual ranks or sustain fictional life. Absence never erases growth or belonging.
 
 AI may help connect a current experience to earlier evidence, recognize cumulative effort and suggest a manageable next action. It must never invent personal history, claim divine insight or require constant interaction.
+
+## The inner journey — observe, discern, choose, adapt
+
+The Middle Way and the Buddhist account of the two arrows inspire sustainable effort and a distinction between unavoidable pain and additional suffering from reactions. Personal growth means choosing actions aligned with values, learning from valid criticism, releasing unnecessary approval-seeking and adapting when a method fails. Emotional self-regulation is not suppression, indifference or invulnerability. Compassion includes self-protection and asking for help. No public leaderboards or virtue display.
+
+**Exploratory experience:** A cosmic storm continues beyond a sheltered habitat. The person can observe it, meditate or choose a practical response. Nearby fictional matter gently synchronizes during a voluntary meditation; the storm is not magically erased, and the system does not infer healing or moral merit. Small repeated practices leave persistent traces of effort and learning, without penalizing missed days. Nature continues independently. The world reflects the distinction between what can be influenced and what must be accepted, without turning adversity into punishment.
 
 ## Latest creative exploration — Before the First Light
 
@@ -71,6 +77,11 @@ Open questions: viewpoint and astronomical realism; appearance and independence 
 
 ## Research that changes the direction
 
+- [Tricycle: Buddha](https://tricycle.org/buddha/), [Sallasutta, SN 36.6](https://suttacentral.net/sn36.6/en/bodhi): the Middle Way, observation, ethical conduct and practical responses to suffering; selected philosophical inspiration rather than a claim to represent Buddhism in full.
+- [AskReddit: caring less about others' opinions](https://www.reddit.com/r/AskReddit/comments/xulcip/people_who_have_mastered_the_art_of_not_giving_a/): distinguish useful feedback from approval-seeking; anecdotes, not scientific evidence.
+- [Self-determination theory](https://pubmed.ncbi.nlm.nih.gov/11392867/), [psychological flexibility review](https://pubmed.ncbi.nlm.nih.gov/38615492/), [habit formation](https://doi.org/10.1002/ejsp.674): autonomy, competence, connection, value-directed adaptation and sustainable repetition rather than perfection.
+- [Apple motion guidance](https://developer.apple.com/design/human-interface-guidelines/motion), [NCCIH stress](https://www.nccih.nih.gov/health/stress): meaningful optional motion and cautious evidence for mindfulness; no claim of spiritual or medical healing by software.
+
 - [Rain World community](https://www.reddit.com/r/rainworld/comments/14uokib): independent creature interactions contribute to a living ecosystem.
 - [No Man's Sky community](https://www.reddit.com/r/NoMansSkyTheGame/comments/1o4ies9/is_procedural_generation_boring/): procedural variety can feel repetitive without meaningful differences.
 - [Outer Wilds design talk](https://www.gdcvault.com/play/1027008) and [ETH Zurich emergent narrative](https://gtc.inf.ethz.ch/research/agent-based-storytelling/emergent-narrative.html): curiosity and unscripted interactions can sustain discovery.
@@ -81,9 +92,11 @@ Open questions: viewpoint and astronomical realism; appearance and independence 
 
 | Date (IST) | Progress |
 | --- | --- |
-| 2026-12-14 | Recovered the living-universe philosophy and established the Saturnian composition, IST rhythm, empathetic formless Presence and minimal animation as user directions. |
+| 2026-12-14 | Recovered the living-universe philosophy and established the Saturnian composition, IST rhythm, empathetic formless Presence and restrained visual composition as user directions. |
 | 2026-12-14 | Shifted from a fixed plot toward independent natural life and an individualized story that develops through experience. V001 explored; visual approval pending. |
 | 2026-12-14 | Community research reinforced continuity over cosmetic variety. Proposed a quiet first encounter and three interacting timescales. Consolidated this document. |
+
+| 2026-12-14 | Refined motion to maximal aliveness with minimal clutter; emphasized connected ecology, sustenance, the Middle Way, inner agency and selective attention. Inner-journey visualization remains exploratory. |
 
 **Maintenance rule:** Keep this document a concise source of current creative direction. Incorporate only meaningful progress, owner decisions, and unresolved questions; merge duplicates and remove superseded detail rather than append conversation transcripts. Git history preserves prior versions. Record research only when it changes the direction. Clearly distinguish proposals from accepted choices. Keep YUTORI's name and established tagline.
 
