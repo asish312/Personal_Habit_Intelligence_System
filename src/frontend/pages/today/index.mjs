@@ -6,10 +6,13 @@ import { formatValue, applicable } from '../../shared/presentation/index.mjs';
 export function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
   const page = el('div', '', 'page today-grid');
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
-  brief.prepend(livingHorizon());
+  const arrival = brief.querySelector('.arrival-lens');
+  arrival?.after(livingHorizon());
   page.append(brief);
-  const section = el('details', '', 'panel daily-detail');
-  section.append(el('summary', 'Daily observations · Capture and review', 'detail-title'));
+  const section = el('section', '', 'panel daily-detail');
+  const heading = el('div', '', 'section-heading');
+  heading.append(el('h2', 'Daily observations'), el('p', 'Capture what actually happened.', 'sub'));
+  section.append(heading);
   const grid = el('div', '', 'metrics');
   for (const a of snapshot.activities.filter(
     (a) => a.quick && (applicable(a, snapshot.day) || a.count > 0)
@@ -37,7 +40,7 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   page.append(section);
   const history = el('details', '', 'panel history-panel daily-detail');
   history.append(
-    el('summary', 'Recent observations · Evidence', 'detail-title'),
+    el('summary', 'Recent records', 'detail-title'),
     el('p', 'Recorded values only. Daily totals are not a time-of-day timeline.', 'sub')
   );
   const filter = el('select'),

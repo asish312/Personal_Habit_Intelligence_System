@@ -13,8 +13,8 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
       'eyebrow'
     ),
-    el('h1', snapshot.intention || 'Make room for life.'),
-    el('p', 'One meaningful action. Then return to life.', 'hero-copy')
+    el('h1', 'Today'),
+    el('p', snapshot.intention || 'Make room for life.', 'hero-copy')
   );
   const orbit = button('', explore, 'coverage-orbit');
   orbit.setAttribute(
@@ -25,13 +25,16 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       progress.configured +
       ' applicable activities. Open Observatory.'
   );
-  orbit.style.setProperty('--coverage', String(progress.ratio * 360) + 'deg');
+  orbit.style.setProperty('--coverage', String(progress.ratio * 100) + '%');
   const center = el('span', '', 'orbit-center');
   center.append(
     el('strong', progress.observed + ' / ' + progress.configured),
-    el('small', 'observed')
+    el('small', 'Activities observed')
   );
-  orbit.append(center);
+  const track = el('span', '', 'coverage-track');
+  track.setAttribute('aria-hidden', 'true');
+  track.append(el('span'));
+  orbit.append(center, track);
   const overview = el('div', '', 'brief-overview');
   overview.append(intro);
   const arrival = el('div', '', 'arrival-lens');
@@ -39,10 +42,10 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
   panel.append(arrival);
   const signals = el('div', '', 'signal-strip');
   for (const [number, label] of [
-    [String(facts.due), 'Open commitments due'],
+    [String(facts.due), 'Commitments due'],
     [
       String(snapshot.events.length) + (snapshot.events.length === 80 ? '+' : ''),
-      'Recent accepted records'
+      'Recorded observations'
     ]
   ]) {
     const signal = el('div');
@@ -51,13 +54,13 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
   }
   const footer = el('div', '', 'brief-evidence');
   footer.append(orbit, signals);
-  footer.append(el('p', 'Evidence, not a life score.', 'sub'));
+  footer.append(el('p', 'Coverage is not a life score.', 'sub'));
   if (priority === 'off' || snapshot.day !== snapshot.today || !snapshot.writesEnabled) {
     panel.append(footer);
     return panel;
   }
   const action = el('div', '', 'next-action');
-  action.append(el('span', 'YOUR NEXT ACTION', 'eyebrow'));
+  action.append(el('span', 'NEXT COMMITMENT', 'eyebrow'));
   action.setAttribute('aria-label', 'Context lens');
   const unrecorded = snapshot.activities.find(
     (a) => a.quick && a.value === null && applicable(a, snapshot.day)
@@ -69,11 +72,11 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       el(
         'p',
         next.date
-          ? 'Shown because this open commitment is due today or earlier.'
-          : 'Shown because this is an open, unscheduled commitment.',
+          ? 'Open commitment · due ' + formatDay(next.date, { month: 'short', day: 'numeric' })
+          : 'Open commitment · unscheduled',
         'sub'
       ),
-      el('p', 'Begin with the smallest useful step.', 'sub')
+      el('p', 'Start with a manageable step. Record completion only when done.', 'sub')
     );
     const actions = el('div', '', 'lens-actions');
     const begin = button(
@@ -81,29 +84,36 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       () => {
         begin.hidden = true;
         guidance.hidden = false;
+        guidance.focus();
       },
       'primary'
     );
     const guidance = el('p', 'Do the action away from the screen. Return when ready.', 'sub');
     guidance.hidden = true;
+    guidance.tabIndex = -1;
+    guidance.setAttribute('role', 'status');
     actions.append(
       begin,
-      button('Mark completed', () => complete(next.id, next.revision)),
+      button('Mark completed', () => complete(next.id, next.revision), 'completion-action'),
       button('Open Life Desk', openDesk)
     );
     action.append(actions, guidance);
   } else if (priority !== 'commitments' && unrecorded) {
+    action.replaceChildren(el('span', 'RECORD AN OBSERVATION', 'eyebrow'));
     action.append(
       el('h2', unrecorded.name),
       el('p', 'Shown because this applicable activity has no observation yet.', 'sub'),
       el('p', 'If it happened, capture it. Otherwise leave it unrecorded.', 'sub'),
       button('Log observation', () => capture(unrecorded.id))
     );
-  } else
+  } else {
+    action.replaceChildren(el('span', 'ALL CLEAR', 'eyebrow'));
     action.append(
-      el('h2', 'Make space for the ordinary'),
-      el('p', 'Nothing needs another prompt right now.', 'sub')
+      el('h2', 'No next action selected'),
+      el('p', 'Review your commitments or return to your day.', 'sub'),
+      button('Open Life Desk', openDesk)
     );
+  }
   arrival.append(action);
   panel.append(footer);
   return panel;

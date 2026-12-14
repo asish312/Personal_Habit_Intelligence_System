@@ -324,7 +324,7 @@ export function mount(transport, launchView = async () => '') {
         : 'PRIVATE · ' + (s.writesEnabled ? 'WRITES ON' : 'READ ONLY');
     dateCaption.replaceChildren(
       el('span', routes.find((r) => r.id === route)?.label || 'Today', 'eyebrow'),
-      el('strong', s.day === s.today ? 'Today' : 'Selected date')
+      el('strong', s.day === s.today ? 'Current day' : 'Selected date')
     );
     ribbon.hidden = route === 'settings' || (route === 'today' && s.day === s.today);
     ribbon.replaceChildren(
