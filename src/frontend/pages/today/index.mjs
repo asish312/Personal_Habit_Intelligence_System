@@ -1,10 +1,13 @@
 import { dayBrief } from '../../widgets/day-brief/index.mjs';
+import { livingHorizon } from '../../widgets/living-horizon/index.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
 import { formatValue, applicable } from '../../shared/presentation/index.mjs';
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore */
 export function todayPage(snapshot, capture, desk, priority, correct, explore) {
   const page = el('div', '', 'page today-grid');
-  page.append(dayBrief(snapshot, desk, capture, priority, explore));
+  const brief = dayBrief(snapshot, desk, capture, priority, explore);
+  brief.prepend(livingHorizon());
+  page.append(brief);
   const section = el('section', '', 'panel');
   section.append(el('span', 'YOUR RHYTHM', 'eyebrow'), el('h2', 'Daily observations'));
   const grid = el('div', '', 'metrics');

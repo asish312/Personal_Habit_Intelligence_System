@@ -34,3 +34,7 @@ One copy-ready apps-script/ folder, one active UI, one generated public preview.
 
 ## Formatting
 Formatted authored Apps Script, ES modules, CSS, declarations, scripts and tests; regenerated all active artifacts. CI enforces formatting as well as contract, behavior, browser and build checks.
+
+## Phase 1A — Living Horizon
+
+- Initial authored WebGL habitat with an illustrative IST day/night cycle, natural-color Saturn and rings, Uranus, distant Earth, water and independent luminous motion; static fallback and existing motion controls. Existing capture and navigation remain available. No schema, backend, workbook or AI changes. Full cinematic art direction, exact solar geometry and device acceptance remain open.

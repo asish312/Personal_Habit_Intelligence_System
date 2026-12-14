@@ -968,3 +968,93 @@ button:active:not(:disabled) {
     font-size: 14px;
   }
 }
+
+/* Living Horizon: independent decorative world, with static fallback. */
+.living-horizon {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 1px solid #798a8c30;
+  background: #080d14;
+}
+.horizon-scene {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 2.65;
+  min-height: 155px;
+  overflow: hidden;
+}
+.horizon-scene canvas,
+.horizon-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.horizon-fallback {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 17% 20%, #ffffff88 0 0.6px, transparent 1px),
+    radial-gradient(ellipse at 65% 37%, #ffffff77 0 0.5px, transparent 1px),
+    radial-gradient(ellipse at 78% 13%, #ffffff77 0 0.7px, transparent 1px),
+    radial-gradient(ellipse at 50% 85%, #304b55, transparent 72%), #040912;
+  background-size: 29px 37px, 49px 53px, 71px 59px, auto, auto;
+}
+.living-horizon[data-phase='day'] .horizon-fallback {
+  background-color: #264c5b;
+}
+.living-horizon[data-phase='dawn'] .horizon-fallback,
+.living-horizon[data-phase='dusk'] .horizon-fallback {
+  background-color: #664f47;
+}
+.horizon-planet {
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  top: 12%;
+  left: 36%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 28%, #e5cfa4, #a18a66 48%, #282d33 90%);
+  box-shadow: 0 0 35px #e0bb8c24;
+}
+.horizon-planet::after {
+  content: '';
+  position: absolute;
+  inset: 30% -65%;
+  transform: rotate(-17deg);
+  border: clamp(5px, 1.1vw, 12px) double #ceba91a0;
+  border-radius: 50%;
+}
+.horizon-shore {
+  position: absolute;
+  inset: 69% 0 0;
+  background: linear-gradient(155deg, #1d343b, #061016 65%);
+  clip-path: polygon(0 11%, 15% 32%, 36% 0, 57% 40%, 73% 12%, 100% 27%, 100% 100%, 0 100%);
+}
+.horizon-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0b141c;
+}
+.horizon-caption p {
+  font-size: 13px;
+  color: #e6ded0;
+}
+.horizon-clock {
+  color: #adc6c4;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 650px) {
+  .horizon-scene {
+    aspect-ratio: 1.55;
+  }
+  .horizon-caption {
+    padding: 9px 11px;
+  }
+}

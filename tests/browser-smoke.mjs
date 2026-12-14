@@ -19,6 +19,8 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url);
     await page.locator('.coverage-orbit').waitFor();
+    assert.equal(await page.locator('.living-horizon').count(), 1);
+    assert.match(await page.locator('.horizon-clock').textContent(), /IST/);
     const noOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.equal(await noOverflow(), true, 'Today overflow at ' + width);
