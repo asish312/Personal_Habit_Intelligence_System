@@ -25,6 +25,22 @@ try {
     const noOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.equal(await noOverflow(), true, 'Today overflow at ' + width);
+    const scene = await page.locator('.horizon-scene').boundingBox();
+    const action = await page.locator('.arrival-lens').boundingBox();
+    assert.ok(scene && action, 'Visible arrival regions');
+    assert.ok(
+      scene.x + scene.width <= action.x + 2 || scene.y + scene.height <= action.y + 2,
+      'Action must not cover the landscape at ' + width
+    );
+    assert.ok(scene.height >= 240, 'Habitat must have meaningful height');
+    const sky = page.getByRole('combobox', { name: 'Sky preview' });
+    await sky.selectOption('6');
+    assert.equal(await page.locator('.living-horizon').getAttribute('data-phase'), 'dawn');
+    await sky.selectOption('12');
+    assert.equal(await page.locator('.living-horizon').getAttribute('data-phase'), 'day');
+    await sky.selectOption('0');
+    assert.equal(await page.locator('.living-horizon').getAttribute('data-phase'), 'night');
+    await sky.selectOption('live');
     if (width === 390 || width === 1024) {
       const renderer = await page.locator('.living-horizon').getAttribute('data-renderer');
       const shot = await page.locator('.brief').screenshot({ type: 'jpeg', quality: 55 });
@@ -33,6 +49,8 @@ try {
       console.log('VISUAL_END ' + width);
     }
     const lens = page.locator('.next-action');
+    await lens.getByRole('button', { name: 'Begin', exact: true }).click();
+    await lens.getByText('Do the action away from the screen. Return when ready.').waitFor();
     await lens.getByRole('button', { name: 'Mark completed' }).click();
     await lens.getByRole('heading', { name: 'Plan a quiet family evening' }).waitFor();
     await page.getByText('Saved.', { exact: true }).waitFor();
