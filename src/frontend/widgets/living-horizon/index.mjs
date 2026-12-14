@@ -50,7 +50,7 @@ export function livingHorizon() {
   const controls = el('div', '', 'horizon-tools');
   controls.append(clock, sky);
   caption.append(identity, controls);
-  const credit = el('a', 'NASA/JPL/Space Science Institute · 2004', 'horizon-credit');
+  const credit = el('a', 'Cassini · NASA/JPL/SSI · 2004', 'horizon-credit');
   credit.href = 'https://science.nasa.gov/svs/true-saturn/';
   credit.target = '_blank';
   credit.rel = 'noopener noreferrer';

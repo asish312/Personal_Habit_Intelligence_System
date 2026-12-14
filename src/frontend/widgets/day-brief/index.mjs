@@ -76,7 +76,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
           : 'Open commitment · unscheduled',
         'sub'
       ),
-      el('p', 'Start with a manageable step. Record completion only when done.', 'sub')
+      el('p', 'Record completion only after doing the work.', 'sub')
     );
     const actions = el('div', '', 'lens-actions');
     const begin = button(
