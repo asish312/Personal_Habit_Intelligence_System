@@ -7,7 +7,8 @@ const html = readFileSync('docs/index.html');
 const privateHtml = readFileSync('apps-script/Index.html');
 const server = createServer((req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(req.url === '/private' ? privateHtml : html);
+  const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+  res.end(pathname === '/private' ? privateHtml : html);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const url = 'http://127.0.0.1:' + server.address().port;
@@ -19,9 +20,15 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url);
     await page.locator('.coverage-orbit').waitFor();
+    assert.equal(await page.locator('.living-horizon').count(), 1);
+    assert.match(await page.locator('.horizon-clock').textContent(), /IST/);
     const noOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.equal(await noOverflow(), true, 'Today overflow at ' + width);
+    const lens = page.locator('.next-action');
+    await lens.getByRole('button', { name: 'Mark completed' }).click();
+    await lens.getByRole('heading', { name: 'Plan a quiet family evening' }).waitFor();
+    await page.getByText('Saved.', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Find / Ask', exact: true }).click();
     await page.locator('dialog input[type=search]').fill('Reading');
     await page.locator('dialog .result').first().click();

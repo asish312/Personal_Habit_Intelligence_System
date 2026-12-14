@@ -18,6 +18,7 @@ import {
 } from '../features/ask-yutori/index.mjs';
 import { workspace } from '../widgets/workspace/index.mjs';
 import { todayPage } from '../pages/today/index.mjs';
+import { startHorizon } from '../widgets/living-horizon/index.mjs';
 import { lifePage } from '../pages/life/index.mjs';
 import { rhythmPage } from '../pages/rhythm/index.mjs';
 import { journalPage } from '../pages/journal/index.mjs';
@@ -32,6 +33,7 @@ export function mount(transport, launchView = async () => '') {
   let prefs = normalizePreferences(null),
     route = 'today',
     mutating = false;
+  let stopHorizon = () => {};
   try {
     prefs = normalizePreferences(JSON.parse(localStorage.getItem('yutori-v2-prefs') || 'null'));
   } catch (_) {}
@@ -284,6 +286,8 @@ export function mount(transport, launchView = async () => '') {
     sheet.open('Quick Add', list);
   }
   function render() {
+    stopHorizon();
+    stopHorizon = () => {};
     const state = store.get(),
       s = state.snapshot,
       ready = state.phase === 'ready' && !mutating;
@@ -336,7 +340,12 @@ export function mount(transport, launchView = async () => '') {
             () => navigate('life'),
             prefs.priority,
             correct,
-            () => navigate('rhythm')
+            () => navigate('rhythm'),
+            (id, expectedRevision) => {
+              void mutate(() =>
+                changeCommitment(client, { id, status: 'COMPLETED', expectedRevision })
+              );
+            }
           )
         : route === 'life'
           ? lifePage(s, task, (id, status, expectedRevision) => {
@@ -384,6 +393,7 @@ export function mount(transport, launchView = async () => '') {
         : []),
       view
     );
+    stopHorizon = startHorizon(view);
   }
   store.subscribe(render);
   render();

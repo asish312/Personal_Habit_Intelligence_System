@@ -1,3 +1,4 @@
+import { horizonClock } from '../src/frontend/widgets/living-horizon/index.mjs';
 import assert from 'node:assert/strict';
 import {
   shiftDay,
@@ -28,3 +29,8 @@ assert.equal(coverage({ day: '2026-12-13', activities: [] }).ratio, 0);
 assert.ok(searchRank('read', 'Reading') > searchRank('read', 'Books', 'read'));
 assert.equal(searchRank('unmatched', 'Reading'), 0);
 console.log('Presentation date, missing-vs-zero, coverage and ranked search checks passed');
+
+assert.equal(horizonClock(new Date('2026-12-14T00:30:00Z')).phase, 'dawn');
+assert.equal(horizonClock(new Date('2026-12-14T06:30:00Z')).phase, 'day');
+assert.equal(horizonClock(new Date('2026-12-14T12:30:00Z')).phase, 'dusk');
+assert.equal(horizonClock(new Date('2026-12-14T18:30:00Z')).label, '00:00 IST');

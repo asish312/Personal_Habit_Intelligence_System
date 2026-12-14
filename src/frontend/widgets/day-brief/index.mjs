@@ -1,8 +1,8 @@
 import { evidence } from '../../entities/day/index.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
 import { coverage, applicable, formatDay } from '../../shared/presentation/index.mjs';
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} openDesk @param {(id:string)=>void} capture @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {()=>void} explore */
-export function dayBrief(snapshot, openDesk, capture, priority, explore) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {()=>void} openDesk @param {(id:string)=>void} capture @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
+export function dayBrief(snapshot, openDesk, capture, priority, explore, complete) {
   const facts = evidence(snapshot),
     progress = coverage(snapshot),
     panel = el('section', '', 'panel brief'),
@@ -55,19 +55,32 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore) {
     return panel;
   const action = el('div', '', 'next-action');
   action.append(el('span', 'ONE USEFUL NEXT STEP', 'eyebrow'));
+  action.setAttribute('aria-label', 'Context lens');
   const unrecorded = snapshot.activities.find(
     (a) => a.quick && a.value === null && applicable(a, snapshot.day)
   );
-  if (priority !== 'rhythm' && facts.next && snapshot.tasksEnabled) {
-    action.append(el('h2', facts.next.title), button('Open Life Desk', openDesk));
+  const next = snapshot.tasksEnabled ? facts.next : null;
+  if (next && (priority !== 'rhythm' || !unrecorded)) {
+    action.append(
+      el('h2', next.title),
+      el(
+        'p',
+        next.date
+          ? 'Shown because this open commitment is due today or earlier.'
+          : 'Shown because this is an open, unscheduled commitment.',
+        'sub'
+      ),
+      el('p', 'Mark it complete only after the actual action.', 'sub'),
+      button('Mark completed', () => complete(next.id, next.revision), 'primary'),
+      button('Open Life Desk', openDesk)
+    );
   } else if (priority !== 'commitments' && unrecorded) {
     action.append(
       el('h2', unrecorded.name),
+      el('p', 'Shown because this applicable activity has no observation yet.', 'sub'),
       el('p', 'If it happened, capture it. Otherwise leave it unrecorded.', 'sub'),
       button('Log observation', () => capture(unrecorded.id))
     );
-  } else if (facts.next && snapshot.tasksEnabled) {
-    action.append(el('h2', facts.next.title), button('Open Life Desk', openDesk));
   } else
     action.append(
       el('h2', 'Make space for the ordinary'),
