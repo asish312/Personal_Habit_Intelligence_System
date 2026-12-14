@@ -21,7 +21,7 @@ Spirituality is expressed through mindful living, ethical action, self-control a
 
 ## The universe
 
-Saturn is the visual home: its natural Cassini-inspired golden rings, nearby Uranus, distant Earth, Sun and Moon. The atmosphere follows sunrise, daylight, sunset and night in IST (the owner's default); configurable local time is a proposed extension. The composition is an imagined habitat rather than a literal astronomical viewpoint.
+Saturn is the visual home: its natural Cassini-inspired golden rings, nearby Uranus, distant Earth, Sun and Moon. The atmosphere follows sunrise, daylight, sunset and night in IST for the owner's experience; for a public product, propose each person's local solar rhythm and season, with a configurable timezone and no requirement for precise location. The composition is an imagined habitat rather than a literal astronomical viewpoint.
 
 Cosmic Dark and Obsidian Black form the visual foundation, without restricting natural daylight, blue oceans, green forests, fire, snow or warm colors. Maximum environmental aliveness and emotional depth; minimal interface clutter and interruption. Stillness has equal value. Every detail serves an ecological, atmospheric, emotional or practical purpose; not every detail represents a metric.
 
@@ -31,11 +31,11 @@ Cinematic scale and intimate encounters coexist: an immense planetary sky, a fam
 
 ## The unseen Presence
 
-Formless, without gender, body, fixed shape or location. Spiritual inspiration comes from the mystery of existence, the formless divine, interconnected life, dharma and karma. The Yugas and Lokas may inspire perspectives or cycles, not spiritual ranks. The Presence is expressed through continuity, empathy and relationships across the world, not through a mascot or a claim of divine authority.
+Formless, without gender, body, fixed shape or location. Spiritual inspiration comes from the mystery of existence, the formless divine, interconnected life, dharma and karma. The Yugas and Lokas may inspire perspectives or cycles, not spiritual ranks. For public use, universal values and plain language are the default; specific wisdom traditions are optional lenses, never a condition of belonging. The Presence is expressed through continuity, empathy and relationships across the world, not through a mascot or a claim of divine authority.
 
 The Weave is a provisional metaphor for the fictional distributed connections among matter, living ecosystems and preserved experiences. It is not God, literal consciousness or a copy of Eywa.
 
-AI is a separate, limited instrument for human growth. It listens to what is intentionally shared or authorized, connects evidence, challenges unhelpful assumptions and supports practical action. No surveillance, invented personal history, claims of omniscience, karma score, compulsory belief or judgment of human worth.
+AI is a separate, limited instrument for human growth. It listens to what is intentionally shared or authorized, connects evidence, challenges unhelpful assumptions and supports practical action. No surveillance, invented personal history, claims of omniscience, karma score, compulsory belief or judgment of human worth. AI remains visibly identified, optional, and separate from the fictional Presence. It is not a friend, therapist, crisis service or spiritual authority. Challenge assumptions respectfully, disclose uncertainty and encourage real-world support rather than emotional dependence. For credible safety concerns, interrupt ordinary coaching and offer proportionate supportive guidance, appropriate human help and verified local crisis or emergency resources when needed; never promise detection or rescue. No exclusivity, attachment pressure or simulated guilt.
 
 ## The unwritten journey
 
@@ -68,9 +68,17 @@ The test of value is what a person can do, understand, sustain or contribute in 
 
 A candidate experience: before dawn, a small ice fragment catches sunlight beneath Saturn's rings. An unfamiliar organism approaches. Following a subtle connection reveals the material history of its surroundings, from cosmic scale to a living cell. Returning to the same habitat at another moment reveals natural change and any meaningful personal traces. No narrated creation myth, lengthy mandatory introduction or fixed ending.
 
+## Trust and access — proposed public-product principles
+
+The first visit should offer clear practical value within about three minutes without forcing a tour: choose a meaningful focus, identify one manageable next action, optionally preserve an intention, or simply explore. Record intention as intention, never achievement. Plain practical, contemplative and AI-free quiet experiences share the same core; mystery belongs to the world, not the controls.
+
+Users must be able to retain, read, export and delete their own life records without a subscription. Local-first storage and optional encrypted sync are candidate future directions, not current capabilities or approved architecture. The existing owner-only Google Sheets/Apps Script pilot remains unchanged. Obtain explicit, revocable permission for optional calendar, health, or shared inputs; minimize collection and third-party disclosure. No selling behavioral data or using private journals for external model training. No ads, manipulative engagement loops, moral scores or punishment for absence. Free core, optional paid services and sponsored access are a candidate funding model; no pricing or commercial launch decision.
+
+The same meaningful core must be usable with static or lightweight visuals, reduced motion, readable contrast, assistive technology and modest devices. Offline access, localization and richer rendering are public-product goals to validate, not implemented guarantees. Safety, export and user control must not depend on graphics quality or payment.
+
 ## A small experience worth testing
 
-**Candidate only, not implementation approval:** A 30-day exploration of one coherent habitat, a very short capture/reflection-to-action loop, and one persistent ecological response. Observe whether the person can recall a meaningful change, identify and address a real blocker, and recognize actual capability or contribution without feeling obligated to maintain the simulation. Over longer periods, compare concrete examples of learning, action and connection against the person's own starting point. No claim of proven behavioral improvement or medical benefit. Prefer a few coherent, evolving natural rules over limitless artificial evolution; additional species, microscopic zoom, shared spaces and ambient device integrations can wait. Keep the core experience useful without AI or elaborate graphics.
+**Candidate only, not implementation approval:** Begin with the owner pilot; for eventual public validation, explore one audience of adults who want meaningful progress without noisy productivity apps. A 30-day exploration of one coherent habitat, a very short capture/reflection-to-action loop, and one persistent ecological response. Observe whether the person can recall a meaningful change, identify and address a real blocker, and recognize actual capability or contribution without feeling obligated to maintain the simulation. Over longer periods, compare concrete examples of learning, action and connection against the person's own starting point. No claim of proven behavioral improvement or medical benefit. Prefer a few coherent, evolving natural rules over limitless artificial evolution; additional species, microscopic zoom, shared spaces and ambient device integrations can wait. Keep the core experience useful without AI or elaborate graphics.
 
 ## What remains open
 
@@ -83,6 +91,7 @@ The exact habitat and viewpoint, degree of astronomical realism, original specie
 - Refined the experience around inner agency, sustainable discipline, gratitude, trust and adaptive coexistence.
 - Clarified visual direction: maximum aliveness, minimal interruption, cinematic scale and intimacy.
 - Explored cosmic origins, continuity of matter, irreversible time and mystery.
-- Identified the gap between emotional experience and real-world meaning; proposed capability, contribution, real relationships and a low-friction action–reflection loop as the next creative direction.
+- Identified the gap between emotional experience and real-world meaning; proposed capability, contribution, real relationships and a low-friction action–reflection loop.
+- Proposed public-product trust, cultural inclusion, clear first-session value, optional bounded AI, accessible experience and long-term data ownership; deployment and business model remain open.
 
 Keep this document concise. Merge meaningful changes into the relevant section; remove superseded proposals and duplication. No research catalogues, conversation transcripts or speculative feature dumps. Git history preserves previous versions.
