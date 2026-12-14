@@ -43,6 +43,7 @@ float fbm(vec2 p){
   for(int i=0;i<4;i++){n+=a*noise(p);p=p*2.03+7.2;a*=.5;}
   return n;
 }
+float sq(float x){return x*x;}
 float disk(vec2 p,vec2 c,float r){return 1.-smoothstep(r-.004,r+.004,length(p-c));}
 vec3 sphere(vec2 q,float r,vec3 base,vec3 light,float bands){
   vec2 uv=q/r;
@@ -62,13 +63,13 @@ void main(){
   vec2 p=(2.*gl_FragCoord.xy-u_size)/u_size.y;
   float aspect=u_size.x/u_size.y;
   float day=smoothstep(-.18,.40,sin((u_hour-6.)*3.14159/12.));
-  float twilight=exp(-pow((u_hour-6.)/1.55,2.))+exp(-pow((u_hour-18.)/1.55,2.));
+  float twilight=exp(-sq((u_hour-6.)/1.55))+exp(-sq((u_hour-18.)/1.55));
   float height=smoothstep(-.55,1.,p.y);
   vec3 sky=mix(vec3(.023,.052,.084),vec3(.24,.43,.50),day);
   vec3 col=mix(sky,vec3(.006,.010,.025)+day*vec3(.03,.08,.13),height);
-  col+=twilight*vec3(.42,.21,.075)*exp(-pow((p.y+.24)*2.4,2.));
+  col+=twilight*vec3(.42,.21,.075)*exp(-sq((p.y+.24)*2.4));
   vec2 dust=p*5.+vec2(p.y*4.,0.);
-  float milky=pow(fbm(dust),3.)*exp(-pow((p.y-.3-p.x*.19)*2.5,2.));
+  float milky=pow(fbm(dust),3.)*exp(-sq((p.y-.3-p.x*.19)*2.5));
   col+=vec3(.20,.28,.38)*milky*(1.-.7*day);
   vec2 grid=p*96.;
   float star=step(.984,hash(floor(grid)))*(1.-smoothstep(.045,.24,length(fract(grid)-.5)));
@@ -93,7 +94,7 @@ void main(){
   vec2 rq=mat2(.966,.259,-.259,.966)*q;
   float rr=length(vec2(rq.x,rq.y/.31));
   float ring=smoothstep(.47,.49,rr)*(1.-smoothstep(.86,.89,rr));
-  float gap=1.-.90*exp(-pow((rr-.69)*100.,2.));
+  float gap=1.-.90*exp(-sq((rr-.69)*100.));
   float ringBands=.55+.24*sin(rr*156.)+.12*sin(rr*403.);
   vec3 rings=vec3(.78,.66,.48)*(.55+.45*day)*ringBands;
   float ringAlpha=ring*gap*.80;
@@ -103,7 +104,7 @@ void main(){
   col=mix(col,planet,disk(p,vec2(-aspect*.12,.29),radius));
   col=mix(col,rings,ringAlpha*smoothstep(-.012,.012,-rq.y));
   float cloud=fbm(vec2(p.x*4.+u_time*.007,p.y*15.));
-  float haze=smoothstep(.48,.75,cloud)*exp(-pow((p.y+.14)*3.1,2.));
+  float haze=smoothstep(.48,.75,cloud)*exp(-sq((p.y+.14)*3.1));
   col=mix(col,vec3(.47,.53,.56)+twilight*vec3(.19,.03,-.12),haze*(.18+.18*day));
   float farR=ridge(p.x,3.4,-.35);
   col=mix(col,vec3(.065,.13,.16)+day*vec3(.075,.11,.12),1.-smoothstep(farR-.009,farR+.009,p.y));
