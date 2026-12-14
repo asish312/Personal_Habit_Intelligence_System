@@ -8,8 +8,8 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
   brief.prepend(livingHorizon());
   page.append(brief);
-  const section = el('section', '', 'panel');
-  section.append(el('span', 'YOUR RHYTHM', 'eyebrow'), el('h2', 'Daily observations'));
+  const section = el('details', '', 'panel daily-detail');
+  section.append(el('summary', 'Daily observations · Capture and review', 'detail-title'));
   const grid = el('div', '', 'metrics');
   for (const a of snapshot.activities.filter(
     (a) => a.quick && (applicable(a, snapshot.day) || a.count > 0)
@@ -35,9 +35,9 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   all.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
   section.append(all);
   page.append(section);
-  const history = el('section', '', 'panel history-panel');
+  const history = el('details', '', 'panel history-panel daily-detail');
   history.append(
-    el('h2', 'Recent observations'),
+    el('summary', 'Recent observations · Evidence', 'detail-title'),
     el('p', 'Recorded values only. Daily totals are not a time-of-day timeline.', 'sub')
   );
   const filter = el('select'),

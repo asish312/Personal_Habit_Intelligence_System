@@ -326,7 +326,7 @@ export function mount(transport, launchView = async () => '') {
       el('span', routes.find((r) => r.id === route)?.label || 'Today', 'eyebrow'),
       el('strong', s.day === s.today ? 'Today' : 'Selected date')
     );
-    ribbon.hidden = route === 'settings';
+    ribbon.hidden = route === 'settings' || (route === 'today' && s.day === s.today);
     ribbon.replaceChildren(
       dateRibbon(s.day, s.today, ready, (day) => {
         void store.load(day);

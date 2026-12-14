@@ -1,35 +1,50 @@
 # YUTORI
 
+**A universe that grows with you.**
+
+There is no predetermined ending. Only time, possibility and the life you choose to live.
+
 **Make room for life.**
 
-Personal intelligence for what matters, without turning life into a scorecard.
+Time is finite. Attention is precious. YUTORI exists to help us act on what matters: a healthy body, an independent mind, meaningful relationships, the courage to learn and the discipline to return after setbacks.
 
-[Open the interactive preview](https://asish312.github.io/YUTORI/) · [Deploy your private app](docs/DEPLOYMENT.md)
+Imagine arriving in a living Saturnian habitat. Light changes across its rings, water and vegetation follow their own rhythms, and your recorded experiences gradually acquire meaning. The world is not a scorecard. It never punishes absence. Its purpose is to return your attention to real life.
 
-## One deployment folder
+[Explore the interactive preview](https://asish312.github.io/YUTORI/) · [The living-universe vision](docs/LIVING_UNIVERSE_JOURNAL.md)
 
-**Copy everything inside [apps-script/](apps-script/) to your Apps Script project.** It already contains the generated Index.html and Gateway.gs. There is no second deployment folder, fallback UI or build step for manual installation.
+## What you can do today
 
-| Folder | Purpose |
-| --- | --- |
-| apps-script/ | All files required for private deployment |
-| src/ | Modular application source, shared contracts and demo runtime |
-| docs/ | Public fictional preview and documentation |
-| scripts/ | Development-only build and boundary checks |
-| tests/ | Automated validation |
+- Choose a commitment and record its actual outcome.
+- Capture observations, explore measured patterns and revisit evidence.
+- Reflect privately and optionally ask AI to propose records for approval.
+- Experience the Living Horizon with an illustrative live IST cycle and optional dawn, daylight, dusk and night previews.
 
-Use your existing Google Sheets workbook. Start with manual capture, observation history, commitments and reflections. Optional Gemini uses the existing Manual_Entry sheet; Shortcuts comes last. No additional spreadsheet design or infrastructure.
+The preview uses fictional, session-only records. The cinematic world, adaptive recovery loop, Living Strata and Light Echoes are evolving directions, not finished capabilities. No claims of medical benefit or guaranteed behavior change.
+
+## The experience
+
+One home, one useful next action, a clear way back to life. A transparent context lens explains why a suggestion appears. Observation coverage measures available evidence, never personal worth. The larger universe is open to discovery, while navigation and essential controls remain predictable and accessible.
+
+[Experience design](docs/UI_EXPERIENCE.md) · [Progress](PROGRESS.md)
+
+## Deploy privately
+
+Copy everything inside [apps-script/](apps-script/) to your Apps Script project, including generated Index.html and Gateway.gs. Use your existing Google Sheets workbook; there is no second deployment folder or required schema redesign. Optional Gemini uses Manual_Entry. Private deployment remains an owner-only staging pilot; validate access and compatibility before enabling writes or AI.
+
+[Deployment guide](docs/DEPLOYMENT.md) · [Gemini workflow](docs/GEMINI_DRAFT_WORKFLOW.md)
 
 ## Development
 
+| Folder | Purpose |
+| --- | --- |
+| apps-script/ | Private deployment artifacts and backend domain files |
+| src/ | Modular source, shared contracts and fictional preview runtime |
+| docs/ | Public preview and documentation |
+| scripts/ | Build and boundary checks |
+| tests/ | Automated validation |
+
 `npm install` · `npm run format` · `npm run build` · `npm run validate`
 
-Edit source in src/ or backend domain files in apps-script/. Generated apps-script/Index.html, apps-script/Gateway.gs and docs/index.html must be rebuilt together using npm run build. The old /next/ public URL redirects to the single current demo.
+Edit authored source, then rebuild apps-script/Index.html, apps-script/Gateway.gs and docs/index.html together. The old /next/ URL redirects to the current preview. Pinned Prettier enforces source formatting; CI checks generated consistency. Never commit private records or secrets.
 
-[UI experience](docs/UI_EXPERIENCE.md) · [Gemini workflow](docs/GEMINI_DRAFT_WORKFLOW.md) · [Architecture decisions](docs/architecture/ADR-002-boundaries.md) · [Progress](PROGRESS.md)
-
-Private deployment remains an owner-only staging pilot. Public preview uses fictional session-only records. Never commit real personal data or secrets.
-
-[GPL-3.0-only](LICENSE).
-
-Source formatting uses pinned Prettier with a preferred 100-character line width. CI rejects unformatted authored code. Generated HTML and Gateway are rebuilt, not hand-edited; their consistency is checked separately.
+[Architecture decisions](docs/architecture/ADR-002-boundaries.md) · [GPL-3.0-only](LICENSE).

@@ -1063,3 +1063,200 @@ button:active:not(:disabled) {
     padding: 9px 11px;
   }
 }
+
+/* Living arrival: a visible landscape and a calm, separate action surface. */
+:root[data-theme='obsidian'] {
+  --bg: #050609;
+  --panel: #0d1015;
+  --surface: #12171d;
+  --line: #303139;
+  --accent: #e9cda0;
+  --signal: #9bdac5;
+  --text: #f2eee5;
+  --muted: #b7bec5;
+}
+body {
+  background: radial-gradient(ellipse at 80% 0, #24203555, transparent 48%), var(--bg);
+}
+nav {
+  background: #080a0ef5;
+}
+.brand strong {
+  font-weight: 450;
+  letter-spacing: 0.32em;
+}
+.brief {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border-color: #a7997c40;
+}
+.brief::before {
+  display: none;
+}
+.brief > .living-horizon {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+.brief .horizon-scene {
+  aspect-ratio: auto;
+  height: clamp(260px, 39vw, 490px);
+}
+.brief .horizon-caption {
+  position: absolute;
+  inset: 0 0 auto;
+  align-items: start;
+  padding: 15px 18px 34px;
+  background: linear-gradient(#04070de8, #04070d00);
+}
+.brief .horizon-caption p {
+  color: #f3e4c9;
+}
+.horizon-tools {
+  display: grid;
+  gap: 5px;
+  justify-items: end;
+}
+.sky-preview {
+  min-height: 34px;
+  width: auto;
+  font-size: 12px;
+  padding: 5px 7px;
+  background: #070a11de;
+  color: #e9cda0;
+  border-color: #b7a58955;
+}
+.arrival-lens {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding: clamp(18px, 2.5vw, 32px);
+  min-width: 0;
+}
+.brief-overview {
+  display: block;
+}
+.brief h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(29px, 3.4vw, 44px);
+  letter-spacing: -0.035em;
+  font-weight: 400;
+  color: var(--text);
+}
+.brief .hero-copy {
+  color: var(--muted);
+}
+.brief .next-action {
+  gap: 9px;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.brief .next-action h2 {
+  color: var(--accent);
+  font-size: clamp(18px, 2vw, 23px);
+  overflow-wrap: anywhere;
+}
+.lens-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.lens-actions button {
+  font-size: 13px;
+  padding: 9px 12px;
+}
+.lens-actions button:not(.primary) {
+  border-color: var(--line);
+}
+.brief-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.brief-evidence .coverage-orbit {
+  width: 54px;
+  height: 54px;
+  padding: 3px;
+}
+.brief-evidence .orbit-center {
+  background: var(--panel);
+}
+.brief-evidence .orbit-center strong {
+  font-size: 12px;
+}
+.brief-evidence .orbit-center small {
+  font-size: 8px;
+}
+.brief-evidence .signal-strip {
+  gap: 16px;
+}
+.brief-evidence .signal-strip strong {
+  font-size: 16px;
+}
+.brief-evidence > .sub {
+  margin-left: auto;
+  font-size: 11px;
+}
+.daily-detail:not([open]) {
+  display: block;
+}
+.detail-title {
+  padding: 4px 0;
+  color: var(--text);
+  font-weight: 550;
+}
+.daily-detail[open] > .detail-title {
+  margin-bottom: 12px;
+}
+@media (min-width: 1024px) {
+  .brief {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+  .brief > .living-horizon {
+    min-height: 440px;
+  }
+  .brief .horizon-scene {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+  .brief-evidence {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 650px) {
+  .brief .horizon-scene {
+    height: clamp(250px, 78vw, 355px);
+  }
+  .brief .horizon-caption {
+    padding: 10px 11px 26px;
+  }
+  .brief .horizon-caption p {
+    font-size: 11px;
+  }
+  .arrival-lens {
+    gap: 12px;
+    padding: 16px;
+  }
+  .brief-evidence {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .brief-evidence .signal-strip {
+    gap: 10px;
+  }
+  .brief-evidence .signal-strip > div {
+    min-width: 0;
+  }
+  .brief-evidence > .sub {
+    margin-left: 0;
+  }
+}
