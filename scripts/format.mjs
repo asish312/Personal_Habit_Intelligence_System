@@ -31,12 +31,7 @@ for (const file of paths) {
   });
   if (formatted === source) continue;
   if (write) writeFileSync(path, formatted);
-  else {
-    mismatches.push(path);
-    console.error('FORMAT_EXPECTED_BEGIN ' + path);
-    console.error(formatted);
-    console.error('FORMAT_EXPECTED_END ' + path);
-  }
+  else mismatches.push(path);
 }
 
 if (mismatches.length) {
