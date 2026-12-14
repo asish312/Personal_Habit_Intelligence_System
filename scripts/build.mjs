@@ -27,7 +27,11 @@ const core = part(read(corePaths)),
     ])
   );
 const shell = readFileSync('src/frontend/app/shell.html', 'utf8'),
-  css = readFileSync('src/frontend/app/styles.css', 'utf8');
+  photo = readFileSync('src/frontend/assets/cassini-pia06193.jpg').toString('base64'),
+  css = readFileSync('src/frontend/app/styles.css', 'utf8').replace(
+    '__CASSINI_IMAGE__',
+    'data:image/jpeg;base64,' + photo
+  );
 const privateScript = browser(core, ui, '', 'load("src/frontend/app/private-entry.mjs");'),
   publicScript = browser(core, ui, demo, 'load("src/preview/entry.mjs").startPreview();'),
   gateway = server(read([...contracts, ...backend]));

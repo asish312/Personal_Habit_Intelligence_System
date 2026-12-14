@@ -29,10 +29,27 @@ try {
     const action = await page.locator('.arrival-lens').boundingBox();
     assert.ok(scene && action, 'Visible arrival regions');
     assert.ok(
-      scene.x + scene.width <= action.x + 2 || scene.y + scene.height <= action.y + 2,
+      action.x + action.width <= scene.x + 2 || action.y + action.height <= scene.y + 2,
       'Action must not cover the landscape at ' + width
     );
-    assert.ok(scene.height >= 240, 'Habitat must have meaningful height');
+    assert.ok(scene.height >= 120, 'Photographic horizon remains visible');
+    assert.equal(await page.locator('.living-horizon').getAttribute('data-renderer'), 'photograph');
+    assert.equal(await page.locator('.living-horizon canvas').count(), 0);
+    const photoLoaded = await page.locator('.horizon-photo').evaluate(async (node) => {
+      const background = getComputedStyle(node).backgroundImage;
+      const url = background.slice(5, -2);
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image.naturalWidth > 1000 && image.naturalHeight > 500;
+    });
+    assert.ok(photoLoaded, 'Embedded Cassini photograph decoded');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(
+      await page.locator('.horizon-photo').evaluate((node) => getComputedStyle(node).animationName),
+      'none'
+    );
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     const sky = page.getByRole('combobox', { name: 'Sky preview' });
     await sky.selectOption('6');
     assert.equal(await page.locator('.living-horizon').getAttribute('data-phase'), 'dawn');
@@ -48,6 +65,7 @@ try {
       for (const chunk of shot.toString('base64').match(/.{1,6000}/g) || []) console.log(chunk);
       console.log('VISUAL_END ' + width);
     }
+    await page.getByRole('heading', { name: 'Daily observations', exact: true }).waitFor();
     const lens = page.locator('.next-action');
     await lens.getByRole('button', { name: 'Begin', exact: true }).click();
     await lens.getByText('Do the action away from the screen. Return when ready.').waitFor();

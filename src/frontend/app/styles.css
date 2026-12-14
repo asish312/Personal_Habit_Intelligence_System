@@ -969,289 +969,421 @@ button:active:not(:disabled) {
   }
 }
 
-/* Living Horizon: independent decorative world, with static fallback. */
-.living-horizon {
-  display: grid;
-  gap: 0;
-  overflow: hidden;
-  border-radius: 15px;
-  border: 1px solid #798a8c30;
-  background: #080d14;
-}
-.horizon-scene {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 2.65;
-  min-height: 155px;
-  overflow: hidden;
-}
-.horizon-scene canvas,
-.horizon-fallback {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.horizon-fallback {
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 17% 20%, #ffffff88 0 0.6px, transparent 1px),
-    radial-gradient(ellipse at 65% 37%, #ffffff77 0 0.5px, transparent 1px),
-    radial-gradient(ellipse at 78% 13%, #ffffff77 0 0.7px, transparent 1px),
-    radial-gradient(ellipse at 50% 85%, #304b55, transparent 72%), #040912;
-  background-size:
-    29px 37px,
-    49px 53px,
-    71px 59px,
-    auto,
-    auto;
-}
-.living-horizon[data-phase='day'] .horizon-fallback {
-  background-color: #264c5b;
-}
-.living-horizon[data-phase='dawn'] .horizon-fallback,
-.living-horizon[data-phase='dusk'] .horizon-fallback {
-  background-color: #664f47;
-}
-.horizon-planet {
-  position: absolute;
-  width: 24%;
-  aspect-ratio: 1;
-  top: 12%;
-  left: 36%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 33% 28%, #e5cfa4, #a18a66 48%, #282d33 90%);
-  box-shadow: 0 0 35px #e0bb8c24;
-}
-.horizon-planet::after {
-  content: '';
-  position: absolute;
-  inset: 30% -65%;
-  transform: rotate(-17deg);
-  border: clamp(5px, 1.1vw, 12px) double #ceba91a0;
-  border-radius: 50%;
-}
-.horizon-shore {
-  position: absolute;
-  inset: 69% 0 0;
-  background: linear-gradient(155deg, #1d343b, #061016 65%);
-  clip-path: polygon(0 11%, 15% 32%, 36% 0, 57% 40%, 73% 12%, 100% 27%, 100% 100%, 0 100%);
-}
-.horizon-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 14px;
-  background: #0b141c;
-}
-.horizon-caption p {
-  font-size: 13px;
-  color: #e6ded0;
-}
-.horizon-clock {
-  color: #adc6c4;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 650px) {
-  .horizon-scene {
-    aspect-ratio: 1.55;
-  }
-  .horizon-caption {
-    padding: 9px 11px;
-  }
-}
-
-/* Living arrival: a visible landscape and a calm, separate action surface. */
+/* Product surfaces: precise typography, neutral contrast and a photographic horizon. */
 :root[data-theme='obsidian'] {
-  --bg: #050609;
-  --panel: #0d1015;
-  --surface: #12171d;
-  --line: #303139;
-  --accent: #e9cda0;
-  --signal: #9bdac5;
-  --text: #f2eee5;
-  --muted: #b7bec5;
+  --bg: #090a0d;
+  --panel: #111318;
+  --surface: #171a20;
+  --line: #292d35;
+  --accent: #e5cda4;
+  --signal: #85c6b5;
+  --text: #edf0f3;
+  --muted: #a3adb8;
+}
+:root[data-theme='moonstone'] {
+  --bg: #11151d;
+  --panel: #1a202a;
+  --surface: #212936;
+  --line: #354050;
+  --accent: #c9c8f2;
+  --signal: #9bd9cc;
 }
 body {
-  background: radial-gradient(ellipse at 80% 0, #24203555, transparent 48%), var(--bg);
+  background: var(--bg);
 }
-nav {
-  background: #080a0ef5;
+#app {
+  max-width: 1600px;
+}
+h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.035em;
+  font-weight: 630;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+button,
+input,
+select,
+textarea {
+  border-radius: 8px;
+}
+button {
+  background: var(--surface);
+}
+button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.panel {
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 20px;
+}
+.brand-mark {
+  display: none;
 }
 .brand strong {
-  font-weight: 450;
-  letter-spacing: 0.32em;
+  color: var(--text);
+  letter-spacing: 0.18em;
+  font-weight: 640;
+  font-size: 19px;
+}
+.brand small {
+  color: var(--muted);
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface);
+}
+nav {
+  background: var(--panel);
+}
+nav button {
+  border-radius: 7px;
+}
+.nav-link[aria-current='page'] svg {
+  filter: none;
+}
+.page-intro {
+  background: var(--panel);
 }
 .brief {
+  display: grid;
   gap: 0;
   padding: 0;
-  overflow: hidden;
   background: var(--panel);
-  border-color: #a7997c40;
+  border-color: var(--line);
+  overflow: hidden;
+  min-width: 0;
 }
 .brief::before {
   display: none;
 }
-.brief > .living-horizon {
-  position: relative;
-  display: block;
-  min-width: 0;
-  border: 0;
-  border-radius: 0;
-}
-.brief .horizon-scene {
-  aspect-ratio: auto;
-  height: clamp(260px, 39vw, 490px);
-}
-.brief .horizon-caption {
-  position: absolute;
-  inset: 0 0 auto;
-  align-items: start;
-  padding: 15px 18px 34px;
-  background: linear-gradient(#04070de8, #04070d00);
-}
-.brief .horizon-caption p {
-  color: #f3e4c9;
-}
-.horizon-tools {
-  display: grid;
-  gap: 5px;
-  justify-items: end;
-}
-.sky-preview {
-  min-height: 34px;
-  width: auto;
-  font-size: 12px;
-  padding: 5px 7px;
-  background: #070a11de;
-  color: #e9cda0;
-  border-color: #b7a58955;
-}
 .arrival-lens {
   display: grid;
-  align-content: center;
+  align-content: start;
   gap: 18px;
-  padding: clamp(18px, 2.5vw, 32px);
+  padding: clamp(16px, 2.3vw, 28px);
   min-width: 0;
 }
 .brief-overview {
   display: block;
 }
-.brief h1 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(29px, 3.4vw, 44px);
-  letter-spacing: -0.035em;
-  font-weight: 400;
-  color: var(--text);
+.brief-intro {
+  gap: 5px;
 }
 .brief .hero-copy {
+  font-size: 14px;
   color: var(--muted);
 }
 .brief .next-action {
+  padding: 15px 0 0;
   gap: 9px;
-  padding: 16px 0 0;
-  border: 0;
   border-top: 1px solid var(--line);
 }
 .brief .next-action h2 {
-  color: var(--accent);
-  font-size: clamp(18px, 2vw, 23px);
+  color: var(--text);
+  font-size: clamp(18px, 2vw, 22px);
   overflow-wrap: anywhere;
 }
 .lens-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
+  margin-top: 3px;
 }
 .lens-actions button {
   font-size: 13px;
   padding: 9px 12px;
+  min-height: 44px;
 }
 .lens-actions button:not(.primary) {
   border-color: var(--line);
+}
+.completion-action {
+  color: var(--signal);
+}
+.living-horizon {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(120px, 1fr) auto;
+  min-width: 0;
+  background: #08090c;
+  color: #edf0f3;
+  overflow: hidden;
+  isolation: isolate;
+  border-top: 1px solid var(--line);
+}
+.horizon-caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px 4px;
+  z-index: 1;
+}
+.horizon-caption p {
+  color: #ddd9d0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.horizon-caption .eyebrow {
+  color: #a5acb6;
+}
+.horizon-tools {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+  flex: none;
+}
+.horizon-clock {
+  color: #b6bfc8;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sky-preview {
+  width: auto;
+  padding: 4px 7px;
+  font-size: 12px;
+  min-height: 36px;
+  color: #c9d0d8;
+  border-color: #303640;
+  background: #15181e;
+}
+.horizon-scene {
+  position: relative;
+  min-height: 150px;
+  overflow: hidden;
+  background: #000;
+}
+.horizon-photo {
+  position: absolute;
+  inset: 0;
+  background-image: url('__CASSINI_IMAGE__');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: 50% 52%;
+  transform: scale(1.015);
+  animation: cassini-drift 48s ease-in-out infinite alternate;
+}
+.horizon-scene::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(0deg, #08090c, transparent 12%, transparent 90%, #08090c);
+}
+.living-horizon[data-phase='dawn'] .horizon-scene {
+  background: radial-gradient(ellipse at 75% 80%, #372b23, #000 74%);
+}
+.living-horizon[data-phase='day'] .horizon-scene {
+  background: radial-gradient(ellipse at 70% 20%, #202b38, #000 74%);
+}
+.living-horizon[data-phase='dusk'] .horizon-scene {
+  background: radial-gradient(ellipse at 35% 75%, #302638, #000 75%);
+}
+.living-horizon[data-phase='night'] .horizon-photo {
+  filter: brightness(0.96);
+}
+.living-horizon[data-phase='dawn'] .horizon-photo {
+  filter: brightness(1.05) sepia(0.07);
+}
+.living-horizon[data-phase='dusk'] .horizon-photo {
+  filter: brightness(0.92) sepia(0.04);
+}
+.horizon-foot {
+  display: grid;
+  gap: 2px;
+  padding: 7px 16px 12px;
+  font-size: 10px;
+}
+.horizon-foot .sub,
+.horizon-credit {
+  color: #a5acb6;
+  font-size: 10px;
+}
+.horizon-credit {
+  text-decoration: none;
+}
+.horizon-credit:hover,
+.horizon-credit:focus-visible {
+  text-decoration: underline;
+}
+@keyframes cassini-drift {
+  from {
+    transform: translateX(-0.6%) scale(1.015);
+  }
+  to {
+    transform: translateX(0.6%) scale(1.045);
+  }
+}
+.living-horizon[data-visible='false'] .horizon-photo,
+.living-horizon[data-awake='false'] .horizon-photo {
+  animation-play-state: paused;
 }
 .brief-evidence {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding: 12px 20px;
   border-top: 1px solid var(--line);
 }
 .brief-evidence .coverage-orbit {
-  width: 54px;
-  height: 54px;
-  padding: 3px;
+  width: auto;
+  min-width: 116px;
+  height: auto;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 4px;
+  text-align: left;
 }
 .brief-evidence .orbit-center {
-  background: var(--panel);
+  display: grid;
+  justify-content: start;
+  background: transparent;
+  border-radius: 0;
 }
-.brief-evidence .orbit-center strong {
-  font-size: 12px;
+.brief-evidence .orbit-center strong,
+.brief-evidence .signal-strip strong {
+  font-size: 20px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
-.brief-evidence .orbit-center small {
-  font-size: 8px;
+.brief-evidence .orbit-center small,
+.brief-evidence .signal-strip small {
+  font-size: 11px;
+}
+.coverage-track {
+  width: 100%;
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.coverage-track > span {
+  display: block;
+  width: var(--coverage);
+  height: 100%;
+  background: var(--signal);
 }
 .brief-evidence .signal-strip {
-  gap: 16px;
-}
-.brief-evidence .signal-strip strong {
-  font-size: 16px;
+  gap: 20px;
 }
 .brief-evidence > .sub {
   margin-left: auto;
   font-size: 11px;
 }
+.metric {
+  min-height: 92px;
+  padding: 12px;
+  background: var(--surface);
+  box-shadow: none;
+  border-radius: 8px;
+  border-left: 1px solid var(--line);
+}
+.metric[data-recorded='true'] {
+  border-left: 1px solid var(--line);
+}
+.metric[data-recorded='true'] strong {
+  color: var(--signal);
+}
+.metric[data-recorded='false'] strong {
+  font-size: 14px;
+}
+.section-heading {
+  display: grid;
+  gap: 3px;
+}
 .daily-detail:not([open]) {
   display: block;
 }
+section.daily-detail {
+  display: grid !important;
+}
 .detail-title {
-  padding: 4px 0;
   color: var(--text);
-  font-weight: 550;
+  font-weight: 620;
+  padding: 3px 0;
 }
 .daily-detail[open] > .detail-title {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+}
+.fab {
+  width: 46px;
+  height: 46px;
+  font-size: 24px;
+  box-shadow: 0 4px 14px #0005;
 }
 @media (min-width: 1024px) {
   .brief {
-    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   }
-  .brief > .living-horizon {
-    min-height: 440px;
+  .living-horizon {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    min-height: 270px;
   }
-  .brief .horizon-scene {
-    position: absolute;
-    inset: 0;
-    height: auto;
+  .horizon-photo {
+    background-size: auto 100%;
   }
   .brief-evidence {
     grid-column: 1 / -1;
   }
+  .today-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
 }
 @media (max-width: 650px) {
-  .brief .horizon-scene {
-    height: clamp(250px, 78vw, 355px);
+  .panel {
+    padding: 14px;
+    border-radius: 10px;
   }
-  .brief .horizon-caption {
-    padding: 10px 11px 26px;
-  }
-  .brief .horizon-caption p {
-    font-size: 11px;
+  .brief {
+    padding: 0;
   }
   .arrival-lens {
-    gap: 12px;
+    gap: 10px;
     padding: 16px;
   }
+  .brief .next-action {
+    gap: 7px;
+    padding-top: 12px;
+  }
+  .lens-actions {
+    gap: 5px;
+  }
+  .lens-actions button {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  .horizon-scene {
+    height: clamp(150px, 45vw, 235px);
+  }
+  .horizon-caption {
+    padding: 10px 12px 2px;
+  }
+  .horizon-foot {
+    padding: 5px 12px 10px;
+  }
   .brief-evidence {
-    gap: 10px;
-    padding: 10px 14px;
+    gap: 12px;
+    padding: 12px 14px;
   }
   .brief-evidence .signal-strip {
-    gap: 10px;
+    gap: 12px;
   }
   .brief-evidence .signal-strip > div {
     min-width: 0;
@@ -1259,4 +1391,12 @@ nav {
   .brief-evidence > .sub {
     margin-left: 0;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .horizon-photo {
+    animation: none;
+  }
+}
+[data-motion='false'] .horizon-photo {
+  animation: none;
 }
