@@ -266,9 +266,8 @@ export function startHorizon(sky, read) {
     ripple = 0;
   let realms = worldEvidence(null);
   function active() {
-    return (
-      !document.hidden && !reduced && html.dataset.motion !== 'false' && mode !== 'silent'
-    );
+    if (document.hidden || reduced) return false;
+    return html.dataset.motion !== 'false' && mode !== 'silent';
   }
   function prepare() {
     mode = html.dataset.atmosphere || 'habitat';
