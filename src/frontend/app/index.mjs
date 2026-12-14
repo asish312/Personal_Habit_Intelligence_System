@@ -95,7 +95,7 @@ export function mount(transport, launchView = async () => '') {
   floating.append(companion, fab);
   const sky = livingHorizon();
   document.body.prepend(sky);
-  const syncHorizon = startHorizon(sky);
+  const syncHorizon = startHorizon(sky, () => store.get().snapshot);
   root.append(top, nav, scopebar, ribbon, feedback, main, floating);
   scope.addEventListener('change', () => {
     if (!mutating && scope.value) void store.load(scope.value);

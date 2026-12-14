@@ -40,8 +40,10 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
   );
   const atmosphere = el('select');
   for (const [value, label] of [
-    ['starlight', 'Black Starlight'],
-    ['saturn', 'Saturn · Cassini'],
+    ['habitat', 'Single universe'],
+    ['canopy', 'Sacred canopy'],
+    ['weave', 'Cosmic weave'],
+    ['orrery', 'Kinetic orrery'],
     ['silent', 'Silent / no background']
   ]) {
     const option = el('option', label);
@@ -51,17 +53,15 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
   atmosphere.value = prefs.atmosphere;
   atmosphere.addEventListener('change', () => {
     if (
-      atmosphere.value === 'starlight' ||
-      atmosphere.value === 'saturn' ||
+      atmosphere.value === 'habitat' ||
+      atmosphere.value === 'canopy' ||
+      atmosphere.value === 'weave' ||
+      atmosphere.value === 'orrery' ||
       atmosphere.value === 'silent'
     )
       change({ atmosphere: atmosphere.value });
   });
-  const credit = el('a', 'Cassini image: NASA/JPL/Space Science Institute (2004)', 'sub');
-  credit.href = 'https://science.nasa.gov/svs/true-saturn/';
-  credit.target = '_blank';
-  credit.rel = 'noopener noreferrer';
-  appearance.append(theme, field('Living background', atmosphere), motion, credit);
+  appearance.append(theme, field('Living background', atmosphere), motion);
   life.append(
     el('h2', 'Life & companion'),
     el('p', 'Choose whether the next step should focus on commitments or observations.', 'sub')
