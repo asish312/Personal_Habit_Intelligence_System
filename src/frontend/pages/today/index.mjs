@@ -1,15 +1,34 @@
 import { dayBrief } from '../../widgets/day-brief/index.mjs';
+import { worldEvidence } from '../../widgets/living-horizon/index.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
 import { formatValue, applicable } from '../../shared/presentation/index.mjs';
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
 export function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
   const page = el('div', '', 'page today-grid');
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
-  page.append(brief);
-  const section = el('section', '', 'panel daily-detail');
-  const heading = el('div', '', 'section-heading');
-  heading.append(el('h2', 'Daily observations'), el('p', 'Capture what actually happened.', 'sub'));
-  section.append(heading);
+  const stage = el('div', '', 'universe-stage');
+  stage.append(el('span', 'LIVING UNIVERSE', 'eyebrow'));
+  const domains = el('details', '', 'realm-map panel');
+  domains.append(el('summary', 'Explore life domains'));
+  for (const realm of worldEvidence(snapshot)) {
+    const row = el('div', '', 'realm-row');
+    const light = el('span', '', 'realm-light');
+    light.style.backgroundColor = realm.color;
+    row.append(
+      light,
+      el('span', realm.name),
+      el('small', realm.observed + ' / ' + realm.total + ' recorded')
+    );
+    domains.append(row);
+  }
+  domains.append(button('Open Observatory', explore));
+  stage.append(domains);
+  page.append(stage, brief);
+  const section = el('details', '', 'panel daily-detail');
+  section.append(
+    el('summary', 'Daily observations'),
+    el('p', 'Capture what actually happened.', 'sub')
+  );
   const grid = el('div', '', 'metrics');
   for (const a of snapshot.activities.filter(
     (a) => a.quick && (applicable(a, snapshot.day) || a.count > 0)

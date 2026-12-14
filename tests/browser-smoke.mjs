@@ -22,7 +22,10 @@ try {
     await page.locator('.coverage-orbit').waitFor();
     assert.equal(await page.locator('.living-sky').count(), 1);
     assert.equal(await page.locator('.living-horizon').count(), 0);
-    assert.equal(await page.locator('html').getAttribute('data-atmosphere'), 'starlight');
+    assert.equal(await page.locator('html').getAttribute('data-atmosphere'), 'habitat');
+    assert.equal(await page.locator('.living-sky').getAttribute('data-renderer'), 'layered-world');
+    assert.equal(await page.locator('.living-sky').getAttribute('data-realms'), '3');
+    assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
     assert.equal(await page.locator('.scopebar').isVisible(), false);
     assert.equal(await page.locator('nav').getByRole('button', { name: 'Settings' }).count(), 0);
     const noOverflow = () =>
@@ -38,11 +41,11 @@ try {
     await page.locator('.living-sky[data-running="true"]').waitFor();
     if (width === 390 || width === 1024) {
       const shot = await page.screenshot({ type: 'jpeg', quality: 55 });
-      console.log('VISUAL_BEGIN ' + width + ' starlight');
+      console.log('VISUAL_BEGIN ' + width + ' habitat');
       for (const chunk of shot.toString('base64').match(/.{1,6000}/g) || []) console.log(chunk);
       console.log('VISUAL_END ' + width);
     }
-    await page.getByRole('heading', { name: 'Daily observations', exact: true }).waitFor();
+    await page.getByText('Daily observations', { exact: true }).click();
     const lens = page.locator('.next-action');
     await lens.getByRole('button', { name: 'Begin', exact: true }).click();
     await lens.getByText('Do the action away from the screen. Return when ready.').waitFor();
@@ -70,9 +73,11 @@ try {
     await page.getByRole('button', { name: /Appearance & living sky/ }).click();
     await page.getByRole('button', { name: 'Motion: On' }).click();
     assert.equal(await page.locator('html').getAttribute('data-motion'), 'false');
-    await page.getByLabel('Living background').selectOption('saturn');
-    assert.equal(await page.locator('html').getAttribute('data-atmosphere'), 'saturn');
-    assert.equal(await page.locator('.sky-photo').isVisible(), true);
+    for (const mode of ['canopy', 'weave', 'orrery']) {
+      await page.getByLabel('Living background').selectOption(mode);
+      assert.equal(await page.locator('html').getAttribute('data-atmosphere'), mode);
+      assert.equal(await page.locator('.sky-stars').isVisible(), true);
+    }
     await page.getByLabel('Living background').selectOption('silent');
     assert.equal(await page.locator('.living-sky').isVisible(), false);
     await page.getByRole('button', { name: '← All settings' }).click();

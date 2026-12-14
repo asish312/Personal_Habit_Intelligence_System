@@ -1,11 +1,9 @@
-# YUTORI — Quiet living workspace
+# YUTORI — Living universe
 
-References: FINORA-Living-World main 644b9597d80970887096fa1dceadf77368ca49b7 and GrowingTogether main a92f58174a66bb64518b837245266886f869e3f1. Reuse their proven interaction patterns, not their financial or family data models.
+The supplied reference imagery defines the visual target: a coherent inhabited Saturnian world with organic life, fluid movement, celestial scale and meaningful data. Do not confuse a photographic background or simple illustration with finished cinematic quality.
 
-One shared ambient background persists across routes. Black Starlight uses a bounded, depth-weighted starfield inspired by Growing Together's Living Galaxy. IST controls ambient light automatically; no manual clock on Today. Motion pauses when hidden, disabled or system-reduced. Optional Saturn uses the existing credited Cassini photograph as ambience; Silent removes the background. These are foundations, not an evolving ecosystem.
+The current renderer is a layered procedural foundation, not a photorealistic 3D simulation. The sky, canopy, water and independent particles evolve with the clock. The configured activity dimensions generate separate evidence traces; accepted observations add light to the corresponding nodes. Missing observations do not damage nature or indicate failure. The domain legend shows actual recorded and configured counts.
 
-Obsidian surfaces are translucent. The desktop rail is compact by default; settings is accessible via the header and Find / Ask. Settings opens to categories, not expanded controls. Current-day date controls are disclosed on demand. Preferences are browser-local; the optional companion remains off by default.
+The shell remains quiet: compact navigation, Find / Ask, one contextual action, expandable observations and recent records. Appearance, scene selection, motion and intelligence are in categorized Settings. Habitat, canopy, weave, orrery and silent modes use the same record source. Pointer light and ripples are decorative and never count as achievement. Reduced motion and hidden tabs suspend continuous rendering.
 
-Preserve observations, analytics, commitments, journal, source evidence and explicit AI approval. Starting is not completion. No workbook or API changes.
-
-Validate format, types, architecture, behavior, generated parity, browser workflows and actual screenshots. Full cinematic habitat, independent organisms, personal evolution and adaptive recovery remain open. Live deployment and device performance require separate verification.
+No workbook or API migration. Preserve capture, correction, revision-checked commitments, historical analytics, AI approval and private deployment. Authored high-fidelity environment assets, distinct creature behavior, persistent longitudinal formations and memory retrieval remain separate future work.

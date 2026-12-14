@@ -1498,3 +1498,32 @@ section.daily-detail {
     min-height: 27vh;
   }
 }
+
+.universe-stage {
+  position: relative;
+  pointer-events: none;
+}
+.universe-stage > * {
+  pointer-events: auto;
+}
+.universe-stage > .eyebrow {
+  color: #f1dfba;
+  text-shadow: 0 2px 12px #000;
+}
+.realm-map summary,
+.daily-detail summary {
+  font-weight: 600;
+  color: var(--text);
+}
+.realm-map summary {
+  padding: 4px 0;
+}
+[data-atmosphere='silent'] .universe-stage {
+  min-height: 0;
+}
+[data-atmosphere='silent'] .universe-stage > .eyebrow {
+  display: none;
+}
+[data-atmosphere='silent'] .today-grid > .universe-stage {
+  min-height: 0;
+}

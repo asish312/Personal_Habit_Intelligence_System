@@ -1498,6 +1498,35 @@ section.daily-detail {
     min-height: 27vh;
   }
 }
+
+.universe-stage {
+  position: relative;
+  pointer-events: none;
+}
+.universe-stage > * {
+  pointer-events: auto;
+}
+.universe-stage > .eyebrow {
+  color: #f1dfba;
+  text-shadow: 0 2px 12px #000;
+}
+.realm-map summary,
+.daily-detail summary {
+  font-weight: 600;
+  color: var(--text);
+}
+.realm-map summary {
+  padding: 4px 0;
+}
+[data-atmosphere='silent'] .universe-stage {
+  min-height: 0;
+}
+[data-atmosphere='silent'] .universe-stage > .eyebrow {
+  display: none;
+}
+[data-atmosphere='silent'] .today-grid > .universe-stage {
+  min-height: 0;
+}
 </style></head><body><div id="app"><noscript>YUTORI requires JavaScript.</noscript></div><script>// Generated from src/ by scripts/build.mjs. Do not edit.
 (function(){
 const factories=Object.create(null),modules=Object.create(null),active=new Set();
@@ -3497,17 +3526,36 @@ return Object.freeze({settingsPage});
 });
 define("src/frontend/pages/today/index.mjs",function(load){
 const { dayBrief } = load("src/frontend/widgets/day-brief/index.mjs");
+const { worldEvidence } = load("src/frontend/widgets/living-horizon/index.mjs");
 const { el, button } = load("src/frontend/shared/ui/index.mjs");
 const { formatValue, applicable } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
 function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
   const page = el('div', '', 'page today-grid');
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
-  page.append(brief);
-  const section = el('section', '', 'panel daily-detail');
-  const heading = el('div', '', 'section-heading');
-  heading.append(el('h2', 'Daily observations'), el('p', 'Capture what actually happened.', 'sub'));
-  section.append(heading);
+  const stage = el('div', '', 'universe-stage');
+  stage.append(el('span', 'LIVING UNIVERSE', 'eyebrow'));
+  const domains = el('details', '', 'realm-map panel');
+  domains.append(el('summary', 'Explore life domains'));
+  for (const realm of worldEvidence(snapshot)) {
+    const row = el('div', '', 'realm-row');
+    const light = el('span', '', 'realm-light');
+    light.style.backgroundColor = realm.color;
+    row.append(
+      light,
+      el('span', realm.name),
+      el('small', realm.observed + ' / ' + realm.total + ' recorded')
+    );
+    domains.append(row);
+  }
+  domains.append(button('Open Observatory', explore));
+  stage.append(domains);
+  page.append(stage, brief);
+  const section = el('details', '', 'panel daily-detail');
+  section.append(
+    el('summary', 'Daily observations'),
+    el('p', 'Capture what actually happened.', 'sub')
+  );
   const grid = el('div', '', 'metrics');
   for (const a of snapshot.activities.filter(
     (a) => a.quick && (applicable(a, snapshot.day) || a.count > 0)
@@ -3595,8 +3643,7 @@ function dayBrief(snapshot, openDesk, capture, priority, explore, complete) {
       formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
       'eyebrow'
     ),
-    el('h1', 'Today'),
-    el('p', snapshot.intention || 'Make room for life.', 'hero-copy')
+    el('h1', snapshot.intention || 'Make room for life.')
   );
   const orbit = button('', explore, 'coverage-orbit');
   orbit.setAttribute(
@@ -3636,7 +3683,6 @@ function dayBrief(snapshot, openDesk, capture, priority, explore, complete) {
   }
   const footer = el('div', '', 'brief-evidence');
   footer.append(orbit, signals);
-  footer.append(el('p', 'Coverage is not a life score.', 'sub'));
   if (priority === 'off' || snapshot.day !== snapshot.today || !snapshot.writesEnabled) {
     panel.append(footer);
     return panel;
