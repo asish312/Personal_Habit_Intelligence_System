@@ -33,7 +33,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
   );
   orbit.append(center);
   const overview = el('div', '', 'brief-overview');
-  overview.append(intro, orbit);
+  overview.append(intro);
   panel.append(overview);
   const signals = el('div', '', 'signal-strip');
   for (const [number, label] of [
@@ -47,12 +47,13 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
     signal.append(el('strong', number), el('small', label));
     signals.append(signal);
   }
-  panel.append(
-    signals,
-    el('p', 'Observation coverage is evidence availability, not a life score.', 'sub')
-  );
-  if (priority === 'off' || snapshot.day !== snapshot.today || !snapshot.writesEnabled)
+  const footer = el('div', '', 'brief-evidence');
+  footer.append(orbit, signals);
+  footer.append(el('p', 'Observation coverage is evidence availability, not a life score.', 'sub'));
+  if (priority === 'off' || snapshot.day !== snapshot.today || !snapshot.writesEnabled) {
+    panel.append(footer);
     return panel;
+  }
   const action = el('div', '', 'next-action');
   action.append(el('span', 'ONE USEFUL NEXT STEP', 'eyebrow'));
   action.setAttribute('aria-label', 'Context lens');
@@ -86,6 +87,6 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       el('h2', 'Make space for the ordinary'),
       el('p', 'Nothing needs another prompt right now.', 'sub')
     );
-  panel.append(action);
+  panel.append(action, footer);
   return panel;
 }

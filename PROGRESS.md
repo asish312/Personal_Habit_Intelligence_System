@@ -42,3 +42,7 @@ Formatted authored Apps Script, ES modules, CSS, declarations, scripts and tests
 - Phase 1B initial context lens: deterministic reason for suggested action or observation, with existing priority and navigation controls. Fixed private browser-smoke fixture routing for query strings.
 
 - The context lens now records explicit completion directly through the existing revision-checked commitment API and refreshes the next action. No invented progress or new workbook columns. The broader adaptive cue/floor/recovery workflow remains open.
+
+## Visual composition correction
+
+- Reframed the README around the original promise and separated current features from future ambitions. Moved the habitat behind the arrival composition, gave action priority over coverage, and restored obsidian, ivory, Saturnian gold and restrained living light. Added foreground vegetation and atmospheric detail to the procedural scene. Visual acceptance on real devices remains pending; no workbook or API changes.

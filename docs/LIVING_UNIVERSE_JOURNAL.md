@@ -98,7 +98,7 @@ Use the owner's existing workbook as the sole data source; no additional copy or
 
 ## What remains open
 
-The exact habitat and viewpoint, degree of astronomical realism, original species, the visual expression of the Presence and personal growth, and how the experience moves between cosmic and intimate scales. The panoramic concept and flat animated day sketch remain exploratory. Next visual study: one coherent cinematic habitat across dawn, daylight and night, with a readable context lens and an evidence-backed close-up; assess its emotional depth and usability together. No final storyline, interface or rendering technology is selected. Preserve the current architecture for Phase 1; defer schema extensions until a real requirement is demonstrated.
+The exact habitat and viewpoint, degree of astronomical realism, original species, the visual expression of the Presence and personal growth, and how the experience moves between cosmic and intimate scales. The panoramic concept remains the artistic benchmark. A boxed procedural landscape inside the old dashboard is insufficient; compose the arrival around the habitat itself, with a transparent action lens and secondary evidence. Validate actual day/night screenshots and mobile readability before describing it as cinematic. No final storyline, interface or rendering technology is selected. Preserve the current architecture for Phase 1; defer schema extensions until a real requirement is demonstrated.
 
 ## Meaningful progress
 

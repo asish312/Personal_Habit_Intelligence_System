@@ -59,7 +59,7 @@ void main(){
   float day=smoothstep(-.18,.40,sin((u_hour-6.)*3.14159/12.));
   float twilight=exp(-sq((u_hour-6.)/1.55))+exp(-sq((u_hour-18.)/1.55));
   float height=smoothstep(-.55,1.,p.y);
-  vec3 sky=mix(vec3(.023,.052,.084),vec3(.24,.43,.50),day);
+  vec3 sky=mix(vec3(.010,.020,.044),vec3(.21,.42,.49),day);
   vec3 col=mix(sky,vec3(.006,.010,.025)+day*vec3(.03,.08,.13),height);
   col+=twilight*vec3(.42,.21,.075)*exp(-sq((p.y+.24)*2.4));
   vec2 dust=p*5.+vec2(p.y*4.,0.);
@@ -83,19 +83,20 @@ void main(){
   float continents=smoothstep(.53,.61,fbm((p-earth)*115.));
   col=mix(col,sphere(p-earth,.026,mix(vec3(.13,.43,.70),vec3(.37,.58,.39),continents),
     normalize(vec3(-.5,.4,.7)),0.),disk(p,earth,.026));
-  vec2 q=p-vec2(-aspect*.12,.29);
-  float radius=.39;
+  vec2 center=vec2(aspect*.23,.28);
+  vec2 q=p-center;
+  float radius=.48;
   vec2 rq=mat2(.966,.259,-.259,.966)*q;
   float rr=length(vec2(rq.x,rq.y/.31));
-  float ring=smoothstep(.47,.49,rr)*(1.-smoothstep(.86,.89,rr));
-  float gap=1.-.90*exp(-sq((rr-.69)*100.));
+  float ring=smoothstep(.57,.59,rr)*(1.-smoothstep(1.10,1.13,rr));
+  float gap=1.-.90*exp(-sq((rr-.89)*100.));
   float ringBands=.55+.24*sin(rr*156.)+.12*sin(rr*403.);
-  vec3 rings=vec3(.78,.66,.48)*(.55+.45*day)*ringBands;
+  vec3 rings=vec3(.93,.76,.51)*(.68+.32*day)*ringBands;
   float ringAlpha=ring*gap*.80;
   col=mix(col,rings,ringAlpha);
   vec3 light=normalize(vec3(-.65+solar*1.2,.38,.72));
   vec3 planet=sphere(q,radius,vec3(.80,.66,.47),light,1.);
-  col=mix(col,planet,disk(p,vec2(-aspect*.12,.29),radius));
+  col=mix(col,planet,disk(p,center,radius));
   col=mix(col,rings,ringAlpha*smoothstep(-.012,.012,-rq.y));
   float cloud=fbm(vec2(p.x*4.+u_time*.007,p.y*15.));
   float haze=smoothstep(.48,.75,cloud)*exp(-sq((p.y+.14)*3.1));
@@ -106,7 +107,7 @@ void main(){
   col=mix(col,vec3(.025,.065,.083)+day*vec3(.05,.075,.07),1.-smoothstep(midR-.008,midR+.008,p.y));
   if(p.y<-.54){
     float wave=sin(p.y*145.+noise(vec2(p.x*4.,p.y*26.))*6.+u_time*.18);
-    float reflection=exp(-abs(p.x+aspect*.12)*3.)*(.5+.5*wave);
+    float reflection=exp(-abs(p.x-center.x)*3.)*(.5+.5*wave);
     col=mix(vec3(.008,.024,.035),sky,.24)+reflection*vec3(.20,.14,.075)*(.25+day+twilight);
     col*=.68+.32*smoothstep(-1.,-.54,p.y);
   }
@@ -121,7 +122,23 @@ void main(){
     float trail=exp(-length(d*vec2(.8,2.))*38.);
     col+=vec3(.22,.65,.53)*(trail*.20+body*.85)*(1.-day*.45);
   }
-  col*=1.-.24*dot(p/vec2(aspect,1.),p/vec2(aspect,1.));
+  // Independent shoreline flora: layered silhouettes, branches and translucent crowns.
+  for(int i=0;i<5;i++){
+    float k=float(i);
+    float side=mod(k,2.)<1.?-1.:1.;
+    float root=side*aspect*(.66+.065*k);
+    float tall=.21+.12*hash(vec2(k,13.));
+    float yy=clamp((p.y+.88)/tall,0.,1.);
+    float bend=.025*sin(yy*3.+k+u_time*.035);
+    float trunk=(1.-smoothstep(.008,.019,abs(p.x-root-bend)))
+      *step(-.88,p.y)*step(p.y,-.88+tall);
+    vec2 crown=p-vec2(root+bend,-.88+tall);
+    float leaves=smoothstep(.46,.68,fbm(crown*49.+k))*exp(-dot(crown,crown)*115.);
+    col=mix(col,vec3(.023,.049,.045)+day*vec3(.035,.059,.035),trunk);
+    col=mix(col,vec3(.09,.24,.18)+day*vec3(.13,.13,.045),leaves*.83);
+    col+=vec3(.30,.62,.43)*pow(leaves,3.)*(1.-day*.55);
+  }
+  col*=1.-.18*dot(p/vec2(aspect,1.),p/vec2(aspect,1.));
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }
 `;

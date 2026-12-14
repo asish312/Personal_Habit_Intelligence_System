@@ -1,9 +1,11 @@
-# YUTORI — Quiet Observatory
-References reviewed: FINORA-Living-World main 644b9597d80970887096fa1dceadf77368ca49b7 (Intelligent Workspace, Intelligent Simplicity, Mobile Experience, workspace module); GrowingTogether main a92f58174a66bb64518b837245266886f869e3f1 (Quiet Workspace, Experience, Family Universe, Architecture). These are selected interaction/architecture surfaces, not a complete source audit.
-YUTORI preserves its existing one-workbook contract. Use a living-day brief with applicable observation coverage, not a life score; real values, missing evidence, one useful next action. Desktop rail, mobile bottom nav, seven-day date ribbon, ranked local Find with explicit Ask draft, accessible keyboard behavior, numeric history and linked evidence calendar, opt-in companion. No new AI endpoints, sheet, data transmission or graphics library. 
-Sources: https://www.nngroup.com/articles/progressive-disclosure/ ; https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/ ; https://feature-sliced.design/docs/concepts/low-coupling .
-Acceptance: strict types, import boundaries, preview contract tests, deterministic presentation tests, generated bundle parity. Manual browser acceptance at 320/390/768/1024/1440 widths and actual Apps Script trial remain required. Do not mistake synthetic tests for browser acceptance or WCAG certification.
+# YUTORI — Living Horizon
 
-Secondary screens now group commitments by due date and status, provide a dedicated reflection page, and use categorized settings panels. Observatory adds observed-scale axis labels and weekday-aligned evidence calendar including missing days. A pinned Playwright Chromium CI job checks five viewport widths, capture, calendar drill-down, navigation, settings and JavaScript errors. No production browser/device claim until results are observed.
+The home experience is a living world first and a personal intelligence surface second. Cosmic Dark / Obsidian Black, natural Saturnian gold, restrained teal bioluminescence and warm ivory form the visual language. Depth, atmospheric light, water and living forms should carry the composition, rather than a blue dashboard with a landscape banner.
 
-Deployment consolidation: apps-script/ contains both generated private artifacts. docs/index.html is the only active public demo; /next/ redirects. No legacy runtime fallback.
+The arrival view prioritizes the habitat, intention and a transparent next-action lens. Coverage and record counts remain secondary evidence, not a life score. Existing Today, Life Desk, Observatory, Journal, Settings and capture routes remain predictable. Desktop and mobile share the same hierarchy. Reduced motion and static rendering preserve all essential functions.
+
+Current implementation is a procedural rendering foundation, not the cinematic concept's final art. Visual acceptance requires actual screenshots at dawn, daylight and night, readable controls on narrow screens, and real-device performance. Automated browser checks are functional evidence, not proof of artistic quality.
+
+Preserve the single-workbook contract, explicit confirmation for writes, local preference controls and optional AI. No new data fields are required for this composition. Future strata, memory echoes and adaptive recovery are not yet implemented.
+
+Deployment remains apps-script/ with both generated artifacts; docs/index.html is the fictional public demo. Validate format, types, boundaries, behavior, generated parity and browser workflows before merging.

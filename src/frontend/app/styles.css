@@ -1063,3 +1063,144 @@ button:active:not(:disabled) {
     padding: 9px 11px;
   }
 }
+
+/* The habitat is the arrival composition, not a boxed illustration. */
+:root[data-theme='obsidian'] {
+  --bg: #050609;
+  --panel: #0d1015;
+  --surface: #12171d;
+  --line: #303139;
+  --accent: #e9cda0;
+  --signal: #9bdac5;
+  --text: #f2eee5;
+  --muted: #b7bec5;
+}
+body {
+  background: radial-gradient(ellipse at 80% 0, #24203555, transparent 48%), var(--bg);
+}
+nav {
+  background: #080a0ef5;
+}
+.brand strong {
+  font-weight: 450;
+  letter-spacing: 0.32em;
+}
+.brief {
+  min-height: 510px;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 42px);
+  align-content: end;
+  background: #080b10;
+  border-color: #a7997c40;
+}
+.brief::before {
+  display: none;
+}
+.brief > .living-horizon {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0;
+  border-radius: 0;
+  display: block;
+}
+.brief .horizon-scene {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+.brief .horizon-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #05070cf5, #05070c99 35%, transparent 78%);
+  pointer-events: none;
+}
+.brief .horizon-caption {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 16px 20px;
+  background: linear-gradient(#05070cbb, transparent);
+}
+.brief .horizon-caption p {
+  color: #f3e4c9;
+}
+.brief-overview {
+  display: block;
+  max-width: 580px;
+}
+.brief h1 {
+  font-size: clamp(30px, 4vw, 53px);
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+  color: #f6ecdb;
+  text-shadow: 0 2px 18px #000b;
+}
+.brief .hero-copy {
+  color: #d0d4d2;
+}
+.brief .next-action {
+  max-width: 570px;
+  padding: 18px;
+  border: 1px solid #c6b38e55;
+  border-radius: 16px;
+  background: #090d14e0;
+  backdrop-filter: blur(12px);
+}
+.brief .next-action .sub {
+  color: #c2c9cb;
+}
+.brief-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #b5b1a42b;
+}
+.brief-evidence .coverage-orbit {
+  width: 68px;
+  height: 68px;
+  padding: 4px;
+}
+.brief-evidence .orbit-center {
+  background: #0d1118;
+}
+.brief-evidence .orbit-center strong {
+  font-size: 14px;
+}
+.brief-evidence .orbit-center small {
+  font-size: 9px;
+}
+.brief-evidence .signal-strip {
+  gap: 16px;
+}
+.brief-evidence .signal-strip strong {
+  font-size: 17px;
+}
+.brief-evidence > .sub {
+  font-size: 11px;
+}
+@media (max-width: 650px) {
+  .brief {
+    min-height: 570px;
+    gap: 13px;
+    padding: 16px;
+  }
+  .brief .horizon-caption {
+    padding: 11px 12px;
+  }
+  .brief .horizon-caption p {
+    font-size: 11px;
+  }
+  .brief .next-action {
+    padding: 14px;
+  }
+  .brief-evidence .signal-strip {
+    gap: 12px;
+  }
+  .brief-evidence .signal-strip > div {
+    min-width: 0;
+  }
+}
