@@ -1,11 +1,11 @@
-# YUTORI — Experience standards
+# YUTORI — Quiet living workspace
 
-The daily application is a professional personal intelligence workspace. The next action and real observations take priority. Cosmic Dark / Obsidian Black, warm neutral typography, restrained living teal and Saturnian gold support the identity without making it a game.
+References: FINORA-Living-World main 644b9597d80970887096fa1dceadf77368ca49b7 and GrowingTogether main a92f58174a66bb64518b837245266886f869e3f1. Reuse their proven interaction patterns, not their financial or family data models.
 
-The current Living Horizon uses the authentic natural-color Cassini Saturn mosaic PIA06193 (NASA/JPL/Space Science Institute, October 2004). Image source: https://science.nasa.gov/svs/true-saturn/. The original JPEG is kept in src/frontend/assets with its provenance and embedded at build time; no runtime third-party image requests. Slow cinematic framing and ambient lighting respond to local IST or explicit previews. The photograph is deliberately framed closer rather than presented as a small illustration floating in black space. The archival image is not a live astronomical view, and the light treatment is artistic. Motion pauses offscreen or in a hidden document; reduced-motion and the existing motion setting disable it.
+One shared ambient background persists across routes. Black Starlight uses a bounded, depth-weighted starfield inspired by Growing Together's Living Galaxy. IST controls ambient light automatically; no manual clock on Today. Motion pauses when hidden, disabled or system-reduced. Optional Saturn uses the existing credited Cassini photograph as ambience; Silent removes the background. These are foundations, not an evolving ecosystem.
 
-The home places action first on phones and beside the photographic horizon on larger screens. Observations are directly accessible; history is expandable. Coverage is a compact factual indicator, not a life score. Begin never records completion. Navigation, record correction, analytics, AI approval and data contracts remain intact.
+Obsidian surfaces are translucent. The desktop rail is compact by default; settings is accessible via the header and Find / Ask. Settings opens to categories, not expanded controls. Current-day date controls are disclosed on demand. Preferences are browser-local; the optional companion remains off by default.
 
-The original cinematic living habitat and ecological simulation remain long-term creative directions. Do not represent a cartoon shader or static art as a finished ecosystem. Future scene assets require realistic visual acceptance, readable mobile layout and device performance evidence before inclusion.
+Preserve observations, analytics, commitments, journal, source evidence and explicit AI approval. Starting is not completion. No workbook or API changes.
 
-Private deployment remains apps-script/ with both generated artifacts; docs/index.html is fictional public data. Validate format, types, boundaries, behavior, generated parity and browser workflows before merging.
+Validate format, types, architecture, behavior, generated parity, browser workflows and actual screenshots. Full cinematic habitat, independent organisms, personal evolution and adaptive recovery remain open. Live deployment and device performance require separate verification.
