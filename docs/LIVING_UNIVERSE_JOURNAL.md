@@ -17,11 +17,11 @@
 
 YUTORI is a living journey through time, space and human experience. Birth and death remind us that life is finite; what we do between them matters. Appreciate ordinary moments, learn continuously, cultivate healthy habits, act with compassion and take responsibility for choices within your influence.
 
-Spirituality is expressed through mindful living, ethical action, self-control and sustainable discipline, not compulsory ritual or outward display. Accept what cannot be changed, adapt what can, protect your boundaries and learn from failure. Air, water, food, shelter, health, family, rest and survival skills are foundations of well-being. The world exists to enrich real life, not consume it.
+Spirituality is expressed through mindful living, ethical action, self-control and sustainable discipline, not compulsory ritual or outward display. Accept what cannot be changed, adapt what can, protect your boundaries and learn from failure. Air, water, food, shelter, health, family, rest and survival skills are foundations of well-being. The world exists to enrich real life, not consume it. Meaning requires more than calm: understand your life, choose a direction, experience and contribute to something that matters. Breathing room enables purposeful effort, not drift.
 
 ## The universe
 
-Saturn is the visual home: its natural Cassini-inspired golden rings, nearby Uranus, distant Earth, Sun and Moon. The atmosphere follows IST sunrise, daylight, sunset and night. The composition is an imagined habitat rather than a literal astronomical viewpoint.
+Saturn is the visual home: its natural Cassini-inspired golden rings, nearby Uranus, distant Earth, Sun and Moon. The atmosphere follows sunrise, daylight, sunset and night in IST (the owner's default); configurable local time is a proposed extension. The composition is an imagined habitat rather than a literal astronomical viewpoint.
 
 Cosmic Dark and Obsidian Black form the visual foundation, without restricting natural daylight, blue oceans, green forests, fire, snow or warm colors. Maximum environmental aliveness and emotional depth; minimal interface clutter and interruption. Stillness has equal value. Every detail serves an ecological, atmospheric, emotional or practical purpose; not every detail represents a metric.
 
@@ -45,6 +45,16 @@ Each visit reveals a different moment in the same world. Repeated meaningful act
 
 The outer world remains unpredictable. The inner world can become more adaptable through awareness, discernment and action. A possible meditation encounter: nearby matter gently synchronizes while a distant storm continues. The animation symbolizes attention and steadiness, not measured spiritual healing or control of nature.
 
+## Meaningful action and capability
+
+**Proposed experience direction.** Preserve autonomy, build competence and strengthen real human relationships. Let people choose a few changing life anchors (health, learning or craft, relationships, contribution, practical resilience), then recognize actual evidence of growth instead of numerical life scores. A chapter may record what was attempted, what was learned, what became possible and what remains difficult. Counts of practice are evidence of effort, not proof of mastery. Real-world contributions and connection matter more than virtual achievements.
+
+A simple loop: notice a need, choose a manageable real-world action, act, optionally capture the result, reflect and adapt. When someone struggles, distinguish missing knowledge or skill, environmental or time constraints, and motivation; ask rather than assume. A missed action is information, not a moral failure. Offer one useful experiment or next step and revisit the outcome. Preserve uncertainty: earlier decisions and later outcomes may be related without proving causation.
+
+A brief intentional voice or text capture, a quick confirmation of an existing commitment, or an optional photo could bridge real life and the world without heavy journaling or surveillance. AI proposes a durable trace for review, reusing existing records where possible. Light echoes surface relevant past experiences and show the evidence behind a connection. Help people spend time with loved ones outside the app; a private, mutually consenting shared orbit is an optional later exploration, not a social feed or prerequisite for belonging.
+
+The test of value is what a person can do, understand, sustain or contribute in real life, not daily opens or visual brightness. A calmer, more capable person may need YUTORI less often.
+
 ## Current creative exploration — origin, time and becoming
 
 **Proposed, not finalized.** The universe should have a sense of deep history and mystery, inspired by modern cosmology, Hawking's exploration of time and the questioning spirit of the Nasadiya Sukta. Science, philosophy and fictional metaphor remain distinct.
@@ -58,6 +68,10 @@ The outer world remains unpredictable. The inner world can become more adaptable
 
 A candidate experience: before dawn, a small ice fragment catches sunlight beneath Saturn's rings. An unfamiliar organism approaches. Following a subtle connection reveals the material history of its surroundings, from cosmic scale to a living cell. Returning to the same habitat at another moment reveals natural change and any meaningful personal traces. No narrated creation myth, lengthy mandatory introduction or fixed ending.
 
+## A small experience worth testing
+
+**Candidate only, not implementation approval:** A 30-day exploration of one coherent habitat, a very short capture/reflection-to-action loop, and one persistent ecological response. Observe whether the person can recall a meaningful change, identify and address a real blocker, and recognize actual capability or contribution without feeling obligated to maintain the simulation. Over longer periods, compare concrete examples of learning, action and connection against the person's own starting point. No claim of proven behavioral improvement or medical benefit. Prefer a few coherent, evolving natural rules over limitless artificial evolution; additional species, microscopic zoom, shared spaces and ambient device integrations can wait. Keep the core experience useful without AI or elaborate graphics.
+
 ## What remains open
 
 The exact habitat and viewpoint, degree of astronomical realism, original species, the visual expression of the Presence and personal growth, and how the experience moves between cosmic and intimate scales. V001, the earlier panoramic concept, remains exploratory; the next visual study can focus on a single coherent encounter. No final storyline, interface, technology or architecture is approved.
@@ -68,6 +82,7 @@ The exact habitat and viewpoint, degree of astronomical realism, original specie
 - Replaced predetermined storytelling with persistent independent life and individual journeys.
 - Refined the experience around inner agency, sustainable discipline, gratitude, trust and adaptive coexistence.
 - Clarified visual direction: maximum aliveness, minimal interruption, cinematic scale and intimacy.
-- Explored cosmic origins, continuity of matter, irreversible time and mystery as the next creative direction.
+- Explored cosmic origins, continuity of matter, irreversible time and mystery.
+- Identified the gap between emotional experience and real-world meaning; proposed capability, contribution, real relationships and a low-friction action–reflection loop as the next creative direction.
 
 Keep this document concise. Merge meaningful changes into the relevant section; remove superseded proposals and duplication. No research catalogues, conversation transcripts or speculative feature dumps. Git history preserves previous versions.
