@@ -9,3 +9,5 @@ Current implementation is a procedural rendering foundation, not the cinematic c
 Preserve the single-workbook contract, explicit confirmation for writes, local preference controls and optional AI. No new data fields are required for this composition. Future strata, memory echoes and adaptive recovery are not yet implemented.
 
 Deployment remains apps-script/ with both generated artifacts; docs/index.html is the fictional public demo. Validate format, types, boundaries, behavior, generated parity and browser workflows before merging.
+
+A small text-free crop of the original concept artwork is embedded as a provisional terrain plate. It is a static authored layer, not a simulated ecosystem. Sky, environmental motion and the day/night controls remain procedural. The terrain is tinted by the current phase, with no new asset fetch or image-generation API. Replace this low-resolution plate with original separated, higher-resolution environment assets when the art direction is validated.
