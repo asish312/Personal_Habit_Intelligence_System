@@ -54,3 +54,9 @@ Formatted authored Apps Script, ES modules, CSS, declarations, scripts and tests
 - Restored the interaction baseline after auditing current FINORA and Growing Together sources: shared living sky, translucent Obsidian surfaces, compact rail, categorized settings and optional date controls. Cassini is an optional credited background, not the daily experience. No workbook or domain changes.
 
 - Owner visual references now guide the shared habitat, canopy, weave and orrery renderer. Connected configured activity dimensions to actual accepted-observation traces; added a matching expandable domain legend and an open scene area, collapsed detailed daily observations, and moved all perspective controls into Settings. Removed runtime Cassini imagery. Cinematic art and true 3D ecology remain unfulfilled visual goals.
+
+## Journey implementation candidate
+
+- Functional evidence field in Today and historical Journey in Observatory. Stable domain hue, accepted coverage and dated observations; filled vs hollow markers, ordinary keyboard controls and native scroll travel. No cartoon, planet, external assets, schema change or backend write from animation.
+- Preserved the existing chart, calendar, capture, commitments and approval flows. Added projection and browser smoke assertions.
+- Browser/device art direction, performance and real private deployment acceptance remain required; this is not a commercial release.

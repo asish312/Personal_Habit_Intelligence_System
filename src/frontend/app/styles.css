@@ -1460,3 +1460,157 @@ section.daily-detail {
     width: 100%;
   }
 }
+
+/* YUTORI Journey — an optical evidence field, independent of the ordinary workspace. */
+.journey {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid #303747;
+  border-radius: 16px;
+  background: #0b0e15;
+  color: #edf0f5;
+}
+.journey-track,
+.journey-sticky {
+  min-width: 0;
+}
+.journey-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 250px;
+  overflow: hidden;
+  border-radius: 15px 15px 0 0;
+  background: radial-gradient(ellipse at 50% 45%, #1c3342, #070a10 70%);
+}
+.journey-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.journey-heading,
+.journey-readout {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  pointer-events: none;
+}
+.journey-heading {
+  top: 20px;
+}
+.journey-heading span {
+  font-size: 10px;
+  letter-spacing: 0.23em;
+  color: #b5c4d4;
+}
+.journey-heading h2 {
+  margin-top: 5px;
+  font-size: clamp(23px, 3.4vw, 36px);
+  font-weight: 450;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.journey-readout {
+  bottom: 17px;
+}
+.journey-readout strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 530;
+  line-height: 1.2;
+}
+.journey-readout p {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #c7d1de;
+}
+.journey-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+}
+.journey-controls input {
+  padding: 0;
+  accent-color: #d9d3c4;
+  min-width: 0;
+}
+.journey-controls button {
+  padding: 7px 12px;
+}
+.journey-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 14px 14px;
+}
+.journey-footer small {
+  color: #aab9c9;
+  font-size: 11px;
+}
+.journey-footer button,
+.journey-sticky > button {
+  font-size: 12px;
+}
+.journey-sticky > button {
+  margin: 0 14px 14px;
+}
+.journey-details {
+  padding: 0 14px 12px;
+}
+.journey-details summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: #d4dce7;
+  font-size: 13px;
+}
+.journey-evidence {
+  display: grid;
+  gap: 5px;
+}
+.journey-record {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.journey-record small {
+  color: #c6d1df;
+}
+.journey-track[data-travel='true'] {
+  min-height: 170vh;
+}
+.journey-track[data-travel='true'] .journey-sticky {
+  position: sticky;
+  top: 20px;
+  background: #0b0e15;
+  border-radius: 15px;
+}
+.journey-track[data-travel='true'] .journey-stage {
+  min-height: clamp(250px, 47vh, 440px);
+}
+.journey-track[data-travel='true'] .journey-controls {
+  grid-template-columns: minmax(0, 1fr);
+}
+.journey + .chart {
+  margin-top: 16px;
+}
+@media (max-width: 650px) {
+  .journey-stage {
+    min-height: 235px;
+  }
+  .journey-heading,
+  .journey-readout {
+    left: 15px;
+    right: 15px;
+  }
+  .journey-track[data-travel='true'] .journey-stage {
+    min-height: 250px;
+  }
+}

@@ -1,6 +1,12 @@
 import { horizonClock, worldEvidence } from '../src/frontend/widgets/living-horizon/index.mjs';
 import assert from 'node:assert/strict';
 import {
+  domainHue,
+  domainMoments,
+  historyMoments,
+  momentIndex
+} from '../src/frontend/widgets/evidence-journey/index.mjs';
+import {
   shiftDay,
   formatValue,
   coverage,
@@ -49,3 +55,35 @@ assert.deepEqual(
     ['Connection', 1, 1]
   ]
 );
+
+assert.equal(domainHue('Growth'), domainHue('growth'));
+assert.deepEqual(
+  domainMoments({
+    activities: [
+      { dimension: 'Growth', count: 1, value: 0 },
+      { dimension: 'Growth', count: 0, value: null },
+      { dimension: 'Body', count: 0, value: null }
+    ]
+  }).map(({ label, observed, weight }) => [label, observed, weight]),
+  [
+    ['Body', false, 0],
+    ['Growth', true, 0.5]
+  ]
+);
+assert.deepEqual(
+  historyMoments(
+    {
+      unit: 'MINUTES',
+      points: [
+        { date: '2026-12-12', value: null, count: 0 },
+        { date: '2026-12-13', value: 0, count: 1 }
+      ]
+    },
+    'Growth'
+  ).map((moment) => moment.observed),
+  [false, true]
+);
+assert.equal(momentIndex(-1, 30), 0);
+assert.equal(momentIndex(1.5, 30), 29);
+assert.equal(momentIndex(0.5, 7), 3);
+console.log('Journey projection and date navigation checks passed');

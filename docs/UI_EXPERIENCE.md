@@ -1,9 +1,9 @@
 # YUTORI — Experience quality
 
-The supplied cinematic references remain the design target. The previous procedural planet, landscape, trees and orbit effects failed visual acceptance and are removed from the working interface. No static photograph, mockup screenshot or simplified substitute is used as the world.
+Journey is a functional optical evidence-field candidate, not a certified cinematic release. No cartoon, planet, stock photograph, fake ecosystem, or mandatory entrance. Today exposes configured domains and their accepted observations. Observatory adds a date-based visual journey, native reversible scroll mode, explicit date controls, and a link to the existing daily records. The analytic chart and evidence calendar remain intact.
 
-The current workspace prioritizes intention, a useful next action, observations, life-domain evidence and reflection. Settings are categorized and hidden until requested. All existing records, capture, correction, commitments, historical analytics and AI approval remain available. The plain workspace is a fallback, not a claim of cinematic acceptance.
+Only foreground marks encode data. Background light and filaments are ambient motion. Missing evidence is hollow, recorded zero stays filled. The display is read-only, performs no RPC per frame, and uses existing snapshot and numeric history contracts. Scene motion respects the system preference and the app motion setting; visibility and disposal stop frame loops. The current design is an original procedural optical field, not a claim to match proprietary reference websites.
 
-A separate visual prototype must meet the reference quality for materials, light, water, living motion, composition and data-driven interaction on desktop and mobile before it is integrated. Automated tests are necessary but cannot certify artistic quality. No release claims based only on mockups or component presence. If the visual standard and practical utility cannot both be met, stop expanding the project.
+Validate live desktop and iPhone Safari composition, capture friction, reduced motion, scroll behavior, power use and comprehension. If the scene does not improve the experience, revise or remove it rather than expanding features to compensate.
 
-No workbook or API changes.
+See [feasibility and product gates](CINEMATIC_PRODUCT_FEASIBILITY.md). No workbook or API changes.

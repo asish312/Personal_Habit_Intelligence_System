@@ -8,7 +8,7 @@ There is no predetermined ending. Only time, possibility and the life you choose
 
 Time is finite. Attention is precious. YUTORI exists to help us act on what matters: a healthy body, an independent mind, meaningful relationships, the courage to learn and the discipline to return after setbacks.
 
-Imagine arriving in a living Saturnian habitat. Light changes across its rings, water and vegetation follow their own rhythms, and your recorded experiences gradually acquire meaning. The world is not a scorecard. It never punishes absence. Its purpose is to return your attention to real life.
+Imagine traveling through your recorded days in a field of light. Configured life domains and actual observations become selectable evidence; time changes the perspective, not the truth of the records. The world is not a scorecard. It never punishes absence. Its purpose is to return your attention to real life.
 
 [Explore the interactive preview](https://asish312.github.io/YUTORI/) · [The living-universe vision](docs/LIVING_UNIVERSE_JOURNAL.md)
 
@@ -17,9 +17,9 @@ Imagine arriving in a living Saturnian habitat. Light changes across its rings, 
 - Choose a commitment and record its actual outcome.
 - Capture observations, explore measured patterns and revisit evidence.
 - Reflect privately and optionally ask AI to propose records for approval.
-- Use a quiet, compact workspace with actual life-domain evidence. Cinematic environment rendering is withheld until it meets the visual benchmark.
+- Use a quiet, compact workspace with actual life-domain evidence. Explore a read-only optical evidence field and a reversible date journey in Observatory.
 
-The preview uses fictional, session-only records. The cinematic world, adaptive recovery loop, Living Strata and Light Echoes are evolving directions, not finished capabilities. No claims of medical benefit or guaranteed behavior change.
+The preview uses fictional, session-only records. Journey is an implemented visual candidate; reference-level art direction and actual device acceptance remain open. Adaptive recovery, Living Strata and Light Echoes remain evolving directions. No claims of medical benefit or guaranteed behavior change.
 
 ## The experience
 

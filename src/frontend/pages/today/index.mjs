@@ -1,3 +1,4 @@
+import { dailyJourney } from '../../widgets/evidence-journey/index.mjs';
 import { dayBrief } from '../../widgets/day-brief/index.mjs';
 import { worldEvidence } from '../../widgets/living-horizon/index.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
@@ -20,7 +21,7 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
     domains.append(row);
   }
   domains.append(button('Open Observatory', explore));
-  page.append(brief, domains);
+  page.append(brief, dailyJourney(snapshot, explore, capture), domains);
   const section = el('details', '', 'panel daily-detail');
   section.append(
     el('summary', 'Daily observations'),

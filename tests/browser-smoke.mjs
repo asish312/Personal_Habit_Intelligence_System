@@ -22,6 +22,11 @@ try {
     await page.locator('.coverage-orbit').waitFor();
     assert.equal(await page.locator('.living-sky, .living-horizon, .universe-stage').count(), 0);
     assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
+    await page.locator('.journey-canvas').waitFor();
+    await page.getByLabel('Select life domain').waitFor();
+    await page.getByText('Inspect selected domain').click();
+    assert.ok((await page.locator('.journey-record').count()) > 0);
+    await page.getByText('Inspect selected domain').click();
     assert.equal(await page.locator('.scopebar').isVisible(), false);
     assert.equal(await page.locator('nav').getByRole('button', { name: 'Settings' }).count(), 0);
     const noOverflow = () =>
@@ -53,6 +58,14 @@ try {
     await page.getByText('Saved.', { exact: true }).waitFor();
     await page.locator('nav').getByRole('button', { name: 'Observatory' }).click();
     await page.locator('.evidence-map').waitFor();
+    const timeline = page.getByLabel('Travel through recorded dates');
+    await timeline.fill('0');
+    const firstDate = await timeline.getAttribute('aria-valuetext');
+    await timeline.fill('6');
+    assert.notEqual(await timeline.getAttribute('aria-valuetext'), firstDate);
+    await page.getByRole('button', { name: 'Scroll through time' }).click();
+    assert.equal(await page.locator('.journey-track').getAttribute('data-travel'), 'true');
+    await page.getByRole('button', { name: 'Exit scroll journey' }).click();
     assert.equal(await noOverflow(), true, 'Observatory overflow at ' + width);
     await page.locator('.evidence-day').last().click();
     await page.locator('.coverage-orbit').waitFor();

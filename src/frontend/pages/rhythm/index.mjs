@@ -1,3 +1,4 @@
+import { historicalJourney } from '../../widgets/evidence-journey/index.mjs';
 import { el, field, button } from '../../shared/ui/index.mjs';
 /** @typedef {import('../../../contracts/api.mjs').Output<'observatory.get'>} Series */
 /** @param {Series} data @param {(day:string)=>void} openDay */
@@ -233,7 +234,10 @@ export function rhythmPage(snapshot, client, enabled, openDay) {
         end: snapshot.day > snapshot.today ? snapshot.today : snapshot.day,
         days: Number(range.value)
       });
-      if (current === generation) result.replaceChildren(chart(data, openDay));
+      if (current === generation && result.isConnected) {
+        const domain = activities.find((activity) => activity.id === metric.value)?.dimension || '';
+        result.replaceChildren(historicalJourney(data, domain, openDay), chart(data, openDay));
+      }
     } catch (_) {
       if (current === generation)
         result.replaceChildren(
