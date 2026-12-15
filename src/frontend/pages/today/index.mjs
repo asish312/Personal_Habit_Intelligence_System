@@ -36,10 +36,8 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   }
   domains.append(button('Open Life Patterns', explore));
   const opening = el('div', '', 'opening');
-  const focus = el('div', '', 'focus');
-  focus.append(intro, brief);
+
   opening.append(
-    focus,
     dailyJourney(
       snapshot,
       explore,
@@ -67,7 +65,11 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   );
   const summary = brief.querySelector('.brief-evidence');
   const review = el('div', '', 'review');
-  if (summary) review.append(summary);
+  review.tabIndex = -1;
+  const overview = el('details', '', 'daily-detail panel overview');
+  overview.append(el('summary', 'Your focus'), brief);
+  if (summary) overview.append(summary);
+  review.append(intro, overview);
   page.append(opening, review);
 
   const section = el('details', '', 'panel daily-detail');
@@ -117,9 +119,33 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
     option.value = id;
     filter.append(option);
   }
+  const domainOption = el('option', '');
+  domainOption.value = '';
+  const matching = new Set();
+  page.addEventListener('inspect-domain', (event) => {
+    if (!(event instanceof CustomEvent)) return;
+    matching.clear();
+    for (const a of snapshot.activities)
+      if ((a.dimension.trim() || 'Observations') === event.detail) matching.add(a.id);
+    domainOption.textContent = event.detail + ' · All activities';
+    filter.append(domainOption);
+    domainOption.selected = true;
+    renderEvents();
+    history.scrollIntoView({ block: 'start' });
+    // Bring the closed summary into view before revealing its contents on touch.
+    requestAnimationFrame(() => {
+      if (!history.isConnected) return;
+      history.open = true;
+      requestAnimationFrame(() => filter.focus({ preventScroll: true }));
+    });
+  });
   function renderEvents() {
     list.replaceChildren();
-    const events = snapshot.events.filter((e) => !filter.value || e.activity === filter.value);
+    const events = snapshot.events.filter((e) =>
+      domainOption.selected && domainOption.isConnected
+        ? matching.has(e.activity)
+        : !filter.value || e.activity === filter.value
+    );
     for (const event of events) {
       const name = snapshot.activities.find((a) => a.id === event.activity)?.name || event.activity,
         row = el('div', '', 'record task'),
@@ -134,7 +160,8 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
       row.append(details, action);
       list.append(row);
     }
-    if (!events.length) list.append(el('p', 'No accepted observations on this date.', 'sub'));
+    if (!events.length)
+      list.append(el('p', 'No matches in the available records for this date.', 'sub'));
   }
   filter.addEventListener('change', renderEvents);
   history.append(filter, list);
@@ -185,7 +212,8 @@ export function week(snapshot, client, open, plan, explore) {
     '↑ Back to the day',
     () => {
       window.scrollTo(0, 0);
-      document.querySelector('h1')?.focus({ preventScroll: true });
+      const target = document.querySelector('.explore');
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     },
     'return-day'
   );

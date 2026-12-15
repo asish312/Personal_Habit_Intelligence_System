@@ -1,13 +1,16 @@
 # YUTORI — four views of one life
 
-Today opens in Horizon. The controls below the scene let you return to the lake, visit the luminous tree in Canopy, or move into the black sky of Orbit and Weave. The same configured domains, selected date and accepted observations are available in each. You can move freely in any order.
+Today opens over a lake. Use the lower-left perspective control to move between Horizon, Canopy, Orbit and Weave. All share one selected day. **My day** or a downward scroll reveals the day’s intention, focus, observations and records. Those sections start collapsed. The upper-right menu opens Life Desk, Life Patterns, Journal, refresh and settings.
+
+[Desktop view](media/today-desktop.webp) · [Phone view](media/today-phone.webp) · [A selected light](media/today-light.webp)
 
 ## Follow a light
 
-1. Select a light by the rings or the tree, or use its named control on a phone. A filled light means at least one observation is recorded for that domain. A hollow light means none are available. The scene can show six lights at a time. A scrollable list of names keeps larger configurations accessible.
-2. Choose an activity to open the existing capture form. A chart opens the week for that metric. A book opens the Journal on the selected date.
-3. Scroll through the week in either direction. Select a date to revisit the records or open Life Patterns to follow the same activity over 7, 30 or 90 days. A comparison needs at least four recorded days in each of two adjacent weeks. Missing values stay absent and recorded zero stays visible.
-4. If a change would help, choose **Plan a next step**. Edit the proposed title and date before saving. Planning from history starts on the current day.
+1. Hover over a moving light or focus it with the keyboard to reveal its name and hold its position. Choose it or use **Explore** for a stationary list. The artwork shows up to six domains at once. Scroll the list sideways for the rest.
+2. A filled point means at least one accepted observation in that configured domain. A hollow point means the day has no record there. The trails show motion. Their particle counts have no numerical meaning.
+3. Select an activity for capture, its chart for the week, or its book for Journal. **View recent records** opens the domain’s entries in the selected day’s available history. The gateway returns at most 80 recent records. Close the selected light with Escape, the close control or a tap on open sky.
+4. Scroll through the week in either direction. Select a date to revisit its records or open Life Patterns for 7, 30 or 90 days. A comparison needs four recorded days in each of two adjacent weeks. Missing values stay absent and recorded zero stays visible.
+5. Choose **Plan a next step** to edit a proposed title and date before saving.
 
 Journal can show earlier entries and comparable observations alongside them. It pairs numeric values only when both snapshots have the same activity ID and unit. It makes no inference about why they changed.
 
@@ -23,7 +26,7 @@ Appearance defaults to Auto, which uses the device appearance preference and sol
 
 ## Rendering and limits
 
-The two original WebP landscapes are embedded in both HTML builds. Stars, light paths, particles and water glints are drawn in the browser. The domain lights, Journal branches and guardian respond to accepted records. The sky and planetary motion are illustrative. Life Desk compresses distances, sizes and orbital periods for readability. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
+Both HTML builds embed the scenery, planet texture and guardian artwork. The renderer uses Canvas 2D with a cached spherical projection and separate front and back ring layers. The waterfall, mist, ripples and fireflies move over still artwork. Trees and animal illustrations retain their poses. Stars, light paths, particles and water glints are drawn in the browser. The domain lights, Journal branches and guardian respond to accepted records. The sky and planetary motion are illustrative. Life Desk compresses distances, sizes and orbital periods for readability. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
 
 The renderer honors reduced motion, limits particle counts on small screens and suspends animation in hidden tabs. No data calls occur per animation frame. The weekly view reads history on demand. The private app uses the same Sheets contract and deployment process.
 

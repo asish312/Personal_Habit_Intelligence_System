@@ -119,7 +119,39 @@ export function mount(transport, launchView = async () => '') {
   settings.append(glyph('settings'));
   settings.setAttribute('aria-label', 'Settings');
   settings.title = 'Settings';
-  const sidebar = button('☰', () => changePrefs({ compactNav: !prefs.compactNav }), 'nav-toggle');
+  function menu(open = false) {
+    nav.hidden = !open;
+    sidebar.setAttribute('aria-expanded', String(open));
+    if (open) nav.querySelector('button')?.focus();
+  }
+  const sidebar = button(
+    '☰',
+    () => {
+      if (route === 'today') menu(nav.hidden);
+      else changePrefs({ compactNav: !prefs.compactNav });
+    },
+    'nav-toggle'
+  );
+  document.addEventListener('pointerdown', (e) => {
+    if (!(e.target instanceof Node)) return;
+    if (route === 'today' && !nav.hidden && !nav.contains(e.target) && !sidebar.contains(e.target))
+      menu();
+    const picker = main.querySelector('.view-picker');
+    if (picker instanceof HTMLDetailsElement && !picker.contains(e.target)) picker.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && route === 'today' && !sheet.dialog.open) {
+      if (!nav.hidden) {
+        menu();
+        sidebar.focus();
+      }
+      const picker = main.querySelector('.view-picker');
+      if (picker instanceof HTMLDetailsElement && picker.open) {
+        picker.open = false;
+        picker.querySelector('summary')?.focus();
+      }
+    }
+  });
   sidebar.setAttribute('aria-label', 'Toggle navigation');
   sidebar.setAttribute('aria-controls', 'primary-navigation');
   nav.id = 'primary-navigation';
@@ -170,7 +202,7 @@ export function mount(transport, launchView = async () => '') {
     render();
     window.scrollTo(0, 0);
     if (changed && prefs.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-      main.animate(
+      main.firstElementChild?.animate(
         [
           { opacity: 0.25, transform: 'translateY(8px)' },
           { opacity: 1, transform: 'none' }
@@ -397,6 +429,22 @@ export function mount(transport, launchView = async () => '') {
       (!s.tasksEnabled && !(s.day <= s.today && s.activities.length));
     companion.hidden = !ready || !s?.ai || !s.writesEnabled || !prefs.companion;
     renderNav(nav, route, mutating, navigate);
+    if (route === 'today') {
+      menu();
+      for (const b of [refresh, settings]) {
+        b.classList.add('nav-link');
+        b.querySelector('span')?.remove();
+        b.append(el('span', b.getAttribute('aria-label') || ''));
+        nav.append(b);
+      }
+    } else {
+      nav.hidden = false;
+      for (const b of [refresh, settings]) {
+        b.classList.remove('nav-link');
+        b.querySelector('span')?.remove();
+        actions.insertBefore(b, sidebar);
+      }
+    }
     reset.disabled = !ready;
     if (!s) {
       main.inert = false;
@@ -433,7 +481,7 @@ export function mount(transport, launchView = async () => '') {
       })
     );
     if (state.phase === 'loading' && route === 'today' && main.querySelector('.opening')) {
-      main.inert = true;
+      main.querySelector('.today-grid')?.setAttribute('inert', '');
       main.setAttribute('aria-busy', 'true');
       return;
     }
@@ -520,6 +568,13 @@ export function mount(transport, launchView = async () => '') {
         )
           b.disabled = true;
     }
+    if (route === 'today' && main.dataset.day === s.day) {
+      const existing = main.querySelectorAll('.review details');
+      view.querySelectorAll('.review details').forEach((item, i) => {
+        if (existing[i]?.hasAttribute('open')) item.setAttribute('open', '');
+      });
+    }
+    main.dataset.day = s.day;
     main.replaceChildren(
       ...(state.phase === 'stale' || state.phase === 'loading'
         ? [

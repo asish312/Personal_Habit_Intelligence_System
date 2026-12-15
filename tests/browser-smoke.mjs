@@ -19,14 +19,21 @@ try {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url);
-    await page.locator('.coverage-orbit').waitFor();
+    await page.locator('.coverage-orbit').waitFor({ state: 'attached' });
     assert.equal(await page.locator('.living-sky, .living-horizon, .universe-stage').count(), 0);
     assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
     await page.locator('.journey-canvas').waitFor();
     await page.locator('.knot').first().waitFor();
+    assert.equal(await page.locator('.light-lens').isVisible(), false);
+    assert.equal(await page.locator('nav').isVisible(), false);
+    assert.equal(await page.locator('.review details[open]').count(), 0);
+    const chooseWorld = async (name) => {
+      await page.locator('.view-picker summary').click();
+      await page.getByRole('button', { name, exact: true }).click();
+    };
     if (width === 390 || width === 1440) {
       assert.equal(await page.locator('html').getAttribute('data-world'), 'Horizon');
-      await page.getByRole('button', { name: 'Canopy', exact: true }).click();
+      await chooseWorld('Canopy');
       assert.equal(await page.locator('html').getAttribute('data-world'), 'Canopy');
       await page.reload();
       await page.locator('.knot').first().waitFor();
@@ -42,14 +49,21 @@ try {
       await page.locator('.scope-label').getByText('Current day').waitFor();
       await datePicker.click();
       assert.ok(await persistent.evaluate((node) => node.isConnected));
-      await page.locator('.knot').nth(1).click();
+      const light = page.locator('.knot').nth(1);
+      // Move into the orbit before waiting for a stationary click target.
+      const bounds = await light.boundingBox();
+      assert.ok(bounds);
+      await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      await light.click();
       assert.equal(
         await page.locator('.domain-choice').nth(1).getAttribute('aria-pressed'),
         'true'
       );
-      await page.getByRole('button', { name: 'Weave', exact: true }).click();
+      await chooseWorld('Weave');
       const sky = await page.locator('.home-sky canvas').elementHandle();
+      await page.locator('.nav-toggle').click();
       await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+      await page.locator('.explore').click();
       await page.locator('.domain-choice:not(:disabled)').first().waitFor();
       assert.ok(await sky.evaluate((node) => node.isConnected));
       assert.equal(
@@ -57,10 +71,11 @@ try {
         'true'
       );
       assert.equal(
-        await page.getByRole('button', { name: 'Weave', exact: true }).getAttribute('aria-pressed'),
+        await page.locator('.view-picker button').nth(3).getAttribute('aria-pressed'),
         'true'
       );
-      await page.getByRole('button', { name: 'Orbit', exact: true }).click();
+      await chooseWorld('Orbit');
+      await page.locator('.explore').click();
       await page.locator('.to-history').last().click();
       await page.waitForFunction(
         () => document.querySelector('.passage').getBoundingClientRect().top < 85
@@ -85,7 +100,14 @@ try {
       assert.equal(await page.locator('dialog input[type=number]').inputValue(), '0');
       await page.keyboard.press('Escape');
     }
+    if (await page.locator('.light-lens').isVisible()) await page.locator('.leave-light').click();
+    await page.locator('.explore').click();
     assert.ok((await page.locator('.journey-record').count()) > 0);
+    await page.locator('.domain-choice').first().click();
+    await page.locator('.inspect-sources').click();
+    await page.locator('.history-panel[open] .record').first().waitFor();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.leave-light').click();
     assert.equal(await page.locator('.scopebar').isVisible(), false);
     assert.equal(await page.locator('nav').getByRole('button', { name: 'Settings' }).count(), 0);
     const noOverflow = () =>
@@ -102,6 +124,7 @@ try {
       console.log('VISUAL_END ' + width);
     }
     await page.getByText('Daily observations', { exact: true }).click();
+    await page.locator('.overview summary').click();
     const lens = page.locator('.next-action');
     await lens.getByRole('button', { name: 'Begin', exact: true }).click();
     await lens.getByText('Do the action away from the screen. Return when ready.').waitFor();
@@ -135,7 +158,10 @@ try {
           .textContent(),
         'Movement'
       );
-    } else await page.locator('nav').getByRole('button', { name: 'Life Patterns' }).click();
+    } else {
+      await page.locator('.nav-toggle').click();
+      await page.locator('nav').getByRole('button', { name: 'Life Patterns' }).click();
+    }
     await page.locator('.evidence-map').waitFor();
     const timeline = page.getByLabel('Travel through recorded dates');
     await timeline.fill('0');
@@ -159,7 +185,8 @@ try {
     await page.keyboard.press('Escape');
     await page.locator('dialog').waitFor({ state: 'hidden' });
     await page.locator('.evidence-day').last().click();
-    await page.locator('.coverage-orbit').waitFor();
+    await page.locator('.coverage-orbit').waitFor({ state: 'attached' });
+    await page.locator('.nav-toggle').click();
     await page.locator('nav').getByRole('button', { name: 'Life Desk' }).click();
     await page.getByRole('heading', { name: 'Make room for what matters.' }).waitFor();
     await page.locator('nav').getByRole('button', { name: 'Journal' }).click();
@@ -207,6 +234,19 @@ try {
     await page.close();
     console.log('Browser smoke passed at ' + width + 'px');
   }
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await phone.goto(url);
+  const firstLight = phone.locator('.knot').first();
+  await firstLight.waitFor();
+  const target = await firstLight.boundingBox();
+  assert.ok(target);
+  await phone.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2);
+  await phone.locator('.inspect-sources').tap();
+  const source = phone.locator('.history-panel .record').first();
+  await source.waitFor();
+  assert.match(await source.innerText(), /Movement/);
+  await phone.close();
+  console.log('Touch navigation from the orbit to a source record passed');
   // Data controls must work even before the browser reports canvas visibility.
   const waiting = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -220,8 +260,10 @@ try {
   });
   await waiting.goto(url);
   for (const world of ['Horizon', 'Canopy', 'Orbit', 'Weave']) {
+    await waiting.locator('.view-picker summary').click();
     await waiting.getByRole('button', { name: world, exact: true }).click();
     for (let i = 0; i < 3; i++) {
+      if (i > 0) await waiting.locator('.leave-light').click();
       await waiting.locator('.knot').nth(i).click();
       assert.equal(
         await waiting.locator('.domain-choice').nth(i).getAttribute('aria-pressed'),
@@ -256,7 +298,7 @@ try {
     window.google = { script: { run: runner } };
   }, JSON.stringify(mock));
   await page.goto(url + '/private');
-  await page.locator('.coverage-orbit').waitFor();
+  await page.locator('.coverage-orbit').waitFor({ state: 'attached' });
   assert.equal(await page.getByText('PRIVATE · WRITES ON').count(), 1);
   await page.goto(url + '/private?invalid=1');
   await page.getByText(/Could not load data \(INVALID_RESPONSE\)/).waitFor();

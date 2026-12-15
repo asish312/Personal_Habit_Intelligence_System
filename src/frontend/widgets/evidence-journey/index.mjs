@@ -1,3 +1,4 @@
+import { giant } from './giant.mjs';
 import { el, button, glyph } from '../../shared/ui/index.mjs';
 import { formatDay, formatValue } from '../../shared/presentation/index.mjs';
 
@@ -426,15 +427,15 @@ export function validWorld(name) {
 /** @type {{stage:HTMLDivElement,moments:Moment[],pick:(index:number)=>void,index:number}|undefined} */
 let orbit;
 
-/** @param {Snapshot} snapshot @param {()=>void} explore @param {(id:string)=>void} capture @param {(id:string)=>void} showWeek @param {()=>void} journal */
-export function dailyJourney(snapshot, explore, capture, showWeek, journal) {
+/** @param {Snapshot} snapshot @param {()=>void} openPatterns @param {(id:string)=>void} capture @param {(id:string)=>void} showWeek @param {()=>void} journal */
+export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal) {
   perspective = validWorld(document.documentElement.dataset.world || '');
   const moments = domainMoments(snapshot);
   const root = el('section', '', 'journey home-sky');
   if (!moments.length) {
     root.append(
       el('p', 'No life domains configured yet.', 'sub'),
-      button('Open Life Patterns', explore)
+      button('Open Life Patterns', openPatterns)
     );
     return root;
   }
@@ -463,25 +464,94 @@ export function dailyJourney(snapshot, explore, capture, showWeek, journal) {
     orbitField(canvas, model.moments, () => model.index);
   }
   const current = orbit;
+  const previouslyOpen =
+    current.stage.dataset.locked === 'true' && current.stage.dataset.day === snapshot.day;
+  current.stage.dataset.day = snapshot.day;
   current.moments.splice(0, current.moments.length, ...moments);
   current.pick = pick;
   current.stage.querySelectorAll('.knot').forEach((node, i) => {
     if (!(node instanceof HTMLButtonElement)) return;
     const m = moments[i];
     node.disabled = false;
-    node.replaceChildren(el('span', m.label, 'pin-label'));
-    node.title = m.label + ' · ' + m.detail;
-    node.setAttribute('aria-label', node.title);
+    const icon = /health|body|vital|fitness/i.test(m.label)
+      ? 'pulse'
+      : /learn|read|study|focus/i.test(m.label)
+        ? 'book'
+        : /reflec|journal|mind/i.test(m.label)
+          ? 'lotus'
+          : ['weave', 'horizon', 'sun', 'canopy', 'orbit'][i % 5];
+    node.replaceChildren(glyph(icon), el('span', m.label, 'pin-label'));
+    node.setAttribute('aria-label', m.label + ' · ' + m.detail);
     node.dataset.observed = String(m.observed);
     node.style.setProperty('--light', tint(m.hue, 1, 82));
   });
+  const lens = el('section', '', 'light-lens'),
+    title = el('h2'),
+    count = el('p', '', 'sub');
+  const close = button('×', () => collapse(true), 'leave-light');
+  close.setAttribute('aria-label', 'Close light');
+  const explore = button(
+    '',
+    () => {
+      if (!lens.hidden) collapse(true);
+      else pick(current.index);
+    },
+    'explore'
+  );
+  explore.append(glyph('weave'), el('span', 'Explore'), glyph('chevron'));
+  explore.setAttribute('aria-label', 'Explore life domains');
+  const records = button(
+    'View recent records',
+    () => {
+      root.dispatchEvent(
+        new CustomEvent('inspect-domain', { bubbles: true, detail: chosenDomain })
+      );
+    },
+    'inspect-sources'
+  );
+  lens.append(close, title, count, rail, evidence, records);
+  function collapse(focus = false) {
+    lens.hidden = true;
+    current.stage.dataset.locked = 'false';
+    explore.setAttribute('aria-expanded', 'false');
+    if (focus) explore.focus({ preventScroll: true });
+    refresh();
+  }
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !lens.hidden) collapse(true);
+  });
+  current.stage.onclick = (e) => {
+    if (e.target !== current.stage && !(e.target instanceof HTMLCanvasElement)) return;
+    if (!lens.hidden) collapse(true);
+    else if (
+      e.target instanceof HTMLCanvasElement &&
+      Math.hypot(
+        e.offsetX - current.stage.clientWidth * 0.5,
+        e.offsetY - current.stage.clientHeight * 0.4
+      ) < Math.min(current.stage.clientWidth * 0.21, current.stage.clientHeight * 0.2)
+    )
+      pick(current.index);
+  };
   function refresh() {
     current.stage.querySelector('canvas')?.dispatchEvent(new Event('journey-change'));
   }
   /** @param {number} index */
   function pick(index) {
     const m = moments[index];
+    picker.open = false;
+    lens.hidden = false;
+    current.stage.dataset.locked = 'true';
+    explore.setAttribute('aria-expanded', 'true');
+    title.textContent = m.label;
+    count.textContent = m.detail;
+    if (root.isConnected && !rail.contains(document.activeElement))
+      close.focus({ preventScroll: true });
     chosenDomain = m.label;
+    records.hidden = !snapshot.events.some((e) =>
+      snapshot.activities.some(
+        (a) => a.id === e.activity && (a.dimension.trim() || 'Observations') === m.label
+      )
+    );
     current.index = index;
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
     if (rail.isConnected && rail.scrollWidth > rail.clientWidth)
@@ -520,7 +590,13 @@ export function dailyJourney(snapshot, explore, capture, showWeek, journal) {
     }
     refresh();
   }
+  const picker = el('details', '', 'view-picker'),
+    summary = el('summary');
   const switcher = el('div', '', 'perspective');
+  picker.append(summary, switcher);
+  picker.addEventListener('toggle', () => {
+    if (picker.open) collapse();
+  });
   switcher.setAttribute('role', 'group');
   switcher.setAttribute('aria-label', 'Choose a world');
   const choices = worlds.map((name) => {
@@ -534,6 +610,9 @@ export function dailyJourney(snapshot, explore, capture, showWeek, journal) {
   /** @param {string} next */
   function change(next) {
     perspective = next;
+    picker.open = false;
+    summary.replaceChildren(glyph(next.toLowerCase()), el('span', next), glyph('chevron'));
+    summary.setAttribute('aria-label', 'Change perspective');
     document.documentElement.dataset.world = next;
     choices.forEach((b, i) => b.setAttribute('aria-pressed', String(worlds[i] === next)));
     try {
@@ -541,35 +620,30 @@ export function dailyJourney(snapshot, explore, capture, showWeek, journal) {
     } catch {}
     refresh();
   }
-  const journey = button(
-    'Travel through time',
+  const down = button(
+    '',
     () => {
-      const activity = snapshot.activities.find(
-        (a) => a.type === 'NUMBER' && (a.dimension.trim() || 'Observations') === chosenDomain
-      );
-      showWeek(activity?.id || '');
+      const review = document.querySelector('.review');
+      review?.scrollIntoView({
+        behavior:
+          document.documentElement.dataset.motion === 'false' ||
+          matchMedia('(prefers-reduced-motion:reduce)').matches
+            ? 'instant'
+            : 'smooth'
+      });
+      if (review instanceof HTMLElement) review.focus({ preventScroll: true });
     },
-    'travel-link'
+    'day-link'
   );
-  journey.append(glyph('down'));
-  journey.hidden =
-    !snapshot.activities.some((a) => a.type === 'NUMBER') || snapshot.day > snapshot.today;
-  const controls = el('div', '', 'world-controls');
-  controls.append(switcher, journey);
-  root.append(current.stage, rail, evidence, controls);
+  down.append(el('span', 'My day'), glyph('chevron'));
+  root.append(current.stage, lens, picker, explore, down);
   change(perspective);
-  pick(
-    Math.max(
-      0,
-      moments.findIndex((m) => m.label === chosenDomain)
-    )
+  current.index = Math.max(
+    0,
+    moments.findIndex((m) => m.label === chosenDomain)
   );
-  requestAnimationFrame(() => {
-    if (rail.isConnected)
-      rail.scrollLeft =
-        buttons[current.index].offsetLeft -
-        (rail.clientWidth - buttons[current.index].offsetWidth) / 2;
-  });
+  if (previouslyOpen) pick(current.index);
+  else collapse();
   return root;
 }
 /** @param {Series} data @param {string} domain @param {(day:string)=>void} openDay */
@@ -579,308 +653,172 @@ export function historicalJourney(data, domain, openDay) {
     if (point) openDay(point.date);
   });
 }
-// Positions also drive the keyboard and pointer controls before any frame paints.
-function landscapeSlots() {
-  const grove = perspective === 'Canopy';
-  const coords = grove
-    ? [
-        [0.61, 0.29],
-        [0.19, 0.59],
-        [0.86, 0.76],
-        [0.38, 0.12],
-        [0.43, 0.85],
-        [0.83, 0.45]
-      ]
-    : [
-        [0.79, 0.23],
-        [0.17, 0.47],
-        [0.59, 0.78],
-        [0.42, 0.14],
-        [0.15, 0.85],
-        [0.88, 0.57]
-      ];
-  return coords;
-}
-
-/** @param {number} k @param {number} total */
-function weaveAngle(k, total) {
-  return (6.283 * k) / Math.min(6, total) - 0.6;
-}
-/** Draw a projected path of light around the data points. The tails and blooms are ambient.
- * @param {CanvasRenderingContext2D} ctx @param {HTMLButtonElement[]} knots @param {Moment[]} moments
- * @param {number} w @param {number} h @param {number} t @param {number} index @param {number} tilt */
-function landscape(ctx, knots, moments, w, h, t, index, tilt) {
-  const slots = landscapeSlots();
-  for (let i = 0; i < knots.length; i++) {
-    if (knots[i].hidden) continue;
-    const k = moments.length > 6 ? (i - index + moments.length) % moments.length : i;
-    const [ax, ay] = slots[k];
-    const x = w * ax,
-      y = h * ay,
-      moment = moments[i];
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, i === index ? 56 : 32);
-    glow.addColorStop(0, tint(moment.hue, 0.72, 88));
-    glow.addColorStop(0.18, tint(moment.hue, 0.28));
-    glow.addColorStop(1, 'transparent');
-    ctx.fillStyle = glow;
-    ctx.fillRect(x - 60, y - 60, 120, 120);
-    ctx.fillStyle = tint(moment.hue, 0.92, 84);
-    for (let j = 0; j < 100; j++) {
-      const a = noise(j) * Math.PI * 2 + t * (0.12 + noise(j + 42) * 0.24);
-      const d = 17 + noise(j + 4) * 42;
-      const u = d * Math.cos(a) + tilt * 9,
-        v = d * 0.38 * Math.sin(a);
-      ctx.globalAlpha = 0.28 + noise(j + 14) * 0.69;
-      ctx.fillRect(x + u * 0.93 + v * 0.36, y - u * 0.36 + v * 0.93, j % 9 ? 1 : 2, 1.4);
-    }
-    ctx.globalAlpha = 1;
-    if (i === index) {
-      // A drifting arc traces the selected light toward the water.
-      for (let j = 0; j < 260; j++) {
-        const p = (noise(j) + t * 0.042) % 1;
-        const spread = noise(j + 33) - 0.5;
-        const u = x + (w * 0.45 - x) * p + w * 0.12 * Math.sin(p * 5) + spread * 20 * p;
-        const v = y + (h - y) * p + Math.sin(p * 12 + t * 0.6) * p * 14 + spread * 15;
-        ctx.globalAlpha = Math.sin(p * Math.PI) * (0.55 + 0.45 * moment.weight);
-        ctx.fillRect(u, v, j % 8 ? 1 : 2, 1.6);
-      }
-      ctx.globalAlpha = 1;
-    }
+// Keep the projected positions in CSS pixels for both hit targets and light trails.
+/** @param {number} w @param {number} h @param {number} t @param {number} tilt */
+function projection(w, h, t, tilt) {
+  const narrow = w < h * 0.94;
+  const r = Math.min(w * (narrow ? 0.175 : 0.147), h * 0.193);
+  const a = -0.317 + 0.037 * Math.sin(t * 0.067) + tilt * 0.085;
+  const x = w * 0.5 + r * (0.12 * Math.sin(t * 0.073) + tilt * 0.13);
+  const y = h * (narrow ? 0.387 : 0.406) + r * 0.066 * Math.cos(t * 0.073);
+  const rx = Math.min(w * 0.421, r * (narrow ? 2.12 : 2.73));
+  const ry = Math.min(r * (narrow ? 1.55 : 1.24), h * 0.225);
+  const phi = a * 0.69;
+  /** @param {number} theta */
+  function locate(theta) {
+    const u = rx * Math.cos(theta),
+      v = ry * Math.sin(theta);
+    return {
+      x: x + u * Math.cos(phi) - v * Math.sin(phi),
+      y: y + u * Math.sin(phi) + v * Math.cos(phi)
+    };
   }
+  return { x, y, r, a, locate };
 }
-
-/** Project a tilted disk in two passes around its opaque core.
- * @param {HTMLCanvasElement} canvas @param {Moment[]} moments @param {()=>number} selection */
+/** @param {CanvasRenderingContext2D} c @param {ReturnType<typeof projection>} view
+ * @param {number} angle @param {number} hue @param {number} t */
+function dust(c, view, angle, hue, t) {
+  const target = view.locate(angle);
+  const g = c.createRadialGradient(target.x, target.y, 0, target.x, target.y, 60);
+  g.addColorStop(0, tint(hue, 0.65, 86));
+  g.addColorStop(0.45, tint(hue, 0.19));
+  g.addColorStop(1, tint(hue, 0));
+  c.fillStyle = g;
+  c.fillRect(target.x - 61, target.y - 61, 122, 122);
+  c.fillStyle = tint(hue, 0.96, 81);
+  for (let j = 0; j < 390; j++) {
+    const q = (noise(j + 30) + t * 0.109) % 1;
+    const p = view.locate(angle - q * q * 1.65);
+    const spread = Math.sin(Math.PI * q) * view.r * 0.17;
+    const b = noise(j) * 6.28 + q * 12 + t * 0.42;
+    const size = 0.48 + noise(j + 99) * 1.55;
+    c.globalAlpha = (1 - q) * 0.94;
+    c.fillRect(p.x + Math.cos(b) * spread, p.y + Math.sin(b) * spread * 0.52, size, size);
+  }
+  c.globalAlpha = 1;
+}
+/** @param {HTMLCanvasElement} canvas @param {Moment[]} moments @param {()=>number} selection */
 function orbitField(canvas, moments, selection) {
-  const ctx = canvas.getContext('2d');
-  const host = canvas.parentElement;
-  if (!ctx || !host) return;
+  const ctx = canvas.getContext('2d'),
+    host = canvas.parentElement;
+  if (!host) return;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const knots = moments.map((m, i) => {
     const knot = button(
       '',
-      () => {
-        canvas.dispatchEvent(new CustomEvent('pick', { detail: i }));
-      },
+      () => canvas.dispatchEvent(new CustomEvent('pick', { detail: i })),
       'knot'
     );
-    knot.title = m.label + ' · ' + m.detail;
-    knot.setAttribute('aria-label', knot.title);
-    knot.dataset.observed = String(m.observed);
-    knot.style.setProperty('--light', tint(m.hue, 1, 82));
     host.append(knot);
     return knot;
   });
-  const particles = Array.from({ length: 9000 }, (_, i) => {
-    const spread = noise(i + 99);
-    return [
-      noise(i) * 6.283,
-      0.46 + spread * spread * 0.9,
-      (noise(i + 183) - 0.5) * (0.018 + spread * 0.13),
-      noise(i + 301)
-    ];
-  });
-  let last = 0,
-    frame = 0,
+  let frame = 0,
     visible = false,
+    last = 0,
+    tilt = 0,
     px = 0,
-    tilt = 0;
-  // Lay out the buttons immediately, even when a browser defers visibility
-  // notifications or motion is off. Dimensions only affect the Orbit projection.
-  function place() {
-    const w = host?.clientWidth || 320,
-      h = host?.clientHeight || 190;
-    const index = selection(),
-      count = moments.length,
-      slots = landscapeSlots();
-    const angle = -0.37 + tilt * 0.18;
-    const radius = Math.min(w * 0.36, h * 0.62);
-    knots.forEach((node, i) => {
-      const k = count > 6 ? (i - index + count) % count : i;
-      node.hidden = k >= 6;
-      node.setAttribute('aria-pressed', String(i === index));
-      if (node.hidden) return;
-      let [x, y] = slots[k];
-      if (perspective === 'Weave') {
-        const a = weaveAngle(k, count);
-        x = 0.5 + Math.cos(a) * 0.34;
-        y = 0.47 + Math.sin(a) * 0.34;
-      } else if (perspective === 'Orbit') {
-        const a = 0.98 + (k * 6.283) / Math.min(6, count);
-        const u = radius * Math.cos(a),
-          v = radius * 0.31 * Math.sin(a);
-        x = 0.5 + (u * Math.cos(angle) - v * Math.sin(angle)) / w;
-        y = 0.47 + (u * Math.sin(angle) + v * Math.cos(angle)) / h;
-      }
-      node.style.left = x * 100 + '%';
-      node.style.top = y * 100 + '%';
-      node.dataset.side = x > 0.55 ? 'left' : 'right';
-    });
-  }
+    pausedAt = 0,
+    offset = 0,
+    zoom = 0;
   function refresh() {
-    if (visible && !frame && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  /** @param {number} time @param {boolean} paint */
+  function layout(time, paint) {
+    if (!host) return;
+    const w = host.clientWidth || 320,
+      h = host.clientHeight || 480;
+    const still = media.matches || document.documentElement.dataset.motion === 'false';
+    const t = still ? 0 : time / 1000;
+    const paused =
+      Boolean(host.querySelector('.knot:hover, .knot:focus-visible')) ||
+      host.dataset.locked === 'true';
+    if (paused && !pausedAt) pausedAt = time;
+    if (!paused && pausedAt) {
+      offset += time - pausedAt;
+      pausedAt = 0;
+    }
+    if (!paused) tilt = still ? 0 : tilt + (px - tilt) * 0.08;
+    const orbitTime = still ? 0 : ((pausedAt || time) - offset) / 1000;
+    const index = selection(),
+      count = Math.min(moments.length, 6);
+    const v = projection(w, h, orbitTime, tilt);
+    const selected = host.dataset.locked === 'true';
+    const target = selected ? 0.085 : 0;
+    zoom = still ? 0 : zoom + (target - zoom) * 0.16;
+    const scale =
+      1 + zoom + (still ? 0 : Math.min(0.85, Math.max(0, scrollY / innerHeight) * 0.78));
+    const planet = perspective === 'Horizon' || perspective === 'Orbit';
+    if (ctx && paint) {
+      const dpr = Math.min(devicePixelRatio, 1.6, Math.sqrt(2100000 / (w * h)));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (planet) {
+        ctx.save();
+        ctx.translate(v.x, v.y);
+        ctx.rotate(v.a);
+        giant(ctx, v.r * scale, t);
+        ctx.restore();
+      }
+      // A filament in the same plane as the moving buttons.
+      ctx.beginPath();
+      for (let j = 0; j <= 180; j++) {
+        const p = v.locate((j * Math.PI) / 90);
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = '#fce2b94a';
+      ctx.lineWidth = 0.76;
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter';
+    }
+    knots.forEach((knot, i) => {
+      const k = moments.length > 6 ? (i - index + moments.length) % moments.length : i;
+      if (knot.hidden !== k >= 6) knot.hidden = k >= 6;
+      const active = selected && index === i;
+      if (knot.getAttribute('aria-pressed') !== String(active))
+        knot.setAttribute('aria-pressed', String(active));
+      if (knot.hidden) return;
+      const angle = 0.34 + (6.283185 * k) / count + orbitTime * 0.074;
+      const p = v.locate(angle);
+      knot.style.left = p.x + 'px';
+      knot.style.top = p.y + 'px';
+      const side = p.x > w / 2 ? 'left' : 'right';
+      if (knot.dataset.side !== side) knot.dataset.side = side;
+      if (!ctx || !paint) return;
+      const m = moments[i];
+      dust(ctx, v, angle, m.hue, t);
+      if (perspective === 'Weave' || active) {
+        ctx.fillStyle = tint(m.hue, 0.93, 85);
+        for (let n = 0; n < 620; n++) {
+          const q = (noise(n + 1124) + t * 0.097) % 1;
+          const swirl = (1 - q) * Math.sin(q * Math.PI) * v.r * 0.4;
+          const b = angle + q * 7 + noise(n) * 0.6;
+          ctx.globalAlpha = 0.85 * Math.sin(q * Math.PI);
+          ctx.fillRect(
+            p.x + (v.x - p.x) * q + swirl * Math.cos(b),
+            p.y + (v.y - p.y) * q + swirl * Math.sin(b) + noise(n) * 4,
+            1.5,
+            1.5
+          );
+        }
+        ctx.globalAlpha = 1;
+      }
+    });
+    if (ctx) ctx.globalCompositeOperation = 'source-over';
   }
   /** @param {number} time */
   function draw(time) {
     frame = 0;
-    if (!ctx || !host || !visible || document.hidden) return;
+    if (!visible || document.hidden) return;
     const still = media.matches || document.documentElement.dataset.motion === 'false';
-    if (!still && time - last < 40) {
-      refresh();
-      return;
+    if (still || time - last >= 33) {
+      last = time;
+      layout(time, true);
     }
-    last = time;
-    const w = host.clientWidth,
-      h = host.clientHeight;
-    const scale = Math.min(devicePixelRatio, 1.6);
-    if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
-      canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
-    }
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    const index = selection(),
-      m = moments[index];
-    const t = still ? 0 : time / 1000;
-    const previousTilt = tilt;
-    tilt += ((still ? 0 : px) - tilt) * 0.08;
-    if (perspective === 'Horizon' || perspective === 'Canopy') {
-      landscape(ctx, knots, moments, w, h, t, index, tilt);
-      if (!still) refresh();
-      return;
-    }
-    const R = Math.min(w * 0.36, h * 0.62);
-    const angle = -0.37 + tilt * 0.18;
-    ctx.translate(w / 2, h * 0.47);
-    const count = w < 480 ? 3400 : particles.length;
-    const visibleCount = Math.min(6, moments.length);
-    if (perspective === 'Weave') {
-      const span = Math.min(w * 0.39, h * 0.39);
-      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, span * 0.8);
-      glow.addColorStop(0, '#fff');
-      glow.addColorStop(0.04, '#fff3c5');
-      glow.addColorStop(0.18, '#fdb27666');
-      glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow;
-      ctx.fillRect(-span, -span, span * 2, span * 2);
-      ctx.globalCompositeOperation = 'lighter';
-      knots.forEach((node, i) => {
-        if (node.hidden) return;
-        const k = moments.length > 6 ? (i - index + moments.length) % moments.length : i;
-        const a = weaveAngle(k, moments.length);
-        const x = Math.cos(a) * w * 0.34,
-          y = Math.sin(a) * h * 0.34;
-        const moment = moments[i];
-        ctx.strokeStyle = tint(moment.hue, 0.12);
-        for (let k = 0; k < 22; k++) {
-          const bend = span * (0.2 + 0.2 * Math.sin(t * 0.35 + k * 0.31 + i));
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.bezierCurveTo(
-            x * 0.45 - y * 0.45,
-            y * 0.45 + x * 0.45,
-            x + bend * Math.cos(a + 2),
-            y + bend * Math.sin(a + 2),
-            x,
-            y
-          );
-          ctx.stroke();
-        }
-        ctx.fillStyle = tint(moment.hue, 0.68, 76);
-        for (let j = 0; j < Math.floor((count / visibleCount) * 0.55); j++) {
-          const [phase, b, c, d] = particles[j];
-          const distance = span * (0.035 + (b - 0.46) * 0.34);
-          const angle = phase * 0.24 + distance * 0.13 + t * 0.19 + i + (j % 3) * 2.094;
-          ctx.fillRect(
-            x + Math.cos(angle) * distance + c * span,
-            y + Math.sin(angle) * distance * 0.72 + c * span,
-            d * 1.65,
-            d * 1.65
-          );
-        }
-      });
-      ctx.globalCompositeOperation = 'source-over';
-      if (!still) refresh();
-      return;
-    }
-    ctx.rotate(angle);
-    const r = R * 0.45;
-    const halo = ctx.createRadialGradient(0, 0, r * 0.92, 0, 0, Math.min(R * 1.35, h * 0.46));
-    halo.addColorStop(0, '#fff2d9');
-    halo.addColorStop(0.035, '#ffb883aa');
-    halo.addColorStop(0.18, tint(m.hue, 0.1 + m.weight * 0.13));
-    halo.addColorStop(0.54, '#8260ef22');
-    halo.addColorStop(1, 'transparent');
-    ctx.fillStyle = halo;
-    ctx.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
-
-    for (let pass = 0; pass < 2; pass++) {
-      if (pass) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.fillStyle = '#d1ae82';
-        ctx.fillRect(-r, -r, r * 2, r * 2);
-        for (let j = 0; j < 120; j++) {
-          const v = j / 60 - 1;
-          const intensity =
-            0.54 + 0.17 * Math.cos(v * 14) + 0.13 * Math.sin(v * 41) + noise(j) * 0.15;
-          ctx.strokeStyle = 'hsl(' + (31 + 7 * v) + ' 51% ' + intensity * 85 + '%)';
-          ctx.lineWidth = r / 47;
-          ctx.beginPath();
-          ctx.moveTo(-r, v * r);
-          ctx.quadraticCurveTo(0, (v + 0.38 * (1 - v * v)) * r, r, v * r);
-          ctx.stroke();
-        }
-        const planet = ctx.createRadialGradient(
-          -r * 0.84,
-          -r * 0.58,
-          0,
-          -r * 0.94,
-          -r * 0.5,
-          r * 1.96
-        );
-        planet.addColorStop(0, '#ffefc8');
-        planet.addColorStop(0.31, '#ffdfaa77');
-        planet.addColorStop(0.54, '#28183060');
-        planet.addColorStop(0.72, '#080819ed');
-        planet.addColorStop(1, '#010107');
-        ctx.fillStyle = planet;
-        ctx.fillRect(-r, -r, 2 * r, 2 * r);
-        ctx.restore();
-      }
-      for (let j = 0; j < 106; j++) {
-        ctx.strokeStyle = j > 66 && j < 72 ? 'transparent' : j < 67 ? '#ffe0b54f' : '#fff3dc24';
-        ctx.lineWidth = j === 4 ? 1.3 : 0.5;
-        const radius = R * (0.54 + j * 0.006);
-        ctx.beginPath();
-        ctx.ellipse(
-          0,
-          0,
-          radius,
-          radius * 0.31,
-          0,
-          pass ? 0 : Math.PI,
-          pass ? Math.PI : 2 * Math.PI
-        );
-        ctx.stroke();
-      }
-      for (let i = 0; i < count; i++) {
-        const [a, b, c, d] = particles[i];
-        const theta = a + (t * 0.08) / b;
-        const z = Math.sin(theta);
-        if ((z > 0 ? 1 : 0) !== pass) continue;
-        const x = R * b * Math.cos(theta),
-          y = R * (b * z * 0.31 + c + 0.016 * Math.sin(3 * theta + b * 19 + t * 0.25));
-        ctx.fillStyle = b < 0.64 ? '#ffd0a0' : d > 0.52 ? '#fff6ea' : '#b4afff';
-        ctx.globalAlpha = (0.16 + d * 0.8) * (1.4 - b * 0.65);
-        const size = 0.45 + d * d * 1.55;
-        ctx.fillRect(x, y, size, size * 0.8);
-      }
-      ctx.globalAlpha = 1;
-    }
-    if (Math.abs(tilt - previousTilt) > 0.0001) place();
     if (!still) refresh();
   }
   host.addEventListener('pointermove', (e) => {
@@ -889,26 +827,29 @@ function orbitField(canvas, moments, selection) {
   host.addEventListener('pointerleave', () => {
     px = 0;
   });
+  function place() {
+    layout(performance.now(), false);
+    refresh();
+  }
   canvas.addEventListener('journey-change', () => {
-    place();
     const sky = document.querySelector('.space');
     if (sky instanceof HTMLElement) sky.dataset.hue = String(moments[selection()].hue);
-    refresh();
+    place();
   });
   const observer = new IntersectionObserver((entries) => {
     visible = entries[entries.length - 1].isIntersecting;
     refresh();
   });
-  const resize = new ResizeObserver(() => {
-    place();
-    refresh();
-  });
+  const resize = new ResizeObserver(place);
+  const image = document.getElementById('art-storms');
   const removal = new MutationObserver(() => {
     if (canvas.isConnected) return;
     visible = false;
+    cancelAnimationFrame(frame);
     observer.disconnect();
     resize.disconnect();
     removal.disconnect();
+    image?.removeEventListener('load', refresh);
     media.removeEventListener('change', refresh);
     document.removeEventListener('visibilitychange', refresh);
   });
@@ -920,6 +861,6 @@ function orbitField(canvas, moments, selection) {
     removal.observe(document.body, { childList: true, subtree: true });
     media.addEventListener('change', refresh);
     document.addEventListener('visibilitychange', refresh);
+    image?.addEventListener('load', refresh);
   });
-  canvas.dispatchEvent(new Event('journey-change'));
 }

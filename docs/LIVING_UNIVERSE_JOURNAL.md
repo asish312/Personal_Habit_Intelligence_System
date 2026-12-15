@@ -51,6 +51,8 @@ Natural motion and recorded evidence must remain separate but coexist in the sam
 
 Use cinematic materials, scale, depth, natural color and continuous movement with quiet, readable interface surfaces. Maximum environmental aliveness does not mean maximum visual noise. Nothing should depend on a cheap-looking planet, fake waterfall, cartoon mascot or a screenshot of a finished application. Use a high-quality abstract field when realistic authored assets are unavailable. User-selected representations, including no human figure, can be explored later without gender assumptions.
 
+**Arrive, explore, understand, live.** Let the first moment be quiet. A point of light invites curiosity. Following it should lead to an experience the person recognizes, the evidence behind it and, when useful, one choice they can take back into their day. The rest happens out there.
+
 ## 4. One life, four experiences
 
 The current navigation remains useful. Each page is a different question asked of the same world and records; no separate game, new tabs or compulsory storyline.

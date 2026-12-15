@@ -4,12 +4,11 @@
 
 Continue on `main`. Keep the public demo session-only and the private app connected to the existing workbook. Update this list when a change ships. Leave an item open until its check has actually run.
 
-## Next brief — feedback to carry forward
+## Next stages
 
 Follow the [living universe storyline](docs/LIVING_UNIVERSE_JOURNAL.md). Keep the scroll transition and the moving particles around the planet. The goal is one continuous world in which a person can see where their observations come from, where they gather and what they mean.
 
-- [ ] **Time and energy** — Keep ambient motion visible after scrolling stops. Show accepted observations traveling from their configured sources into dated traces. Reconcile corrections and retries. Keep natural motion independent of activity.
-- [ ] **Today** — Give the planet a visible orbit. Move configured lights such as Harmony, Joy, Observation and Purpose along their orbits while keeping controls easy to select. Make the waterfall visibly flow and collapse routine logging by default.
+- [ ] **Time and energy** — Show accepted observations traveling from their configured sources into dated traces. Reconcile corrections and retries. Keep natural motion independent of activity.
 - [ ] **Life Desk** — Check that orbital motion stays visible behind commitments across viewports and after scrolling.
 - [ ] **Life Patterns** — Make the waves easy to interpret. Distinguish the measured series from ambient motion and show dates, units, values and gaps.
 - [ ] **Journal** — Give the tree and animals independent, believable movement. Keep water independent of logging.
@@ -19,6 +18,11 @@ Follow the [living universe storyline](docs/LIVING_UNIVERSE_JOURNAL.md). Keep th
 
 - [x] Separate the natural sky from the selected date. Use device time, optional rounded coordinates and approximate solar elevation and lunar phase. Default the interface to Auto and preserve manual choices.
 - [x] Continue movement in the weekly passage when scroll stops. Keep the Journal river flowing regardless of activity and retain the guide’s recovery prompt.
+- [x] Rebuild Today around one full-screen lake with portrait and landscape compositions. Project a rotating cloud texture onto a shaded globe, draw rings at two depths and move the lights and touch targets together.
+- [x] Add moving spray, accelerating waterfall streams, glints and drifting sparks. Keep the light current moving between the day view and the week.
+- [x] Collapse navigation, perspective controls, focus and logging. Reveal a domain by choosing an orbiting light or the stationary Explore control. Follow the selected domain to its recent source records.
+- [x] Verify the orbit and camera in the [desktop and phone captures](docs/UI_EXPERIENCE.md). Fix touch navigation so the matching record opens after scrolling to its heading.
+- [ ] Measure perceived motion and battery cost on an iPhone. Validate artwork, contrast and touch targets under real daylight before expanding this scene.
 
 ## Current checkpoint
 

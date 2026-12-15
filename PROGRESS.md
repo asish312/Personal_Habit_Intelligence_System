@@ -2,6 +2,10 @@
 
 2026-12-13 · Architecture 2.0 · owner-only staging pilot.
 
+## Living Continuum · Stage 1
+
+The opening view now keeps navigation and records folded away. The same orbit geometry places the visible lights and interactive controls. Explore gives a stationary route into the same data. The shared sky follows device time independently of the selected day. The Journal river continues through confirmed misses. The [change log and open checks](TODO.md) track this phase. [View the actual screen captures](docs/UI_EXPERIENCE.md).
+
 ## Living world update
 
 Horizon and Canopy join Orbit and Weave. A selected domain now leads to capture, a weekly view or Journal. Search links to activity history. Capture can prefill simple numeric observations locally. Journal pairs matching observations across two dates, and the weekly view can start an editable commitment. [Try the complete path](docs/UI_EXPERIENCE.md).
@@ -14,7 +18,7 @@ Horizon and Canopy join Orbit and Weave. A selected domain now leads to capture,
 - Historical read with date bounds, accepted evidence, null gaps and incompatible-unit rejection. Formula-target writes are checked before mutation.
 - Reproducible private and public artifacts; obsolete UI subsequently retired; rollback uses version history. CI checks strict types, import policy, behavior and artifact parity.
 - Shortcut launch accepts only navigation intent; no background write endpoint, Apple Health ingestion or unattended triggers.
-- [Deployment](docs/DEPLOYMENT.md) · [ADRs](docs/architecture/ADR-001-google-native-pilot.md) · [Product pilot](docs/architecture/PRODUCT-PILOT.md) · [Adversarial review](docs/architecture/ADVERSARIAL-REVIEW.md).
+- [Deployment](docs/DEPLOYMENT.md) · [Product pilot](docs/architecture/PRODUCT-PILOT.md).
 
 ## Remaining gates
 

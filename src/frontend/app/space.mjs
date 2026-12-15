@@ -37,7 +37,8 @@ export function space() {
     const home = document.documentElement.dataset.route === 'today';
     const amount = home ? Math.min(1, Math.max(0, scrollY / Math.max(innerHeight, 1))) : 0;
     const still = media.matches || document.documentElement.dataset.motion === 'false';
-    layers.style.opacity = String(1 - amount * 0.98);
+    layers.style.opacity = String(1 - amount * 0.93);
+    document.documentElement.dataset.travelling = String(amount > 0.53);
     layers.style.transform = still ? 'none' : 'scale(' + (1 + amount * 0.44) + ')';
   }
   let next = 0;
@@ -138,6 +139,20 @@ export function space() {
     ctx.globalAlpha = 1;
     const scene = document.documentElement.dataset.world;
     const timeSec = still ? 0 : time / 1000;
+    if (route === 'today' && scene === 'Horizon' && scroll < 1) {
+      const strength = clock.daylight * (night ? 0.095 : 0.255);
+      const air = ctx.createLinearGradient(0, 0, 0, h * 0.76);
+      air.addColorStop(0, '#234d8f');
+      air.addColorStop(0.64, '#4585c3');
+      air.addColorStop(0.85, '#ffa882');
+      air.addColorStop(1, 'transparent');
+      ctx.globalAlpha = strength * (1 - scroll);
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = air;
+      ctx.fillRect(0, 0, w, h * 0.76);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
     if (data) {
       if (route === 'journal') canopy.paint(timeSec, data);
       if (route === 'today' && scroll < 1) {
@@ -146,6 +161,28 @@ export function space() {
       }
     }
     heavens(ctx, w, h, timeSec, route || 'today', clock);
+    // Draw a slow current in the space between the lake and the dated journey.
+    // Its velocity is independent of the camera and of observation counts.
+    if (route === 'today' && scroll > 0.15) {
+      const fade = Math.min(1, (scroll - 0.15) * 1.5);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < (w < 700 ? 430 : 1250); i++) {
+        const [a, b, c, d] = stars[i];
+        const u = (c + timeSec * (0.022 + 0.012 * d)) % 1;
+        const theta = u * 5.6 + depth * 0.82 + timeSec * 0.087;
+        const ribbon = Math.sin(theta + Math.sin(theta * 1.62) * 0.33);
+        const radius = (0.15 + 0.16 * d) * h;
+        const x = u * w;
+        const y =
+          h * 0.49 + radius * ribbon + b * w * 0.044 * Math.cos(theta * 3 + timeSec * 0.096);
+        ctx.fillStyle = i % 3 ? '#b2cdfd' : '#ffd298';
+        ctx.globalAlpha = fade * (0.08 + 0.62 * d * d) * Math.sin(u * Math.PI);
+        const r = 0.45 + 1.5 * (a + 0.5);
+        ctx.fillRect(x, y, r, r);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
     // A reversible flight through inclined dust rings. The page supplies the
     // camera position, so travelling back reaches the same particles and hue.
     const passage =

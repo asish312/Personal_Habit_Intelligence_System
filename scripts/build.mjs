@@ -26,7 +26,7 @@ const core = part(read(corePaths)),
       ...files.filter((p) => p.startsWith('src/preview/'))
     ])
   );
-const sprites = ['guardians', 'earth']
+const sprites = ['guardians', 'earth', 'storms']
   .map(
     (name) =>
       '<img hidden alt="" id="art-' +
@@ -44,7 +44,7 @@ const shell = readFileSync('src/frontend/app/shell.html', 'utf8').replace(
     ['styles', 'world']
       .map((name) => readFileSync('src/frontend/app/' + name + '.css', 'utf8'))
       .join('\n') +
-    ['horizon', 'canopy']
+    ['horizon', 'canopy', 'portrait']
       .map(
         (name) =>
           '.' +

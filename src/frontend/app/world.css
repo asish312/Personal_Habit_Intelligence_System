@@ -554,14 +554,6 @@ main,
     0 1px 4px #000,
     0 0 11px #000;
 }
-/* Named pins replace the duplicate rail only while every domain fits. */
-@media (min-width: 951px) {
-  :root:is([data-world='Horizon'], [data-world='Canopy'])
-    .home-sky:has(.knot):not(:has(.domain-choice:nth-child(4)))
-    .domain-path {
-    display: none;
-  }
-}
 .opening .knot[aria-pressed='true'] .pin-label {
   border-color: var(--light);
   box-shadow: 0 0 16px color-mix(in srgb, var(--light) 40%, transparent);
@@ -856,9 +848,6 @@ main,
     margin: 0;
     width: 100%;
     max-width: 560px;
-  }
-  .opening .knot .pin-label {
-    display: none !important;
   }
   .opening .domain-path button {
     font-size: 12px;
@@ -1255,5 +1244,491 @@ main,
   }
   :root[data-route='rhythm'] .observatory h1 {
     max-width: 75%;
+  }
+}
+
+/* Arrival. The camera and all of its hit targets share one viewport. */
+:root[data-route='today'] {
+  --edge: clamp(16px, 3.7vw, 75px);
+  --foot: max(env(safe-area-inset-bottom), 4svh);
+}
+:root[data-route='today'] .backdrop {
+  transform-origin: 50% 40%;
+}
+:root[data-route='today'] .backdrop .horizon-art {
+  top: 0;
+  background-size: 100% 100%;
+  height: 100%;
+  mask-image: none;
+}
+:root[data-route='today'] .backdrop::after {
+  background: linear-gradient(#01061261, transparent 20%, transparent 74%, #01041070);
+}
+:root[data-route='today'] .top {
+  padding: 0 var(--edge);
+  background: linear-gradient(#01041195, transparent);
+  border: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 7px #000;
+}
+:root[data-route='today'][data-travelling='true'] .top {
+  background: #020711d4;
+  backdrop-filter: blur(15px);
+}
+:root[data-route='today'] .brand small {
+  color: #fff3de;
+  text-shadow:
+    0 0 7px #000,
+    0 1px 3px #000;
+}
+:root[data-route='today'] .top-actions {
+  gap: 8px;
+}
+:root[data-route='today'] .top-actions .nav-toggle {
+  display: grid;
+  font: 21px/1 system-ui;
+  color: #ffeed8;
+  cursor: pointer;
+}
+:root[data-route='today'] .top-actions .fab:not([hidden]) {
+  display: flex;
+  position: fixed;
+  top: auto;
+  bottom: var(--foot);
+  right: var(--edge);
+  margin: 0;
+  height: 46px;
+  width: auto;
+  padding: 0 20px;
+  background: #0a0b1636;
+  border: 1px solid #ffddac88;
+  color: #fff0d9;
+  backdrop-filter: blur(10px);
+  font:
+    16px Georgia,
+    serif;
+  letter-spacing: 0.03em;
+}
+:root[data-route='today'][data-travelling='true'] .top-actions .fab:not([hidden]) {
+  position: static;
+}
+:root[data-route='today'] .floating {
+  bottom: calc(var(--foot) + 64px);
+}
+:root[data-route='today'] #app nav#primary-navigation[hidden] {
+  display: none;
+}
+:root[data-route='today'] #app nav#primary-navigation:not([hidden]) {
+  position: fixed;
+  transform: none;
+  inset: var(--bar) var(--edge) auto auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  width: 225px;
+  height: auto;
+  max-height: calc(100svh - var(--bar) - 10px);
+  overflow: auto;
+  border-radius: 21px;
+  padding: 10px;
+  gap: 1px;
+  backdrop-filter: blur(28px);
+  background: #030915ce;
+  border: 1px solid #f7e8c838;
+}
+:root[data-route='today'] #app nav#primary-navigation .nav-link {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 11px 15px;
+  gap: 14px;
+  color: #f5ecdd;
+  background: none;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+}
+:root[data-route='today'] #app nav#primary-navigation .nav-link svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+:root[data-route='today'] #app nav#primary-navigation .nav-link::after {
+  display: none;
+}
+:root[data-route='today'] #app nav#primary-navigation .nav-link:is([aria-current='page'], :hover) {
+  background: #ffe5bc17;
+  color: var(--gold);
+}
+:root[data-route='today'] .opening {
+  display: block;
+  position: relative;
+  height: 100svh;
+  min-height: 360px;
+  padding: 0;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: calc(-1 * var(--bar));
+  overflow: clip;
+}
+:root[data-route='today'] .scopebar:not([hidden]) ~ main .opening {
+  margin-top: 0;
+}
+:root[data-route='today'] .opening .home-sky .journey-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  mask-image: none;
+}
+:root[data-route='today'] .opening .journey-canvas {
+  opacity: 1;
+}
+:root[data-route='today'] .opening button.knot {
+  width: clamp(44px, 3.8vw, 64px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--light) 70%, transparent);
+  background:
+    radial-gradient(circle at 32% 14%, #ffffff9c, transparent 19%),
+    radial-gradient(circle at 52% 44%, #100f2391 36%, #100f2350 52%, var(--light) 82%);
+  box-shadow:
+    0 0 19px -4px var(--light),
+    inset 0 -3px 9px -4px var(--light);
+  color: #fff7eb;
+}
+:root[data-route='today'] .opening button.knot::before {
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border: 1px solid white;
+  box-shadow: 0 0 6px var(--light);
+  outline: none;
+}
+.opening button.knot svg {
+  width: 51%;
+  height: 51%;
+  stroke-width: 1.45;
+  filter: drop-shadow(0 0 5px var(--light));
+}
+:root[data-route='today'] .opening .home-sky .knot .pin-label {
+  display: none;
+  position: absolute;
+  left: auto;
+  right: auto;
+  top: calc(100% + 5px);
+  transform: none;
+  color: white;
+  background: #020613ae;
+  text-shadow: 0 1px 5px #000;
+  white-space: nowrap;
+  border-radius: 18px;
+  padding: 6px 12px;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 14px system-ui;
+}
+:root[data-route='today'] .opening .home-sky .knot:is(:hover, :focus-visible) .pin-label {
+  display: block;
+}
+:root[data-route='today'] .opening button.knot:is(:hover, :focus-visible, [aria-pressed='true']) {
+  outline-offset: 5px;
+  outline: 1px solid var(--light);
+}
+.opening .home-sky .view-picker,
+.opening .home-sky .explore,
+.opening .home-sky .day-link {
+  position: absolute;
+  bottom: var(--foot);
+  border: none;
+  background: transparent;
+  color: #fff4df;
+  font:
+    16px Georgia,
+    serif;
+  letter-spacing: 0.04em;
+  padding: 0;
+  margin: 0;
+  min-height: 46px;
+  text-shadow: 0 2px 6px #000;
+  z-index: 3;
+}
+.opening .home-sky .view-picker {
+  left: var(--edge);
+}
+.opening .home-sky .view-picker summary {
+  list-style: none;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  cursor: pointer;
+  font:
+    16px Georgia,
+    serif;
+  color: #fff1d4;
+}
+.opening .view-picker summary::-webkit-details-marker {
+  display: none;
+}
+.opening .home-sky .view-picker summary::after {
+  display: none;
+}
+.opening .view-picker summary svg:last-child,
+.opening .day-link svg {
+  width: 16px;
+}
+.opening .home-sky .view-picker .perspective {
+  position: absolute;
+  bottom: 58px;
+  left: 0;
+  display: grid;
+  width: 184px;
+  max-width: 80vw;
+  background: #030814c9;
+  backdrop-filter: blur(24px);
+  padding: 8px;
+  border-radius: 18px;
+}
+.opening .view-picker .perspective button {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  gap: 12px;
+}
+.opening .home-sky .explore {
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font: 12px system-ui;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  bottom: calc(var(--foot) + 18px);
+}
+.opening .home-sky .explore svg:first-child {
+  width: 30px;
+  height: 30px;
+  color: var(--gold);
+  filter: drop-shadow(0 0 6px #ffa755);
+}
+.opening .home-sky .explore svg:last-child {
+  display: none;
+}
+.opening .home-sky .day-link {
+  bottom: calc(var(--foot) - 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 13px system-ui;
+  gap: 4px;
+  min-height: 32px;
+  color: #ffedcf;
+}
+.opening .explore::before,
+.opening .explore::after {
+  position: absolute;
+  content: '';
+  top: 15px;
+  right: calc(50% + 25px);
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffddab8a);
+}
+.opening .explore::after {
+  left: calc(50% + 25px);
+  transform: rotate(180deg);
+}
+.opening .light-lens {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--foot) + 63px);
+  z-index: 4;
+  width: min(92vw, 610px);
+  max-height: calc(100% - var(--bar) - 110px);
+  overflow: auto;
+  padding: 18px 22px 24px;
+  text-align: center;
+  border-radius: 26px;
+  background: #040916aa;
+  backdrop-filter: blur(26px);
+  border: 1px solid #f8d7a245;
+  box-shadow: 0 20px 60px #02031340;
+}
+.opening .light-lens:not([hidden]) ~ .explore,
+.opening .light-lens:not([hidden]) ~ .day-link {
+  display: none;
+}
+.opening .light-lens h2 {
+  font:
+    normal 28px Georgia,
+    serif;
+  margin: 5px 34px;
+  color: #fff1dd;
+}
+.opening .light-lens .sub {
+  font-size: 14px;
+  color: #e5e1db;
+  margin: 6px 0 16px;
+}
+.opening .light-lens .leave-light {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 40px;
+  padding: 0;
+  font-size: 23px;
+  border: none;
+  background: none;
+}
+.opening .light-lens .domain-path,
+.opening .light-lens .domain-values {
+  display: flex;
+  justify-content: safe center;
+  background: transparent;
+  overflow: auto;
+  max-height: none;
+  padding: 4px;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0;
+}
+.opening .light-lens .domain-values {
+  flex-wrap: wrap;
+}
+.opening .light-lens .domain-path button {
+  white-space: nowrap;
+  max-width: none;
+  flex: none;
+  display: block;
+  background: none;
+  border: 1px solid #fff3;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 30px;
+}
+.opening .light-lens .domain-path [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: #ffdfad80;
+}
+.opening .light-lens .domain-path button::before {
+  display: none;
+}
+.review {
+  padding: 6vh 0 12vh;
+  position: relative;
+}
+.review .day-heading {
+  padding-bottom: 32px;
+}
+.review .day-heading h1 {
+  font-size: clamp(30px, 4vw, 56px);
+}
+.review .brief {
+  margin: 12px 0;
+}
+@media (max-width: 700px) {
+  :root[data-route='today'] .top-actions {
+    gap: 0;
+  }
+  :root[data-route='today'] .top-actions .fab:not([hidden]) {
+    height: 44px;
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .opening .home-sky .view-picker summary {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .opening .home-sky .view-picker summary svg:first-child {
+    width: 19px;
+  }
+  .opening .home-sky .explore {
+    font-size: 10px;
+    letter-spacing: 0.21em;
+  }
+  .opening .light-lens {
+    padding: 16px 10px;
+  }
+  .opening .light-lens h2 {
+    font-size: 23px;
+  }
+}
+
+:root[data-route='today'] .backdrop .canopy-art {
+  inset: 0;
+  height: 100%;
+  mask-image: none;
+}
+:root[data-route='today'] .opening .light-lens .domain-path button {
+  max-width: none;
+}
+.opening .light-lens .inspect-sources {
+  padding: 6px 14px;
+  border: none;
+  background: none;
+  color: var(--gold);
+  font-size: 14px;
+}
+:root[data-route='today'] .review .panel.daily-detail {
+  background: transparent;
+}
+.history-panel > select {
+  margin-block-start: 0.8rem;
+}
+:root[data-route='today'] .review .overview {
+  max-width: 1040px;
+}
+:root[data-route='today'] .review .overview .next-action {
+  margin-inline: auto;
+}
+:root[data-route='today'] .review .overview .brief-evidence {
+  justify-content: center;
+}
+:root[data-route='today'] .opening .home-sky .journey-stage {
+  overflow: hidden;
+}
+:root[data-route='today'] .opening .home-sky .knot .pin-label {
+  max-width: min(44vw, 170px);
+}
+:root[data-route='today'] .opening .home-sky .knot[data-side='left'] .pin-label {
+  right: 0;
+}
+:root[data-route='today'] .opening .home-sky .knot[data-side='right'] .pin-label {
+  left: 0;
+}
+@media (max-width: 700px) {
+  .review .brief-evidence {
+    flex-wrap: wrap;
+  }
+  :root[data-route='today'] .opening .home-sky .view-picker summary span {
+    display: none;
+  }
+  :root[data-route='today'] .opening .home-sky .view-picker summary svg:first-child {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion='true'] .light-lens:not([hidden]) {
+    animation: appear 0.36s ease both;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 13px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 }

@@ -3,23 +3,16 @@ import { random, glow } from './celestial.mjs';
 /** @typedef {ReturnType<typeof import('../entities/day/index.mjs').groveState>} Grove */
 const tau = Math.PI * 2;
 /** Coordinates correspond to the intrinsic 16:9 art, before responsive cropping.
- * @param {Brush} c @param {number} t @param {boolean} grove */
-function currents(c, t, grove) {
+ * @param {Brush} c @param {number} t */
+function currents(c, t) {
   c.save();
   c.globalCompositeOperation = 'lighter';
-  const hue = grove ? '#5cceff' : '#bce2ff';
-  const falls = grove
-    ? [
-        [738, 186, 716, 292, 11],
-        [782, 178, 756, 279, 7],
-        [685, 215, 670, 289, 5]
-      ]
-    : [
-        [711, 241, 678, 312, 7],
-        [732, 241, 705, 286, 10],
-        [727, 283, 702, 316, 13],
-        [762, 229, 748, 288, 4]
-      ];
+  const hue = '#5cceff';
+  const falls = [
+    [738, 186, 716, 292, 11],
+    [782, 178, 756, 279, 7],
+    [685, 215, 670, 289, 5]
+  ];
   for (const [x, y, x2, y2, r] of falls) {
     c.strokeStyle = hue;
     for (let i = 1; i <= 88; i++) {
@@ -49,52 +42,73 @@ function currents(c, t, grove) {
       Math.sin(z * Math.PI) *
       (0.08 + 0.46 * random(i + 81)) *
       Math.pow(0.5 + 0.5 * Math.sin(phase + t * 1.65), 2);
-    c.fillStyle = grove ? (u > 0.55 ? hue : '#df7bfa') : u > 0.23 && u < 0.65 ? '#ffbe80' : hue;
+    c.fillStyle = u > 0.55 ? hue : '#df7bfa';
     c.fillRect(x, y, (1 + random(i + 213) * 16) * z, 0.4 + z * 0.8);
   }
   c.restore();
 }
-/** Latitude bands turn on a sphere. The ring particles follow a projected disk
- * with differential rotation and hide behind the night side.
- * @param {Brush} c @param {number} t */
-function gasGiant(c, t) {
+/** A falling stream accelerates under gravity. Separate jets curve over the
+ * cliff, break into spray and widen into reflected ripples below the falls.
+ * @param {Brush} c @param {number} t @param {number} w @param {number} h @param {boolean} portrait */
+function lake(c, t, w, h, portrait) {
+  const shore = h * (portrait ? 0.763 : 0.754),
+    foot = w * (portrait ? 0.912 : 0.923);
+  const top = h * (portrait ? 0.565 : 0.375),
+    lip = w * (portrait ? 0.969 : 0.961);
   c.save();
-  c.translate(551, 141);
-  c.rotate(-0.34);
   c.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 2000; i++) {
-    const d = 129 + random(i) * 154;
-    if (d > 203 && d < 214) continue;
-    const a = random(i + 3412) * tau + t * 0.38 * Math.pow(170 / d, 1.5);
-    const x = d * Math.cos(a),
-      y = d * 0.124 * Math.sin(a);
-    if (y < 0 && x * x + y * y < 110 ** 2) continue;
-    c.globalAlpha = 0.13 + 0.65 * random(i + 3841);
-    c.fillStyle = i % 3 ? '#ffd1a8' : '#9ed5ff';
-    c.fillRect(x, y, 0.4 + random(i + 684), 0.6);
-  }
-  for (let i = 0; i < 510; i++) {
-    const lat = (random(i + 7) - 0.5) * 2.8,
-      radius = 107 * Math.cos(lat);
-    const angle = random(775 + i) * tau + t * (0.12 + 0.041 * Math.cos(lat * 9));
-    const depth = Math.cos(angle);
-    if (depth <= 0) continue;
-    const x = radius * Math.sin(angle),
-      y = 107 * Math.sin(lat) + depth * radius * 0.094;
-    if (Math.abs(y) < 22) continue;
-    c.globalAlpha = 0.22 * depth * (0.58 - (0.42 * x) / 108);
-    c.fillStyle = i % 2 ? '#f89a51' : '#ffdc96';
+  for (let i = 0; i < (portrait ? 250 : 490); i++) {
+    const u = (random(i + 12) + t * (0.49 + 0.24 * random(i + 389))) % 1;
+    const z = u * u;
+    const drift = (random(i + 712) - 0.5) * w * (portrait ? 0.031 : 0.015);
+    const x = foot + (lip - foot) * Math.exp(-4 * u) + drift * (0.6 + 1.22 * u);
+    const y = top + (shore - top) * z;
+    c.globalAlpha = Math.sin(u * Math.PI) * (0.07 + 0.44 * random(i + 99));
+    c.strokeStyle = i % 3 ? '#77c8fd' : '#b5f5ff';
+    c.lineWidth = 0.3 + random(i + 63) * 1.5;
     c.beginPath();
-    c.ellipse(
-      x,
-      y,
-      depth * (1 + 14 * random(983 + i)),
-      0.35 + 1.4 * random(571 + i),
-      -0.09 * Math.sin(angle),
-      0,
-      tau
+    c.moveTo(x, y);
+    c.lineTo(x - 1 - (lip - foot) * 0.13 * Math.exp(-4 * u), y + u * (shore - top) * 0.066);
+    c.stroke();
+  }
+  for (let i = 0; i < 65; i++) {
+    const u = (random(i + 886) + t * 0.39) % 1;
+    c.globalAlpha = (portrait ? 0.068 : 0.16) * Math.sin(u * Math.PI);
+    glow(
+      c,
+      foot + Math.cos(i) * u * w * 0.076,
+      shore - (0.025 * u + Math.sin(u * Math.PI) * random(i) * 0.023) * h,
+      Math.min(h, w * 0.83) * (0.006 + 0.038 * u),
+      '#acdbff'
     );
-    c.fill();
+  }
+  // Light paths spread from the vanishing line toward the observer.
+  for (let i = 0; i < (portrait ? 770 : 1670); i++) {
+    const phase = random(i + 141) * tau,
+      z = (random(i + 5) + t * (0.034 + 0.024 * random(i + 251))) % 1;
+    const s = 0.5 + (random(i + 613) - 0.5) * (0.98 + 0.32 * z);
+    const x = s * w + 11 * Math.sin(t * 0.89 + phase) * z;
+    const depth = z * z;
+    if (Math.abs(s - 0.5) > 0.49 - 0.24 * depth) continue;
+    const y = shore + (h - shore) * depth + z * Math.sin(t * 2.3 + phase) * 2;
+    const column =
+      Math.exp(-Math.pow((s - 0.5) / 0.091, 2)) +
+      0.82 * Math.exp(-Math.pow((x - foot) / (0.043 * w), 2));
+    c.fillStyle = Math.abs(s - 0.5) < 0.12 ? '#ffa473' : '#69cbff';
+    c.globalAlpha =
+      Math.sin(Math.PI * z) *
+      (0.13 + column * 0.58) *
+      Math.pow(0.5 + 0.5 * Math.cos(phase + t * 2.07), 2);
+    c.fillRect(x, y, (0.9 + random(i) * w * 0.027) * z, 0.45 + z * 0.96);
+  }
+  for (let i = 0; i < 132; i++) {
+    const u = (t * 0.046 + random(i + 23)) % 1;
+    const x = (0.018 + random(i + 69) * 0.235 + Math.sin(t * 0.45 + i) * 0.024) * w;
+    const y = h * ((portrait ? 0.56 : 0.07) + (portrait ? 0.219 : 0.68) * u);
+    c.globalAlpha = Math.sin(u * Math.PI) * (0.6 + 0.36 * Math.cos(t * 1.44 + i));
+    glow(c, x, y, 5 + random(i) * 6, '#f9894aac');
+    c.fillStyle = '#ffebae';
+    c.fillRect(x, y, 1.5, 1.6);
   }
   c.restore();
 }
@@ -168,6 +182,8 @@ export function habitat(layer) {
   function resize() {
     w = layer.clientWidth;
     h = layer.clientHeight;
+    if (layer.classList.contains('horizon-art'))
+      layer.classList.toggle('portrait-art', w < h * 0.94);
     const style = getComputedStyle(layer);
     scale = Math.max(w / 800, h / 450);
     x = ((w - scale * 800) * parseFloat(style.backgroundPositionX)) / 100;
@@ -182,10 +198,13 @@ export function habitat(layer) {
     const isTree = layer.classList.contains('canopy-art');
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
+    if (!isTree) {
+      lake(c, time, w, h, layer.classList.contains('portrait-art'));
+      return;
+    }
     c.setTransform(scale, 0, 0, scale, x, y);
-    currents(c, time, isTree);
-    if (isTree) tree(c, time, state);
-    else gasGiant(c, time);
+    currents(c, time);
+    tree(c, time, state);
   }
   return { resize, paint };
 }

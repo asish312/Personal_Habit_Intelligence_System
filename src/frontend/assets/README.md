@@ -1,6 +1,6 @@
 # Living landscape assets
 
-`horizon.webp` and `canopy.webp` are original AI-generated fantasy landscapes created for YUTORI. They depict a ringed planet above a lake and a luminous tree beside a waterfall. The build embeds both WebP files into the private and preview HTML. The artwork contains no user records, interface text or live evidence marks. The frontend adds interactive controls and ambient motion at runtime.
+`horizon.webp` and `canopy.webp` are original AI-generated fantasy landscapes created for YUTORI. The lake has a separate portrait composition in `portrait.webp`. The gas giant is rendered from the original AI-generated cloud map `storms.webp`. Its surface, ring particles and domain markers move separately from the lake. The Canopy artwork depicts a luminous tree beside a waterfall. The build embeds these WebP files into the private and preview HTML. The artwork contains no user records, interface text or live evidence marks. The frontend adds interactive controls and ambient motion at runtime.
 
 The four original AI-generated animal illustrations in `guardians.webp` share a transparent atlas. The app selects one guardian at a time from the accepted daily records.
 
@@ -20,4 +20,4 @@ The four original AI-generated animal illustrations in `guardians.webp` share a 
 - Original retrieved JPEG Git blob: f6981978226a092b1e540fd256eb9a52888da407.
 - Source metadata SHA-256: a38113c9393b9f07a2afbf311498dec051c8d1f9fec33f7459c34215f0e8018c.
 
-The JPEG is distributed as credited NASA imagery, not as YUTORI-authored GPL code. No endorsement is implied. The current Orbit scene is drawn procedurally. The reference photograph is not embedded in the app.
+The JPEG is distributed as credited NASA imagery, not as YUTORI-authored GPL code. No endorsement is implied. Orbit uses the same cloud map and projected rings as Horizon. The reference photograph is not embedded in the app.
