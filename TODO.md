@@ -12,15 +12,20 @@ Follow the [living universe storyline](docs/LIVING_UNIVERSE_JOURNAL.md). Keep th
 - [ ] **Today** — Give the planet a visible orbit. Move configured lights such as Harmony, Joy, Observation and Purpose along their orbits while keeping controls easy to select. Make the waterfall visibly flow and collapse routine logging by default.
 - [ ] **Life Desk** — Check that orbital motion stays visible behind commitments across viewports and after scrolling.
 - [ ] **Life Patterns** — Make the waves easy to interpret. Distinguish the measured series from ambient motion and show dates, units, values and gaps.
-- [ ] **Journal** — Give the tree and animals independent, believable movement. Reconcile the current river pause with the new storyline’s continuous natural water flow.
-- [ ] **Settings** — Default to Auto with manual overrides and a local sky clock independent of the selected history date. Expose optional Gemini controls, consent and draft review. Verify private provider access.
+- [ ] **Journal** — Give the tree and animals independent, believable movement. Keep water independent of logging.
+- [ ] **Settings** — Expose optional Gemini controls, consent and draft review. Verify private provider access.
+
+## Stage 1 change log
+
+- [x] Separate the natural sky from the selected date. Use device time, optional rounded coordinates and approximate solar elevation and lunar phase. Default the interface to Auto and preserve manual choices.
+- [x] Continue movement in the weekly passage when scroll stops. Keep the Journal river flowing regardless of activity and retain the guide’s recovery prompt.
 
 ## Current checkpoint
 
 - [x] **Today** — The entrance plays once per tab. Horizon has rotating cloud bands and ring particles, moving falls and slow ripples. Domain lights open the selected day’s records.
 - [x] **Life Desk** — Eight moving planets surround the Sun. Earth uses NASA imagery. The planets are an illustration with compressed distances and timing.
 - [x] **Life Patterns** — Renamed Observatory in the app. The oldest and newest points stay in view when the selected date changes. Hollow lights mark gaps.
-- [x] **Journal** — Activity domains light the tree. Its guide explains the guardian and offers an optional AI draft when enabled. Only an explicitly confirmed missed check pauses the current.
+- [x] **Journal** — Activity domains light the tree. Its guide explains the guardian and offers an optional AI draft when enabled. The river keeps flowing through a confirmed miss.
 - [x] **Sky** — Added autonomous star drift, twinkling, a revolving moon, satellites, aircraft lights, meteors and a faint Milky Way under dark skies. Motion settings and reduced motion remain available.
 
 ## Verify this release
@@ -34,8 +39,8 @@ Follow the [living universe storyline](docs/LIVING_UNIVERSE_JOURNAL.md). Keep th
 ## Try the Journal in the demo
 
 1. Open **Journal** and expand **Tree guide**. The stag visits on a quiet day. Recorded numeric zero never pauses the river.
-2. Open **Capture**, choose **Evening walk**, select **Confirmed missed** and save. The wolf appears and the river pauses.
-3. Save **Completed** for the same walk and date. The water resumes and the tiger visits. Reaching a positive configured numeric target also brings the tiger.
+2. Open **Capture**, choose **Evening walk**, select **Confirmed missed** and save. The wolf appears and the river continues to flow.
+3. Save **Completed** for the same walk and date. The tiger visits. Reaching a positive configured numeric target also brings the tiger.
 4. Save a reflection to see the crane. A confirmed miss takes precedence over a reflection. Refreshing the public demo clears demo edits.
 
 ## Next design checks

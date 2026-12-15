@@ -139,11 +139,23 @@ function sphere(id) {
         Math.floor(128 + (Math.atan2(a, z) * 256) / tau);
       pixels.data[4 * i + 3] = 255;
     }
-  let last = -1;
+  let last = -1,
+    previous = NaN;
   /** @param {number} time */
-  return (time) => {
+  return (time, phase = 0) => {
     const shift = (Math.floor(time * (id === 8 ? 1.5 : 6 + id * 0.7)) + id * 29) & 255;
-    if (shift !== last) {
+    if (shift !== last || phase !== previous) {
+      if (id === 8 && phase !== previous) {
+        for (let i = 0; i < light.length; i++) {
+          if (!light[i]) continue;
+          const x = (2 * ((i % size) + 0.5)) / size - 1,
+            y = (2 * (Math.floor(i / size) + 0.5)) / size - 1;
+          const dot =
+            x * Math.sin(phase) - Math.sqrt(Math.max(0, 1 - x * x - y * y)) * Math.cos(phase);
+          light[i] = 0.09 + Math.pow(Math.max(0, dot), 0.42);
+        }
+      }
+      previous = phase;
       last = shift;
       for (let i = 0; i < uv.length; i++) {
         const l = light[i];
@@ -159,10 +171,10 @@ function sphere(id) {
 /** @type {Array<ReturnType<typeof sphere>>} */
 const bodies = [];
 /** @param {Brush} c @param {number} id @param {number} x @param {number} y @param {number} r @param {number} t */
-function planet(c, id, x, y, r, t) {
+function planet(c, id, x, y, r, t, phase = 0) {
   const render = (bodies[id] ??= sphere(id));
   if (!render) return;
-  const disc = render(t);
+  const disc = render(t, phase);
   c.save();
   c.translate(x, y);
   c.rotate(id === 6 ? -1.35 : id === 5 ? -0.38 : -0.19);
@@ -283,8 +295,8 @@ function galaxy() {
   }
   return band;
 }
-/** @param {Brush} c @param {number} w @param {number} h @param {number} t @param {string} route @param {boolean} night */
-export function heavens(c, w, h, t, route, night) {
+/** @param {Brush} c @param {number} w @param {number} h @param {number} t @param {string} route @param {ReturnType<typeof import('../widgets/living-horizon/index.mjs').horizonClock>} clock */
+export function heavens(c, w, h, t, route, clock) {
   if (route === 'settings') return;
   const desk = route === 'life',
     journal = route === 'journal',
@@ -292,23 +304,22 @@ export function heavens(c, w, h, t, route, night) {
   const top = w < 701 ? 62 : 76;
   const height = today || journal ? Math.min(h * 0.41, w < 600 ? 215 : 500) : h * 0.68;
   c.save();
-  if (night) {
-    c.globalAlpha = journal ? 0.24 : today ? 0.46 : 0.92;
+  if (clock.daylight < 1) {
+    c.globalAlpha = (1 - clock.daylight) * (journal ? 0.24 : today ? 0.46 : 0.92);
     c.drawImage(galaxy(), 0, top, w, Math.max(height * 1.22, 250));
     c.globalAlpha = 1;
   }
   if (desk) solarSystem(c, w, h, t);
   else {
-    const u = t * 0.058;
-    const mx = journal
-      ? w * (0.87 + 0.078 * Math.sin(u))
-      : today
-        ? w * (0.45 + 0.084 * Math.sin(u))
-        : w * (0.79 + 0.11 * Math.sin(u));
-    const my = top + height * (0.176 + 0.065 * Math.cos(u)) + (today && w < 600 ? 91 : 0);
-    const r = (w < 600 ? 13 : Math.min(35, w * 0.022)) * (1 + 0.15 * Math.cos(u));
-    glow(c, mx, my, r * 2.2, '#afc8ff52');
-    planet(c, 8, mx, my, r, t);
+    if (clock.moon.elevation > 0) {
+      const mx = w * (0.5 + 0.37 * clock.moon.west);
+      const my = top + height * (0.68 - 0.51 * Math.sin((clock.moon.elevation * Math.PI) / 180));
+      const r = w < 600 ? 13 : Math.min(32, w * 0.02);
+      c.globalAlpha = Math.min(1, clock.moon.elevation / 7) * (1 - clock.daylight * 0.5);
+      glow(c, mx, my, r * 2.4, '#afc8ff52');
+      planet(c, 8, mx, my, r, t, clock.elongation);
+      c.globalAlpha = 1;
+    }
     for (let i = 0; i < 3; i++) {
       const angle = i * 2.1 + t * 0.019;
       planet(

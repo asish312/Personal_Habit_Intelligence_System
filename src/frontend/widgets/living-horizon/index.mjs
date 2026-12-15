@@ -1,20 +1,47 @@
-/** The pilot's artistic day/night clock, not an astronomical ephemeris. @param {Date} now */
-export function horizonClock(now) {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  }).formatToParts(now);
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0);
-  const minute = Number(parts.find((p) => p.type === 'minute')?.value || 0);
-  const hours = hour + minute / 60;
-  const phase =
-    hours < 5 || hours >= 19 ? 'night' : hours < 7 ? 'dawn' : hours < 17 ? 'day' : 'dusk';
+const rad = Math.PI / 180;
+/** Low precision solar and lunar elements around J2000. Local civil time is
+ * only used for the display and the fallback meridian. Never pass a record date.
+ * @param {Date} now @param {{latitude:number,longitude:number} | null} [location] */
+export function horizonClock(now, location = null) {
+  const days = now.getTime() / 86400000 - 10957.5;
+  const lat = (location?.latitude ?? 0) * rad;
+  const lon = location?.longitude ?? -now.getTimezoneOffset() / 4;
+  const sidereal = (280.46061837 + 360.98564736629 * days + lon) * rad;
+  const tilt = (23.4393 - 0.000000356 * days) * rad;
+  /** @param {number} lambda @param {number} beta */
+  function position(lambda, beta) {
+    const x = Math.cos(beta) * Math.cos(lambda);
+    const y = Math.cos(beta) * Math.sin(lambda) * Math.cos(tilt) - Math.sin(beta) * Math.sin(tilt);
+    const z = Math.cos(beta) * Math.sin(lambda) * Math.sin(tilt) + Math.sin(beta) * Math.cos(tilt);
+    const angle = sidereal - Math.atan2(y, x);
+    const elevation =
+      Math.asin(Math.sin(lat) * z + Math.cos(lat) * Math.hypot(x, y) * Math.cos(angle)) / rad;
+    return { elevation, west: Math.sin(angle) };
+  }
+  const anomaly = (357.529 + 0.98560028 * days) * rad;
+  const sunLon =
+    (280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * rad;
+  const sun = position(sunLon, 0);
+  const moonLon =
+    (218.316 + 13.176396 * days + 6.289 * Math.sin((134.963 + 13.064993 * days) * rad)) * rad;
+  const moonLat = 5.128 * rad * Math.sin((93.272 + 13.22935 * days) * rad);
+  const moon = position(moonLon, moonLat);
+  const elongation = moonLon - sunLon;
+  const daylight = Math.min(1, Math.max(0, (sun.elevation + 10) / 32));
   return {
-    hours,
-    phase,
-    label: String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0') + ' IST'
+    phase:
+      sun.elevation < -9 ? 'night' : sun.elevation > 7 ? 'day' : sun.west > 0 ? 'dusk' : 'dawn',
+    daylight: daylight * daylight * (3 - 2 * daylight),
+    sun,
+    moon,
+    elongation,
+    illumination: (1 - Math.cos(elongation) * Math.cos(moonLat)) / 2,
+    illustrative: !location,
+    label: new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).format(now)
   };
 }
 

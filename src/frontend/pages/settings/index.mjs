@@ -14,7 +14,7 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
     for (const [id, label, hint] of [
       ['appearance', 'Appearance', 'Theme and motion'],
       ['life', 'Life & intelligence', 'Next action and optional companion'],
-      ['data', 'Data & trust', 'Connection status and draft review']
+      ['data', 'Data & Gemini', 'Connection status and draft review']
     ]) {
       const row = button('', () => select(id), 'settings-category');
       const text = el('span');
@@ -35,10 +35,54 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
     change({ motion: !prefs.motion })
   );
   motion.setAttribute('aria-pressed', String(prefs.motion));
-  const theme = button('Theme: ' + prefs.theme, () =>
-    change({ theme: prefs.theme === 'obsidian' ? 'moonstone' : 'obsidian' })
+  const theme = el('select');
+  for (const name of ['auto', 'obsidian', 'moonstone']) {
+    const option = el('option', name[0].toUpperCase() + name.slice(1));
+    option.value = name;
+    theme.append(option);
+  }
+  theme.value = prefs.theme;
+  theme.onchange = () => {
+    const value = theme.value;
+    if (value === 'auto' || value === 'moonstone' || value === 'obsidian') change({ theme: value });
+  };
+  const location = el('form'),
+    lat = el('input'),
+    lon = el('input');
+  for (const [box, max] of /** @type {const} */ ([
+    [lat, 90],
+    [lon, 180]
+  ])) {
+    box.type = 'number';
+    box.min = String(-max);
+    box.max = String(max);
+    box.step = '1';
+    box.required = true;
+  }
+  if (prefs.location) {
+    lat.value = String(prefs.location.latitude);
+    lon.value = String(prefs.location.longitude);
+  }
+  const save = el('button', 'Use coordinates', 'primary');
+  save.type = 'submit';
+  location.onsubmit = (event) => {
+    event.preventDefault();
+    change({ location: { latitude: lat.valueAsNumber, longitude: lon.valueAsNumber } });
+  };
+  location.append(
+    el('h3', 'Sky clock'),
+    el(
+      'p',
+      'The clock follows this device. The sky is illustrative. For approximate sunlight and Moon phases near you, enter whole degrees. Coordinates stay on this device.',
+      'sub'
+    ),
+    field('Latitude (south is negative)', lat),
+    field('Longitude (west is negative)', lon),
+    save
   );
-  appearance.append(theme, motion);
+  if (prefs.location)
+    location.append(button('Clear coordinates', () => change({ location: null })));
+  appearance.append(field('Theme', theme), motion, location);
   life.append(
     el('h2', 'Life & companion'),
     el('p', 'Choose whether the next step should focus on commitments or observations.', 'sub')

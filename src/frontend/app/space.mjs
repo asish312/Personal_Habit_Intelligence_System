@@ -62,6 +62,13 @@ export function space() {
     data = groveState(s);
     if (ctx) refresh();
   }
+  /** @type {ReturnType<typeof import('../widgets/living-horizon/index.mjs').horizonClock>} */
+  let clock;
+  /** @param {typeof clock} value */
+  update.setSky = (value) => {
+    clock = value;
+    if (ctx) refresh();
+  };
   if (!ctx) return update;
   const stars = Array.from({ length: 1450 }, () => [
     Math.random() - 0.5,
@@ -132,20 +139,13 @@ export function space() {
     const scene = document.documentElement.dataset.world;
     const timeSec = still ? 0 : time / 1000;
     if (data) {
-      if (route === 'journal') canopy.paint(timeSec, data, true);
+      if (route === 'journal') canopy.paint(timeSec, data);
       if (route === 'today' && scroll < 1) {
-        if (scene === 'Canopy') canopy.paint(timeSec, data, false);
-        if (scene === 'Horizon') horizon.paint(timeSec, data, false);
+        if (scene === 'Canopy') canopy.paint(timeSec, data);
+        if (scene === 'Horizon') horizon.paint(timeSec, data);
       }
     }
-    heavens(
-      ctx,
-      w,
-      h,
-      timeSec,
-      route || 'today',
-      night || document.documentElement.dataset.phase === 'night'
-    );
+    heavens(ctx, w, h, timeSec, route || 'today', clock);
     // A reversible flight through inclined dust rings. The page supplies the
     // camera position, so travelling back reaches the same particles and hue.
     const passage =
@@ -161,16 +161,16 @@ export function space() {
         ctx.fillStyle = 'hsl(' + (196 + flight * 135) + ' 86% 80%)';
         for (let i = 0; i < (w < 700 ? 440 : 1100); i++) {
           const [a, b, c, d] = stars[i];
-          const z = (c + flight * 1.6) % 1;
+          const z = (c + flight * 1.6 + timeSec * 0.047) % 1;
           const scale = (0.27 + d * 0.025 + b * 0.015) / (1.35 - z);
-          const angle = a * 6.283 + z * 2 + flight;
+          const angle = a * 6.283 + z * 2 + flight + timeSec * 0.049;
           const tilt = 0.3 + z * 1.8;
           const u = Math.cos(angle) * scale * size;
           const v = Math.sin(angle) * scale * size * 0.67;
           const px = w / 2 + u * Math.cos(tilt) - v * Math.sin(tilt);
           const py = h / 2 + u * Math.sin(tilt) + v * Math.cos(tilt);
-          const r = 0.35 + 1.55 * z * d;
-          ctx.globalAlpha = fade * Math.sin(z * Math.PI) * (0.08 + 0.72 * d * d);
+          const r = 0.67 + 2.1 * z * d;
+          ctx.globalAlpha = fade * Math.sin(z * Math.PI) * (0.2 + 0.8 * d * d);
           ctx.fillRect(px, py, r, r);
         }
         ctx.globalAlpha = 1;

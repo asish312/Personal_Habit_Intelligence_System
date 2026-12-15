@@ -36,10 +36,17 @@ assert.ok(searchRank('read', 'Reading') > searchRank('read', 'Books', 'read'));
 assert.equal(searchRank('unmatched', 'Reading'), 0);
 console.log('Presentation date, missing-vs-zero, coverage and ranked search checks passed');
 
-assert.equal(horizonClock(new Date('2026-12-14T00:30:00Z')).phase, 'dawn');
-assert.equal(horizonClock(new Date('2026-12-14T06:30:00Z')).phase, 'day');
-assert.equal(horizonClock(new Date('2026-12-14T12:30:00Z')).phase, 'dusk');
-assert.equal(horizonClock(new Date('2026-12-14T18:30:00Z')).label, '00:00 IST');
+const sky = (date, latitude = 0, longitude = 0) =>
+  horizonClock(new Date(date), { latitude, longitude });
+assert.equal(sky('2026-03-20T06:00:00Z').phase, 'dawn');
+assert.equal(sky('2026-03-20T18:00:00Z').phase, 'dusk');
+assert.equal(sky('2026-03-20T12:00:00Z').phase, 'day');
+assert.equal(sky('2026-03-20T12:00:00Z', 0, 180).phase, 'night');
+assert.equal(sky('2026-06-21T00:00:00Z', 78).phase, 'day');
+assert.equal(sky('2026-12-21T12:00:00Z', 78).phase, 'night');
+assert.ok(sky('2024-04-08T18:00:00Z').illumination < 0.01);
+assert.ok(sky('2024-03-25T07:00:00Z').illumination > 0.99);
+assert.equal(horizonClock(new Date(2026, 2, 20, 9, 7)).label, '09:07');
 
 assert.deepEqual(worldEvidence(null), []);
 assert.deepEqual(

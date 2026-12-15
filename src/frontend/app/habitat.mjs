@@ -176,14 +176,14 @@ export function habitat(layer) {
     canvas.height = h;
   }
 
-  /** @param {number} time @param {Grove} state @param {boolean} journal */
-  function paint(time, state, journal) {
+  /** @param {number} time @param {Grove} state */
+  function paint(time, state) {
     if (!c || !w || !h) return;
     const isTree = layer.classList.contains('canopy-art');
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     c.setTransform(scale, 0, 0, scale, x, y);
-    currents(c, journal && state.paused ? 0 : time, isTree);
+    currents(c, time, isTree);
     if (isTree) tree(c, time, state);
     else gasGiant(c, time);
   }

@@ -17,9 +17,13 @@ The plus opens Capture. Search or Ctrl/Cmd + K finds activities, pages, commitme
 
 When available, AI drafting is a separate action. Typing in Search or Capture makes no provider request. Review the text before requesting suggestions, then choose which records to approve.
 
+## Sky and time
+
+Appearance defaults to Auto, which uses the device appearance preference and solar elevation. Obsidian and Moonstone are manual choices. The clock uses device time even while viewing older records. The optional whole-degree latitude and longitude stay in browser preferences. Without them the scene uses an illustrative equatorial observer and the current time-zone offset. Solar elevation, lunar altitude and illumination use approximate orbital elements. The projected scene is artistic. Missing observations and confirmed misses never stop the river.
+
 ## Rendering and limits
 
-The two original WebP landscapes are embedded in both HTML builds. Stars, light paths, particles and water glints are drawn in the browser. The domain lights, Journal branches, guardian and river state respond to accepted records. The sky and planetary motion are illustrative. Life Desk compresses distances, sizes and orbital periods for readability. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
+The two original WebP landscapes are embedded in both HTML builds. Stars, light paths, particles and water glints are drawn in the browser. The domain lights, Journal branches and guardian respond to accepted records. The sky and planetary motion are illustrative. Life Desk compresses distances, sizes and orbital periods for readability. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
 
 The renderer honors reduced motion, limits particle counts on small screens and suspends animation in hidden tabs. No data calls occur per animation frame. The weekly view reads history on demand. The private app uses the same Sheets contract and deployment process.
 

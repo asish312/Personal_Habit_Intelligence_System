@@ -4160,8 +4160,7 @@ function groveState(snapshot) {
     prompt = 'Which moment would you like to keep?';
   if (missed) {
     guardian = 'Wolf';
-    message =
-      'The wolf visits when you mark an activity missed. The current returns when there are no confirmed misses on the selected day.';
+    message = 'The wolf visits after a confirmed miss. The river keeps flowing.';
     prompt = 'What would make ' + missed.name + ' easier next time?';
   } else if (reflected) {
     guardian = 'Crane';
@@ -4174,7 +4173,7 @@ function groveState(snapshot) {
       : 'The tiger appears when an observation reaches its configured target.';
     prompt = 'What did you notice about ' + (completed || met)?.name + ' today?';
   }
-  return { guardian, paused: missed?.name || '', message, prompt, branches: domains.size };
+  return { guardian, missed: missed?.name || '', message, prompt, branches: domains.size };
 }
 
 return Object.freeze({createDayStore,evidence,groveState});
@@ -4638,12 +4637,21 @@ function createDialog() {
 return Object.freeze({createDialog});
 });
 define("src/frontend/shared/preferences/index.mjs",function(load){
-/** @typedef {{theme:'obsidian'|'moonstone',motion:boolean,companion:boolean,compactNav:boolean,priority:'balanced'|'commitments'|'rhythm'|'off'}} Preferences */
+/** @typedef {{location:{latitude:number,longitude:number}|null,theme:'auto'|'obsidian'|'moonstone',motion:boolean,companion:boolean,compactNav:boolean,priority:'balanced'|'commitments'|'rhythm'|'off'}} Preferences */
 /** @param {unknown} raw @returns {Preferences} */
 function normalizePreferences(raw) {
   const p = raw && typeof raw === 'object' ? /** @type {Record<string,unknown>} */ (raw) : {};
+  const location = /** @type {Record<string,unknown>|undefined} */ (p.location);
+  const { latitude, longitude } = location || {};
   return {
-    theme: p.theme === 'moonstone' ? 'moonstone' : 'obsidian',
+    location:
+      typeof latitude === 'number' &&
+      Math.abs(latitude) <= 90 &&
+      typeof longitude === 'number' &&
+      Math.abs(longitude) <= 180
+        ? { latitude: Math.round(latitude), longitude: Math.round(longitude) }
+        : null,
+    theme: p.theme === 'moonstone' || p.theme === 'obsidian' ? p.theme : 'auto',
     motion: p.motion !== false,
     companion: p.companion === true,
     compactNav: p.compactNav !== false,
@@ -5009,11 +5017,23 @@ function sphere(id) {
         Math.floor(128 + (Math.atan2(a, z) * 256) / tau);
       pixels.data[4 * i + 3] = 255;
     }
-  let last = -1;
+  let last = -1,
+    previous = NaN;
   /** @param {number} time */
-  return (time) => {
+  return (time, phase = 0) => {
     const shift = (Math.floor(time * (id === 8 ? 1.5 : 6 + id * 0.7)) + id * 29) & 255;
-    if (shift !== last) {
+    if (shift !== last || phase !== previous) {
+      if (id === 8 && phase !== previous) {
+        for (let i = 0; i < light.length; i++) {
+          if (!light[i]) continue;
+          const x = (2 * ((i % size) + 0.5)) / size - 1,
+            y = (2 * (Math.floor(i / size) + 0.5)) / size - 1;
+          const dot =
+            x * Math.sin(phase) - Math.sqrt(Math.max(0, 1 - x * x - y * y)) * Math.cos(phase);
+          light[i] = 0.09 + Math.pow(Math.max(0, dot), 0.42);
+        }
+      }
+      previous = phase;
       last = shift;
       for (let i = 0; i < uv.length; i++) {
         const l = light[i];
@@ -5029,10 +5049,10 @@ function sphere(id) {
 /** @type {Array<ReturnType<typeof sphere>>} */
 const bodies = [];
 /** @param {Brush} c @param {number} id @param {number} x @param {number} y @param {number} r @param {number} t */
-function planet(c, id, x, y, r, t) {
+function planet(c, id, x, y, r, t, phase = 0) {
   const render = (bodies[id] ??= sphere(id));
   if (!render) return;
-  const disc = render(t);
+  const disc = render(t, phase);
   c.save();
   c.translate(x, y);
   c.rotate(id === 6 ? -1.35 : id === 5 ? -0.38 : -0.19);
@@ -5153,8 +5173,8 @@ function galaxy() {
   }
   return band;
 }
-/** @param {Brush} c @param {number} w @param {number} h @param {number} t @param {string} route @param {boolean} night */
-function heavens(c, w, h, t, route, night) {
+/** @param {Brush} c @param {number} w @param {number} h @param {number} t @param {string} route @param {ReturnType<typeof import('../widgets/living-horizon/index.mjs').horizonClock>} clock */
+function heavens(c, w, h, t, route, clock) {
   if (route === 'settings') return;
   const desk = route === 'life',
     journal = route === 'journal',
@@ -5162,23 +5182,22 @@ function heavens(c, w, h, t, route, night) {
   const top = w < 701 ? 62 : 76;
   const height = today || journal ? Math.min(h * 0.41, w < 600 ? 215 : 500) : h * 0.68;
   c.save();
-  if (night) {
-    c.globalAlpha = journal ? 0.24 : today ? 0.46 : 0.92;
+  if (clock.daylight < 1) {
+    c.globalAlpha = (1 - clock.daylight) * (journal ? 0.24 : today ? 0.46 : 0.92);
     c.drawImage(galaxy(), 0, top, w, Math.max(height * 1.22, 250));
     c.globalAlpha = 1;
   }
   if (desk) solarSystem(c, w, h, t);
   else {
-    const u = t * 0.058;
-    const mx = journal
-      ? w * (0.87 + 0.078 * Math.sin(u))
-      : today
-        ? w * (0.45 + 0.084 * Math.sin(u))
-        : w * (0.79 + 0.11 * Math.sin(u));
-    const my = top + height * (0.176 + 0.065 * Math.cos(u)) + (today && w < 600 ? 91 : 0);
-    const r = (w < 600 ? 13 : Math.min(35, w * 0.022)) * (1 + 0.15 * Math.cos(u));
-    glow(c, mx, my, r * 2.2, '#afc8ff52');
-    planet(c, 8, mx, my, r, t);
+    if (clock.moon.elevation > 0) {
+      const mx = w * (0.5 + 0.37 * clock.moon.west);
+      const my = top + height * (0.68 - 0.51 * Math.sin((clock.moon.elevation * Math.PI) / 180));
+      const r = w < 600 ? 13 : Math.min(32, w * 0.02);
+      c.globalAlpha = Math.min(1, clock.moon.elevation / 7) * (1 - clock.daylight * 0.5);
+      glow(c, mx, my, r * 2.4, '#afc8ff52');
+      planet(c, 8, mx, my, r, t, clock.elongation);
+      c.globalAlpha = 1;
+    }
     for (let i = 0; i < 3; i++) {
       const angle = i * 2.1 + t * 0.019;
       planet(
@@ -5422,14 +5441,14 @@ function habitat(layer) {
     canvas.height = h;
   }
 
-  /** @param {number} time @param {Grove} state @param {boolean} journal */
-  function paint(time, state, journal) {
+  /** @param {number} time @param {Grove} state */
+  function paint(time, state) {
     if (!c || !w || !h) return;
     const isTree = layer.classList.contains('canopy-art');
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     c.setTransform(scale, 0, 0, scale, x, y);
-    currents(c, journal && state.paused ? 0 : time, isTree);
+    currents(c, time, isTree);
     if (isTree) tree(c, time, state);
     else gasGiant(c, time);
   }
@@ -5502,13 +5521,32 @@ function mount(transport, launchView = async () => '') {
   identity.append(mode);
   brand.append(emblem, identity);
   const clock = el('span', '', 'local-time');
+  const lightUI = matchMedia('(prefers-color-scheme: light)');
   function tick() {
-    const now = horizonClock(new Date());
+    const now = horizonClock(new Date(), prefs.location);
+    const root = document.documentElement;
+    root.dataset.theme =
+      prefs.theme === 'auto'
+        ? lightUI.matches && now.daylight > 0.5
+          ? 'moonstone'
+          : 'obsidian'
+        : prefs.theme;
+    root.style.setProperty('--daylight', String(now.daylight));
+    updateWorld.setSky(now);
+    clock.title =
+      (now.illustrative ? 'Illustrative sky' : 'Approximate sky') +
+      ' · Moon ' +
+      Math.round(now.illumination * 100) +
+      '% illuminated';
     clock.textContent = now.label;
     document.documentElement.dataset.phase = now.phase;
   }
   tick();
   window.setInterval(tick, 30000);
+  lightUI.addEventListener('change', tick);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tick();
+  });
   /** @param {HTMLButtonElement} node @param {string} name @param {string} icon */
   function iconButton(node, name, icon) {
     node.replaceChildren(glyph(icon));
@@ -5801,7 +5839,7 @@ function mount(transport, launchView = async () => '') {
     const state = store.get(),
       s = state.snapshot,
       ready = state.phase === 'ready' && !mutating;
-    document.documentElement.dataset.theme = prefs.theme;
+    tick();
     document.documentElement.dataset.motion = String(prefs.motion);
     document.documentElement.dataset.route = route;
     document.documentElement.dataset.compactNav = String(prefs.compactNav);
@@ -6075,6 +6113,13 @@ function space() {
     data = groveState(s);
     if (ctx) refresh();
   }
+  /** @type {ReturnType<typeof import('../widgets/living-horizon/index.mjs').horizonClock>} */
+  let clock;
+  /** @param {typeof clock} value */
+  update.setSky = (value) => {
+    clock = value;
+    if (ctx) refresh();
+  };
   if (!ctx) return update;
   const stars = Array.from({ length: 1450 }, () => [
     Math.random() - 0.5,
@@ -6145,20 +6190,13 @@ function space() {
     const scene = document.documentElement.dataset.world;
     const timeSec = still ? 0 : time / 1000;
     if (data) {
-      if (route === 'journal') canopy.paint(timeSec, data, true);
+      if (route === 'journal') canopy.paint(timeSec, data);
       if (route === 'today' && scroll < 1) {
-        if (scene === 'Canopy') canopy.paint(timeSec, data, false);
-        if (scene === 'Horizon') horizon.paint(timeSec, data, false);
+        if (scene === 'Canopy') canopy.paint(timeSec, data);
+        if (scene === 'Horizon') horizon.paint(timeSec, data);
       }
     }
-    heavens(
-      ctx,
-      w,
-      h,
-      timeSec,
-      route || 'today',
-      night || document.documentElement.dataset.phase === 'night'
-    );
+    heavens(ctx, w, h, timeSec, route || 'today', clock);
     // A reversible flight through inclined dust rings. The page supplies the
     // camera position, so travelling back reaches the same particles and hue.
     const passage =
@@ -6174,16 +6212,16 @@ function space() {
         ctx.fillStyle = 'hsl(' + (196 + flight * 135) + ' 86% 80%)';
         for (let i = 0; i < (w < 700 ? 440 : 1100); i++) {
           const [a, b, c, d] = stars[i];
-          const z = (c + flight * 1.6) % 1;
+          const z = (c + flight * 1.6 + timeSec * 0.047) % 1;
           const scale = (0.27 + d * 0.025 + b * 0.015) / (1.35 - z);
-          const angle = a * 6.283 + z * 2 + flight;
+          const angle = a * 6.283 + z * 2 + flight + timeSec * 0.049;
           const tilt = 0.3 + z * 1.8;
           const u = Math.cos(angle) * scale * size;
           const v = Math.sin(angle) * scale * size * 0.67;
           const px = w / 2 + u * Math.cos(tilt) - v * Math.sin(tilt);
           const py = h / 2 + u * Math.sin(tilt) + v * Math.cos(tilt);
-          const r = 0.35 + 1.55 * z * d;
-          ctx.globalAlpha = fade * Math.sin(z * Math.PI) * (0.08 + 0.72 * d * d);
+          const r = 0.67 + 2.1 * z * d;
+          ctx.globalAlpha = fade * Math.sin(z * Math.PI) * (0.2 + 0.8 * d * d);
           ctx.fillRect(px, py, r, r);
         }
         ctx.globalAlpha = 1;
@@ -6317,8 +6355,7 @@ function journalPage(snapshot, capture, client, ask) {
       el('small', 'Review your text before sending. Only approved records light the tree.')
     );
   header.append(guide);
-  if (grove.paused)
-    header.append(el('p', 'River paused · ' + grove.paused + ' was marked missed.', 'sub'));
+  if (grove.missed) header.append(el('p', grove.missed + ' was marked missed.', 'sub'));
   page.append(header);
   const activities = snapshot.activities.filter((a) => a.type === 'TEXT');
   for (const a of activities) {
@@ -6818,7 +6855,7 @@ function settingsPage(snapshot, prefs, change, reconcile, gemini, selected, sele
     for (const [id, label, hint] of [
       ['appearance', 'Appearance', 'Theme and motion'],
       ['life', 'Life & intelligence', 'Next action and optional companion'],
-      ['data', 'Data & trust', 'Connection status and draft review']
+      ['data', 'Data & Gemini', 'Connection status and draft review']
     ]) {
       const row = button('', () => select(id), 'settings-category');
       const text = el('span');
@@ -6839,10 +6876,54 @@ function settingsPage(snapshot, prefs, change, reconcile, gemini, selected, sele
     change({ motion: !prefs.motion })
   );
   motion.setAttribute('aria-pressed', String(prefs.motion));
-  const theme = button('Theme: ' + prefs.theme, () =>
-    change({ theme: prefs.theme === 'obsidian' ? 'moonstone' : 'obsidian' })
+  const theme = el('select');
+  for (const name of ['auto', 'obsidian', 'moonstone']) {
+    const option = el('option', name[0].toUpperCase() + name.slice(1));
+    option.value = name;
+    theme.append(option);
+  }
+  theme.value = prefs.theme;
+  theme.onchange = () => {
+    const value = theme.value;
+    if (value === 'auto' || value === 'moonstone' || value === 'obsidian') change({ theme: value });
+  };
+  const location = el('form'),
+    lat = el('input'),
+    lon = el('input');
+  for (const [box, max] of /** @type {const} */ ([
+    [lat, 90],
+    [lon, 180]
+  ])) {
+    box.type = 'number';
+    box.min = String(-max);
+    box.max = String(max);
+    box.step = '1';
+    box.required = true;
+  }
+  if (prefs.location) {
+    lat.value = String(prefs.location.latitude);
+    lon.value = String(prefs.location.longitude);
+  }
+  const save = el('button', 'Use coordinates', 'primary');
+  save.type = 'submit';
+  location.onsubmit = (event) => {
+    event.preventDefault();
+    change({ location: { latitude: lat.valueAsNumber, longitude: lon.valueAsNumber } });
+  };
+  location.append(
+    el('h3', 'Sky clock'),
+    el(
+      'p',
+      'The clock follows this device. The sky is illustrative. For approximate sunlight and Moon phases near you, enter whole degrees. Coordinates stay on this device.',
+      'sub'
+    ),
+    field('Latitude (south is negative)', lat),
+    field('Longitude (west is negative)', lon),
+    save
   );
-  appearance.append(theme, motion);
+  if (prefs.location)
+    location.append(button('Clear coordinates', () => change({ location: null })));
+  appearance.append(field('Theme', theme), motion, location);
   life.append(
     el('h2', 'Life & companion'),
     el('p', 'Choose whether the next step should focus on commitments or observations.', 'sub')
@@ -8265,23 +8346,50 @@ function orbitField(canvas, moments, selection) {
 return Object.freeze({domainHue,domainMoments,historyMoments,momentIndex,validWorld,dailyJourney,historicalJourney});
 });
 define("src/frontend/widgets/living-horizon/index.mjs",function(load){
-/** The pilot's artistic day/night clock, not an astronomical ephemeris. @param {Date} now */
-function horizonClock(now) {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  }).formatToParts(now);
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0);
-  const minute = Number(parts.find((p) => p.type === 'minute')?.value || 0);
-  const hours = hour + minute / 60;
-  const phase =
-    hours < 5 || hours >= 19 ? 'night' : hours < 7 ? 'dawn' : hours < 17 ? 'day' : 'dusk';
+const rad = Math.PI / 180;
+/** Low precision solar and lunar elements around J2000. Local civil time is
+ * only used for the display and the fallback meridian. Never pass a record date.
+ * @param {Date} now @param {{latitude:number,longitude:number} | null} [location] */
+function horizonClock(now, location = null) {
+  const days = now.getTime() / 86400000 - 10957.5;
+  const lat = (location?.latitude ?? 0) * rad;
+  const lon = location?.longitude ?? -now.getTimezoneOffset() / 4;
+  const sidereal = (280.46061837 + 360.98564736629 * days + lon) * rad;
+  const tilt = (23.4393 - 0.000000356 * days) * rad;
+  /** @param {number} lambda @param {number} beta */
+  function position(lambda, beta) {
+    const x = Math.cos(beta) * Math.cos(lambda);
+    const y = Math.cos(beta) * Math.sin(lambda) * Math.cos(tilt) - Math.sin(beta) * Math.sin(tilt);
+    const z = Math.cos(beta) * Math.sin(lambda) * Math.sin(tilt) + Math.sin(beta) * Math.cos(tilt);
+    const angle = sidereal - Math.atan2(y, x);
+    const elevation =
+      Math.asin(Math.sin(lat) * z + Math.cos(lat) * Math.hypot(x, y) * Math.cos(angle)) / rad;
+    return { elevation, west: Math.sin(angle) };
+  }
+  const anomaly = (357.529 + 0.98560028 * days) * rad;
+  const sunLon =
+    (280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * rad;
+  const sun = position(sunLon, 0);
+  const moonLon =
+    (218.316 + 13.176396 * days + 6.289 * Math.sin((134.963 + 13.064993 * days) * rad)) * rad;
+  const moonLat = 5.128 * rad * Math.sin((93.272 + 13.22935 * days) * rad);
+  const moon = position(moonLon, moonLat);
+  const elongation = moonLon - sunLon;
+  const daylight = Math.min(1, Math.max(0, (sun.elevation + 10) / 32));
   return {
-    hours,
-    phase,
-    label: String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0') + ' IST'
+    phase:
+      sun.elevation < -9 ? 'night' : sun.elevation > 7 ? 'day' : sun.west > 0 ? 'dusk' : 'dawn',
+    daylight: daylight * daylight * (3 - 2 * daylight),
+    sun,
+    moon,
+    elongation,
+    illumination: (1 - Math.cos(elongation) * Math.cos(moonLat)) / 2,
+    illustrative: !location,
+    label: new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).format(now)
   };
 }
 

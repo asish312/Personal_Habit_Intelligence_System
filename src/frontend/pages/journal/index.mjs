@@ -23,8 +23,7 @@ export function journalPage(snapshot, capture, client, ask) {
       el('small', 'Review your text before sending. Only approved records light the tree.')
     );
   header.append(guide);
-  if (grove.paused)
-    header.append(el('p', 'River paused · ' + grove.paused + ' was marked missed.', 'sub'));
+  if (grove.missed) header.append(el('p', grove.missed + ' was marked missed.', 'sub'));
   page.append(header);
   const activities = snapshot.activities.filter((a) => a.type === 'TEXT');
   for (const a of activities) {

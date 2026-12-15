@@ -107,8 +107,7 @@ export function groveState(snapshot) {
     prompt = 'Which moment would you like to keep?';
   if (missed) {
     guardian = 'Wolf';
-    message =
-      'The wolf visits when you mark an activity missed. The current returns when there are no confirmed misses on the selected day.';
+    message = 'The wolf visits after a confirmed miss. The river keeps flowing.';
     prompt = 'What would make ' + missed.name + ' easier next time?';
   } else if (reflected) {
     guardian = 'Crane';
@@ -121,5 +120,5 @@ export function groveState(snapshot) {
       : 'The tiger appears when an observation reaches its configured target.';
     prompt = 'What did you notice about ' + (completed || met)?.name + ' today?';
   }
-  return { guardian, paused: missed?.name || '', message, prompt, branches: domains.size };
+  return { guardian, missed: missed?.name || '', message, prompt, branches: domains.size };
 }

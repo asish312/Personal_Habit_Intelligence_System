@@ -61,13 +61,32 @@ export function mount(transport, launchView = async () => '') {
   identity.append(mode);
   brand.append(emblem, identity);
   const clock = el('span', '', 'local-time');
+  const lightUI = matchMedia('(prefers-color-scheme: light)');
   function tick() {
-    const now = horizonClock(new Date());
+    const now = horizonClock(new Date(), prefs.location);
+    const root = document.documentElement;
+    root.dataset.theme =
+      prefs.theme === 'auto'
+        ? lightUI.matches && now.daylight > 0.5
+          ? 'moonstone'
+          : 'obsidian'
+        : prefs.theme;
+    root.style.setProperty('--daylight', String(now.daylight));
+    updateWorld.setSky(now);
+    clock.title =
+      (now.illustrative ? 'Illustrative sky' : 'Approximate sky') +
+      ' · Moon ' +
+      Math.round(now.illumination * 100) +
+      '% illuminated';
     clock.textContent = now.label;
     document.documentElement.dataset.phase = now.phase;
   }
   tick();
   window.setInterval(tick, 30000);
+  lightUI.addEventListener('change', tick);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tick();
+  });
   /** @param {HTMLButtonElement} node @param {string} name @param {string} icon */
   function iconButton(node, name, icon) {
     node.replaceChildren(glyph(icon));
@@ -360,7 +379,7 @@ export function mount(transport, launchView = async () => '') {
     const state = store.get(),
       s = state.snapshot,
       ready = state.phase === 'ready' && !mutating;
-    document.documentElement.dataset.theme = prefs.theme;
+    tick();
     document.documentElement.dataset.motion = String(prefs.motion);
     document.documentElement.dataset.route = route;
     document.documentElement.dataset.compactNav = String(prefs.compactNav);

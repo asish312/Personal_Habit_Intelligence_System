@@ -88,15 +88,15 @@ const observe = (activityId, value) =>
     activityId,
     value
   });
-assert.equal((await state()).paused, '');
+assert.equal((await state()).missed, '');
 await observe('READING', 0);
-assert.equal((await state()).paused, '');
+assert.equal((await state()).missed, '');
 await observe('WALK', 'MISSED_CONFIRMED');
 assert.equal((await state()).guardian, 'Wolf');
-assert.equal((await state()).paused, 'Evening walk');
+assert.equal((await state()).missed, 'Evening walk');
 await observe('WALK', 'COMPLETED');
 assert.equal((await state()).guardian, 'Tiger');
-assert.equal((await state()).paused, '');
+assert.equal((await state()).missed, '');
 await observe('REFLECTION', 'A walk under the stars.');
 assert.equal((await state()).guardian, 'Crane');
 assert.equal((await state()).branches, 3);

@@ -181,7 +181,10 @@ try {
         await page.locator('dialog select').selectOption(choice);
         await page.getByRole('button', { name: 'Save observation' }).click();
         await page.locator('.tree-guide summary').filter({ hasText: guardian }).waitFor();
-        assert.equal(await page.getByText(/River paused/).count(), guardian === 'Wolf' ? 1 : 0);
+        assert.equal(
+          await page.getByText(/Evening walk was marked missed/).count(),
+          guardian === 'Wolf' ? 1 : 0
+        );
       }
     }
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
