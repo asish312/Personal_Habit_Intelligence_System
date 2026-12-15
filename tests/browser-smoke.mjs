@@ -135,7 +135,7 @@ try {
           .textContent(),
         'Movement'
       );
-    } else await page.locator('nav').getByRole('button', { name: 'Observatory' }).click();
+    } else await page.locator('nav').getByRole('button', { name: 'Life Patterns' }).click();
     await page.locator('.evidence-map').waitFor();
     const timeline = page.getByLabel('Travel through recorded dates');
     await timeline.fill('0');
@@ -153,7 +153,7 @@ try {
       for (const chunk of shot.toString('base64').match(/.{1,6000}/g) || []) console.log(chunk);
       console.log('VISUAL_END ' + width);
     }
-    assert.equal(await noOverflow(), true, 'Observatory overflow at ' + width);
+    assert.equal(await noOverflow(), true, 'Life Patterns overflow at ' + width);
     await page.getByRole('button', { name: 'Plan one adjustment' }).click();
     await page.locator('dialog').waitFor();
     await page.keyboard.press('Escape');
@@ -166,6 +166,24 @@ try {
     await page.getByRole('heading', { name: 'A quiet space for reflection.' }).waitFor();
     await page.getByRole('button', { name: 'One week earlier' }).click();
     await page.locator('.memory .eyebrow').waitFor();
+    if (width === 390) {
+      await page.locator('.tree-guide summary').click();
+      await page.getByRole('button', { name: 'Describe my day with AI' }).click();
+      assert.equal(await page.locator('dialog textarea').inputValue(), '');
+      await page.keyboard.press('Escape');
+      for (const [choice, guardian] of [
+        ['MISSED_CONFIRMED', 'Wolf'],
+        ['COMPLETED', 'Tiger']
+      ]) {
+        await page.getByRole('button', { name: 'Quick Add' }).click();
+        await page.locator('dialog input[type=search]').fill('Evening walk');
+        await page.locator('dialog .result').first().click();
+        await page.locator('dialog select').selectOption(choice);
+        await page.getByRole('button', { name: 'Save observation' }).click();
+        await page.locator('.tree-guide summary').filter({ hasText: guardian }).waitFor();
+        assert.equal(await page.getByText(/River paused/).count(), guardian === 'Wolf' ? 1 : 0);
+      }
+    }
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     assert.equal(await page.getByRole('button', { name: 'Motion: On' }).count(), 0);
     await page.getByRole('button', { name: /Appearance/ }).click();

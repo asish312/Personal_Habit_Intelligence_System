@@ -42,7 +42,7 @@ export function mount(transport, launchView = async () => '') {
   } catch (_) {}
   const root = document.getElementById('app');
   if (!root) throw Error('Missing app root');
-  space();
+  const updateWorld = space();
   const top = el('header', '', 'top'),
     brand = el('div', '', 'brand'),
     mode = el('small', 'Connecting…'),
@@ -395,6 +395,7 @@ export function mount(transport, launchView = async () => '') {
       main.replaceChildren(panel);
       return;
     }
+    updateWorld(s);
     scope.value = s.day;
     mode.textContent =
       s.mode === 'demo'
@@ -460,7 +461,7 @@ export function mount(transport, launchView = async () => '') {
                 }
               )
             : route === 'journal'
-              ? journalPage(s, capture, client)
+              ? journalPage(s, capture, client, () => openAsk())
               : settingsPage(
                   s,
                   prefs,

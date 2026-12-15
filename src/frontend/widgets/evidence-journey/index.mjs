@@ -39,7 +39,10 @@ export function historyMoments(series, domain) {
     detail:
       point.value === null
         ? 'Not recorded'
-        : formatValue(point.value, series.unit) + ' · ' + point.count + ' records',
+        : formatValue(point.value, series.unit) +
+          ' · ' +
+          point.count +
+          (point.count === 1 ? ' record' : ' records'),
     observed: point.value !== null,
     weight: point.value === null ? 0 : Math.min(1, Math.log2(1 + point.count) / 4),
     hue: domainHue(domain)
@@ -108,12 +111,16 @@ function renderField(canvas, moments, selection, historical) {
     camera += (selection() - camera) * (moving ? 0.085 : 1);
     const focus = !historical || count === 1 ? 0.5 : camera / (count - 1);
     const zoom = historical ? 1.08 + focus * 0.85 : 0.7;
+    // Map both endpoints to the visible edges while zooming around the selected day.
+    const lens = zoom * 0.9;
+    const left = Math.atan(focus * lens),
+      span = left + Math.atan((1 - focus) * lens);
     const cx = width * 0.5;
-    const cy = height * 0.49;
-    ctx.fillStyle = '#070a10';
+    const cy = height * 0.51;
+    ctx.fillStyle = '#020411';
     ctx.fillRect(0, 0, width, height);
     const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.65);
-    glow.addColorStop(0, tint(hue, 0.28, 43));
+    glow.addColorStop(0, tint(hue, 0.34, 43));
     glow.addColorStop(0.48, tint(hue + 40, 0.13, 35));
     glow.addColorStop(1, 'rgba(7,10,16,0)');
     ctx.fillStyle = glow;
@@ -125,13 +132,11 @@ function renderField(canvas, moments, selection, historical) {
       const depth = 1 / (1.15 + Math.abs(u - focus) * 1.6);
       return {
         x:
-          cx +
-          (u - focus) * width * 1.08 * zoom +
-          Math.sin(angle + t) * width * 0.045 +
-          pointerX * depth * 9,
+          width * (0.055 + (0.89 * (left + Math.atan((u - focus) * lens))) / span) +
+          pointerX * depth * 8,
         y:
           cy +
-          Math.sin(angle * 1.25 + t) * height * 0.19 +
+          Math.sin(angle * 1.25 + t) * height * 0.125 +
           v * height * depth * zoom * 0.78 +
           pointerY * depth * 6,
         depth
@@ -148,7 +153,7 @@ function renderField(canvas, moments, selection, historical) {
     for (let band = 0; band < 33; band++) {
       ctx.beginPath();
       for (let step = 0; step <= 56; step++) {
-        const u = step / 56;
+        const u = (step / 56) * 1.4 - 0.2;
         const v = (band - 16) * 0.018 + Math.sin(u * 9 + band * 0.24 + t) * 0.13;
         const p = position(u, v);
         if (step === 0) ctx.moveTo(p.x, p.y);
@@ -330,7 +335,7 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
   next.setAttribute('aria-label', 'Next evidence');
   const controls = el('div', '', 'journey-controls');
   controls.append(prev, input, next);
-  const actionLabel = historical ? 'Open selected date' : 'Open Observatory';
+  const actionLabel = historical ? 'Open selected date' : 'Open Life Patterns';
   const action = button(actionLabel, () => open(selected));
   const footer = el('div', '', 'journey-footer');
   const legend = el('small', 'Filled = recorded · hollow = unknown');
@@ -429,7 +434,7 @@ export function dailyJourney(snapshot, explore, capture, showWeek, journal) {
   if (!moments.length) {
     root.append(
       el('p', 'No life domains configured yet.', 'sub'),
-      button('Open Observatory', explore)
+      button('Open Life Patterns', explore)
     );
     return root;
   }

@@ -1,10 +1,11 @@
+import { groveState } from '../src/frontend/entities/day/index.mjs';
 import assert from 'node:assert/strict';
 import { previewTransport } from '../src/preview/entry.mjs';
 import { createClient } from '../src/frontend/shared/api/index.mjs';
 const client = createClient(previewTransport('2026-12-13'));
 const initial = await client.call('today.get', { day: null });
 assert.equal(initial.mode, 'demo');
-assert.equal(initial.activities.length, 4);
+assert.equal(initial.activities.length, 5);
 const draft = {
   requestId: 'demo-retry-id',
   activityId: 'READING',
@@ -77,3 +78,25 @@ assert.equal(
 );
 assert.equal((await client.call('inbox.gemini.list', {})).drafts.length, 0);
 console.log('20 fictional preview end-to-end contract assertions passed');
+
+const garden = createClient(previewTransport('2026-12-13'));
+const state = async () => groveState(await garden.call('today.get', { day: null }));
+const observe = (activityId, value) =>
+  garden.call('capture.log', {
+    ...draft,
+    requestId: crypto.randomUUID(),
+    activityId,
+    value
+  });
+assert.equal((await state()).paused, '');
+await observe('READING', 0);
+assert.equal((await state()).paused, '');
+await observe('WALK', 'MISSED_CONFIRMED');
+assert.equal((await state()).guardian, 'Wolf');
+assert.equal((await state()).paused, 'Evening walk');
+await observe('WALK', 'COMPLETED');
+assert.equal((await state()).guardian, 'Tiger');
+assert.equal((await state()).paused, '');
+await observe('REFLECTION', 'A walk under the stars.');
+assert.equal((await state()).guardian, 'Crane');
+assert.equal((await state()).branches, 3);

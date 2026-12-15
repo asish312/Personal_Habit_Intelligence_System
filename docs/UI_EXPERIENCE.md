@@ -6,7 +6,7 @@ Today opens in Horizon. The controls below the scene let you return to the lake,
 
 1. Select a light by the rings or the tree, or use its named control on a phone. A filled light means at least one observation is recorded for that domain. A hollow light means none are available. The scene can show six lights at a time. A scrollable list of names keeps larger configurations accessible.
 2. Choose an activity to open the existing capture form. A chart opens the week for that metric. A book opens the Journal on the selected date.
-3. Scroll through the week in either direction. Select a date to revisit the records or open Observatory to follow the same activity over 7, 30 or 90 days. A comparison needs at least four recorded days in each of two adjacent weeks. Missing values stay absent and recorded zero stays visible.
+3. Scroll through the week in either direction. Select a date to revisit the records or open Life Patterns to follow the same activity over 7, 30 or 90 days. A comparison needs at least four recorded days in each of two adjacent weeks. Missing values stay absent and recorded zero stays visible.
 4. If a change would help, choose **Plan a next step**. Edit the proposed title and date before saving. Planning from history starts on the current day.
 
 Journal can show earlier entries and comparable observations alongside them. It pairs numeric values only when both snapshots have the same activity ID and unit. It makes no inference about why they changed.
@@ -19,8 +19,8 @@ When available, AI drafting is a separate action. Typing in Search or Capture ma
 
 ## Rendering and limits
 
-The two original WebP landscapes are embedded in both HTML builds. Stars, light paths, particles and water glints are drawn in the browser. Only the marked lights, activity values and dated chart represent data. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
+The two original WebP landscapes are embedded in both HTML builds. Stars, light paths, particles and water glints are drawn in the browser. The domain lights, Journal branches, guardian and river state respond to accepted records. The sky and planetary motion are illustrative. Life Desk compresses distances, sizes and orbital periods for readability. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
 
 The renderer honors reduced motion, limits particle counts on small screens and suspends animation in hidden tabs. No data calls occur per animation frame. The weekly view reads history on demand. The private app uses the same Sheets contract and deployment process.
 
-See the [pilot measures](architecture/PRODUCT-PILOT.md) and [feasibility assessment](CINEMATIC_PRODUCT_FEASIBILITY.md). Test readability, power use, capture time and perceived usefulness on real devices and owner data before claiming product impact.
+See the [pilot measures](architecture/PRODUCT-PILOT.md) and [product storyline](LIVING_UNIVERSE_JOURNAL.md). Test readability, power use, capture time and perceived usefulness on real devices and owner data before claiming product impact.

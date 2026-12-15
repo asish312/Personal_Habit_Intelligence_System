@@ -83,3 +83,43 @@ export function evidence(snapshot) {
     next
   };
 }
+
+/** Read only the accepted daily aggregates. A gap or numeric zero never means "missed".
+ * @param {Snapshot} snapshot */
+export function groveState(snapshot) {
+  const observed = snapshot.activities.filter(
+    (a) => a.count > 0 && a.value !== null && a.value !== ''
+  );
+  const missed = observed.find((a) => a.type === 'CHECK' && a.value === 'MISSED_CONFIRMED');
+  const reflected = observed.some((a) => a.type === 'TEXT');
+  const completed = observed.find((a) => a.type === 'CHECK' && a.value === 'COMPLETED');
+  const met = observed.find(
+    (a) =>
+      a.type === 'NUMBER' &&
+      typeof a.value === 'number' &&
+      a.target !== null &&
+      a.target > 0 &&
+      a.value >= a.target
+  );
+  const domains = new Set(observed.map((a) => a.dimension));
+  let guardian = 'Stag',
+    message = 'The stag visits on quiet days. Each recorded life domain adds a stream of light.',
+    prompt = 'Which moment would you like to keep?';
+  if (missed) {
+    guardian = 'Wolf';
+    message =
+      'The wolf visits when you mark an activity missed. The current returns when there are no confirmed misses on the selected day.';
+    prompt = 'What would make ' + missed.name + ' easier next time?';
+  } else if (reflected) {
+    guardian = 'Crane';
+    message = 'The crane appears when a reflection is saved.';
+    prompt = 'What would you add if you read this a year from now?';
+  } else if (completed || met) {
+    guardian = 'Tiger';
+    message = completed
+      ? 'The tiger visits when you mark an activity complete.'
+      : 'The tiger appears when an observation reaches its configured target.';
+    prompt = 'What did you notice about ' + (completed || met)?.name + ' today?';
+  }
+  return { guardian, paused: missed?.name || '', message, prompt, branches: domains.size };
+}

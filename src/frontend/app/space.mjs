@@ -1,3 +1,6 @@
+import { heavens } from './celestial.mjs';
+import { habitat } from './habitat.mjs';
+import { groveState } from '../entities/day/index.mjs';
 import { validWorld } from '../widgets/evidence-journey/index.mjs';
 import { el } from '../shared/ui/index.mjs';
 /** Persistent camera. Keep the stars in world coordinates as the page moves. */
@@ -7,7 +10,13 @@ export function space() {
   sky.setAttribute('aria-hidden', 'true');
   const layers = el('div', '', 'backdrop');
   layers.setAttribute('aria-hidden', 'true');
-  layers.append(el('div', '', 'horizon-art'), el('div', '', 'canopy-art'));
+  const lake = el('div', '', 'horizon-art'),
+    grove = el('div', '', 'canopy-art');
+  layers.append(lake, grove);
+  const horizon = habitat(lake),
+    canopy = habitat(grove);
+  /** @type {ReturnType<typeof groveState>|undefined} */
+  let data;
   document.body.prepend(layers, sky);
   // A tab gets one entrance. Date changes, mutations and reloads are immediate.
   const navigation = performance.getEntriesByType('navigation')[0];
@@ -48,7 +57,12 @@ export function space() {
   media.addEventListener('change', queue);
   camera();
   const ctx = sky.getContext('2d');
-  if (!ctx) return;
+  /** @param {import('../../contracts/api.mjs').Snapshot} s */
+  function update(s) {
+    data = groveState(s);
+    if (ctx) refresh();
+  }
+  if (!ctx) return update;
   const stars = Array.from({ length: 1450 }, () => [
     Math.random() - 0.5,
     Math.random() - 0.5,
@@ -116,38 +130,22 @@ export function space() {
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
     const scene = document.documentElement.dataset.world;
-    const landscape =
-      route === 'today' && (scene === 'Horizon' || scene === 'Canopy') && scroll < 1;
-    if (landscape) {
-      const t = still ? 0 : time / 1000;
-      const size = w < 840 ? Math.min(530, w * 1.1) : h;
-      const surface = w < 840 ? size * 0.8 + 58 : h * 0.77;
-      const tint = scene === 'Canopy' ? '#88f6ff' : '#ffcd85';
-      // Independent foreground fireflies, then broken streaks of reflected light.
-      for (let i = 0; i < (w < 700 ? 78 : 165); i++) {
-        const [a, b, c, d] = stars[i];
-        const u = w * (0.5 + a) + Math.sin(t * 0.33 + i * 6) * 14 + x * 32 * c;
-        const v = surface + (b * 0.45 - 0.04) * size + 14 * Math.sin(t * d + i) + y * 18;
-        const alpha = 0.5 + 0.46 * Math.sin(i + t * (0.3 + d));
-        ctx.fillStyle = i % 3 ? tint : '#aeeaff';
-        ctx.globalAlpha = alpha * (1 - scroll) * 0.72;
-        ctx.beginPath();
-        ctx.arc(u, v, 0.45 + 1.45 * c, 0, 6.29);
-        ctx.fill();
-        ctx.globalAlpha *= 0.13;
-        ctx.beginPath();
-        ctx.arc(u, v, 2 + 4 * c, 0, 6.29);
-        ctx.fill();
-        ctx.globalAlpha = alpha * 0.38 * (1 - scroll);
-        ctx.fillRect(
-          w * (0.5 + a * 0.64) + Math.sin(i + t) * 5,
-          surface + d * size * 0.134,
-          1 + c * 9,
-          0.9
-        );
+    const timeSec = still ? 0 : time / 1000;
+    if (data) {
+      if (route === 'journal') canopy.paint(timeSec, data, true);
+      if (route === 'today' && scroll < 1) {
+        if (scene === 'Canopy') canopy.paint(timeSec, data, false);
+        if (scene === 'Horizon') horizon.paint(timeSec, data, false);
       }
-      ctx.globalAlpha = 1;
     }
+    heavens(
+      ctx,
+      w,
+      h,
+      timeSec,
+      route || 'today',
+      night || document.documentElement.dataset.phase === 'night'
+    );
     // A reversible flight through inclined dust rings. The page supplies the
     // camera position, so travelling back reaches the same particles and hue.
     const passage =
@@ -207,19 +205,37 @@ export function space() {
     ctx.fillStyle = '#eeeaff';
     for (let i = 0; i < (w < 700 ? 460 : stars.length); i++) {
       const [a, b, c, d] = stars[i];
-      const z = (c + depth * 0.28) % 1;
+      const z = (c + depth * 0.28 + timeSec * 0.009 * d) % 1;
       const k = 0.65 + z * 1.8;
       const spin = entry * 3 * (1 + d);
       const ax = (a * Math.cos(spin) - b * Math.sin(spin)) * (1 - entry * 0.9);
       const ay = (b * Math.cos(spin) + a * Math.sin(spin)) * (1 - entry * 0.9);
       let px = w * (0.5 + ax * k) + x * 65 * z;
-      let py = h * (0.5 + ay * k) + y * 45 * z + Math.sin((still ? 0 : time / 6500) + i) * 6;
+      let py = h * (0.5 + ay * k) + y * 45 * z + Math.sin(timeSec * 0.45 + i) * 5;
+      const drift = timeSec * (route === 'rhythm' ? 9 : 2.2) * (0.6 + d);
+      py = (((py + drift) % h) + h) % h;
+      px += Math.sin(timeSec * 0.18 + i) * 6;
       const rx = px - w * (dx + 0.5),
         ry = py - h * (dy + 0.5);
       const weight = still ? 0 : Math.max(0, 1 - Math.hypot(rx, ry) / 145);
       px += ry * weight * 0.52;
       py -= rx * weight * 0.52;
-      ctx.globalAlpha = (night ? 0.7 : 1) * (0.2 + d * 0.75) * Math.sin(z * Math.PI);
+      const twinkle = 0.56 + 0.44 * Math.sin(timeSec * (1.25 + d * 2) + i * 11);
+      ctx.globalAlpha =
+        (0.28 + d * 0.71) *
+        Math.sin(z * Math.PI) *
+        twinkle *
+        (route === 'journal' || route === 'rhythm' ? 1 : 0.83);
+      if (route === 'rhythm' && i % 11 === 0) ctx.fillRect(px, py, 0.7, 4 + 6 * d);
+      if (d > 0.964 && twinkle > 0.64) {
+        ctx.fillStyle = '#a5d7ff';
+        ctx.globalAlpha *= 0.28;
+        ctx.beginPath();
+        ctx.arc(px, py, 3 + 3 * twinkle, 0, 6.29);
+        ctx.fill();
+        ctx.globalAlpha *= 3.5;
+        ctx.fillStyle = '#fff';
+      }
       const r = 0.55 + d * d * 1.5;
       ctx.fillRect(px, py, r, r);
       if (d > 0.98) {
@@ -234,7 +250,21 @@ export function space() {
     dx = e.clientX / innerWidth - 0.5;
     dy = e.clientY / innerHeight - 0.5;
   });
-  window.addEventListener('resize', refresh);
+  const resize = () => {
+    horizon.resize();
+    canopy.resize();
+    refresh();
+  };
+  window.addEventListener('resize', resize);
+  const observer = new ResizeObserver(resize);
+  observer.observe(lake);
+  observer.observe(grove);
+  for (const id of ['art-earth', 'art-guardians'])
+    document.getElementById(id)?.addEventListener('load', refresh);
+  new MutationObserver(resize).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-route']
+  });
   media.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', refresh);
   new MutationObserver(refresh).observe(document.documentElement, {
@@ -243,4 +273,5 @@ export function space() {
   });
   new MutationObserver(refresh).observe(sky, { attributes: true, attributeFilter: ['data-hue'] });
   refresh();
+  return update;
 }

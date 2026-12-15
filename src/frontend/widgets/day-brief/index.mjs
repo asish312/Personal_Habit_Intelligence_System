@@ -13,7 +13,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       progress.observed +
       ' of ' +
       progress.configured +
-      ' applicable activities. Open Observatory.'
+      ' applicable activities. Open Life Patterns.'
   );
   orbit.style.setProperty('--coverage', String(progress.ratio * 100) + '%');
   const center = el('span', '', 'orbit-center');

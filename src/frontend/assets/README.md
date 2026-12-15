@@ -2,6 +2,12 @@
 
 `horizon.webp` and `canopy.webp` are original AI-generated fantasy landscapes created for YUTORI. They depict a ringed planet above a lake and a luminous tree beside a waterfall. The build embeds both WebP files into the private and preview HTML. The artwork contains no user records, interface text or live evidence marks. The frontend adds interactive controls and ambient motion at runtime.
 
+The four original AI-generated animal illustrations in `guardians.webp` share a transparent atlas. The app selects one guardian at a time from the accepted daily records.
+
+## Earth texture
+
+`earth.webp` is a reduced WebP copy of [Blue Marble imagery](https://svs.gsfc.nasa.gov/vis/a000000/a002900/a002915/bluemarble-2048.png) from NASA Goddard Space Flight Center’s Scientific Visualization Studio. Life Desk adds simulated clouds and lighting. The other planetary textures are procedural. NASA imagery is credited separately from the GPL source code. No endorsement is implied.
+
 # Cassini photographic asset
 
 - File: cassini-pia06193.jpg

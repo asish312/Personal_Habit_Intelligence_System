@@ -3,7 +3,7 @@ import { shiftDay, formatDay } from '../../shared/presentation/index.mjs';
 export const destinations = [
   { id: 'today', label: 'Today', icon: 'sun', hint: 'Your living day' },
   { id: 'life', label: 'Life Desk', icon: 'tasks', hint: 'Commitments' },
-  { id: 'rhythm', label: 'Observatory', icon: 'chart', hint: 'Patterns and evidence' },
+  { id: 'rhythm', label: 'Life Patterns', icon: 'chart', hint: 'Patterns and evidence' },
   { id: 'journal', label: 'Journal', icon: 'book', hint: 'Space to reflect' },
   { id: 'settings', label: 'Settings', icon: 'settings', hint: 'Your preferences' }
 ];

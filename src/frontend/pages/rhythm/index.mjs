@@ -208,9 +208,9 @@ function chart(data, openDay, plan, canPlan) {
 export function rhythmPage(snapshot, client, enabled, openDay, plan, selected, remember) {
   const page = el('section', '', 'page observatory');
   page.append(
-    el('span', 'PERSONAL OBSERVATORY', 'eyebrow'),
-    el('h1', 'See the pattern, not a score.'),
-    el('p', 'Only comparable observed values are summarized. Missing days stay missing.', 'sub')
+    el('span', 'LIFE PATTERNS', 'eyebrow'),
+    el('h1', 'Your days in motion.'),
+    el('p', 'Follow one activity across time. Hollow lights mark days without a record.', 'sub')
   );
   const activities = snapshot.activities.filter((a) => a.type === 'NUMBER'),
     metric = el('select'),

@@ -26,7 +26,20 @@ const core = part(read(corePaths)),
       ...files.filter((p) => p.startsWith('src/preview/'))
     ])
   );
-const shell = readFileSync('src/frontend/app/shell.html', 'utf8'),
+const sprites = ['guardians', 'earth']
+  .map(
+    (name) =>
+      '<img hidden alt="" id="art-' +
+      name +
+      '" src="data:image/webp;base64,' +
+      readFileSync('src/frontend/assets/' + name + '.webp').toString('base64') +
+      '">'
+  )
+  .join('');
+const shell = readFileSync('src/frontend/app/shell.html', 'utf8').replace(
+    '<body>',
+    () => '<body>' + sprites
+  ),
   css =
     ['styles', 'world']
       .map((name) => readFileSync('src/frontend/app/' + name + '.css', 'utf8'))

@@ -1,5 +1,7 @@
 # YUTORI
 
+[Progress and TODO](TODO.md)
+
 **A universe that grows with you.**
 
 There is no predetermined ending. Only time, possibility and the life you choose to live.
@@ -47,4 +49,4 @@ Copy everything inside [apps-script/](apps-script/) to your Apps Script project,
 
 Edit authored source, then rebuild apps-script/Index.html, apps-script/Gateway.gs and docs/index.html together. The old /next/ URL redirects to the current preview. Pinned Prettier enforces source formatting; CI checks generated consistency. Never commit private records or secrets.
 
-[Architecture decisions](docs/architecture/ADR-002-boundaries.md) · [GPL-3.0-only](LICENSE).
+[Product storyline](docs/LIVING_UNIVERSE_JOURNAL.md) · [GPL-3.0-only](LICENSE).

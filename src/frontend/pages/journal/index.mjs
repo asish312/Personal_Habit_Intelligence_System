@@ -1,7 +1,8 @@
+import { groveState } from '../../entities/day/index.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
 import { formatDay, shiftDay, formatValue } from '../../shared/presentation/index.mjs';
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {import("../../shared/api/index.mjs").Client} client */
-export function journalPage(snapshot, capture, client) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {import("../../shared/api/index.mjs").Client} client @param {()=>void} ask */
+export function journalPage(snapshot, capture, client, ask) {
   const page = el('div', '', 'page'),
     header = el('section', '', 'panel page-intro journal-intro');
   header.append(
@@ -9,6 +10,21 @@ export function journalPage(snapshot, capture, client) {
     el('h1', 'A quiet space for reflection.'),
     el('p', 'What would you like to remember about this day?', 'hero-copy')
   );
+  const guide = el('details', '', 'tree-guide');
+  const grove = groveState(snapshot);
+  guide.append(
+    el('summary', grove.guardian + ' · Tree guide'),
+    el('p', grove.message, 'sub'),
+    el('p', grove.prompt)
+  );
+  if (snapshot.ai && snapshot.writesEnabled && snapshot.day <= snapshot.today)
+    guide.append(
+      button('Describe my day with AI', ask),
+      el('small', 'Review your text before sending. Only approved records light the tree.')
+    );
+  header.append(guide);
+  if (grove.paused)
+    header.append(el('p', 'River paused · ' + grove.paused + ' was marked missed.', 'sub'));
   page.append(header);
   const activities = snapshot.activities.filter((a) => a.type === 'TEXT');
   for (const a of activities) {

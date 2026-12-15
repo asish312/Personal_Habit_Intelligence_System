@@ -55,6 +55,16 @@ export function previewTransport(today = localDay()) {
       maximum: 200000
     },
     {
+      id: 'WALK',
+      name: 'Evening walk',
+      type: 'CHECK',
+      unit: 'COMPLETION',
+      aggregation: 'LATEST',
+      target: null,
+      minimum: 0,
+      maximum: 1
+    },
+    {
       id: 'REFLECTION',
       name: 'Reflection',
       type: 'TEXT',
@@ -66,7 +76,7 @@ export function previewTransport(today = localDay()) {
     }
   ].map((a) => ({
     ...a,
-    type: a.type === 'TEXT' ? 'TEXT' : 'NUMBER',
+    type: a.type === 'TEXT' ? 'TEXT' : a.type === 'CHECK' ? 'CHECK' : 'NUMBER',
     aggregation: a.aggregation === 'SUM' ? 'SUM' : 'LATEST',
     value: null,
     count: 0,
@@ -76,7 +86,7 @@ export function previewTransport(today = localDay()) {
     days: '1,2,3,4,5,6,7',
     aliases: '',
     dimension:
-      a.id === 'STEPS'
+      a.id === 'STEPS' || a.id === 'WALK'
         ? 'Health & vitality'
         : a.id === 'REFLECTION'
           ? 'Reflection'
@@ -156,6 +166,7 @@ export function previewTransport(today = localDay()) {
     if (
       (a.type === 'NUMBER' &&
         (typeof input.value !== 'number' || input.value < a.minimum || input.value > a.maximum)) ||
+      (a.type === 'CHECK' && !['COMPLETED', 'MISSED_CONFIRMED'].includes(String(input.value))) ||
       (a.type === 'TEXT' && (typeof input.value !== 'string' || !input.value.trim()))
     )
       throw new Fault('INVALID');

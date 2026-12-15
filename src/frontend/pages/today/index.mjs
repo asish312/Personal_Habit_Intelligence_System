@@ -34,7 +34,7 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
     );
     domains.append(row);
   }
-  domains.append(button('Open Observatory', explore));
+  domains.append(button('Open Life Patterns', explore));
   const opening = el('div', '', 'opening');
   const focus = el('div', '', 'focus');
   focus.append(intro, brief);
@@ -192,7 +192,7 @@ export function week(snapshot, client, open, plan, explore) {
   const actions = el('div', '', 'week-actions');
   actions.append(
     action,
-    button('Open Observatory', () => explore(picker.value)),
+    button('Open Life Patterns', () => explore(picker.value)),
     back
   );
   stage.append(actions);
