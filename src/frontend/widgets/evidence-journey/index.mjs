@@ -1,4 +1,4 @@
-import { el, button } from '../../shared/ui/index.mjs';
+import { el, button, glyph } from '../../shared/ui/index.mjs';
 import { formatDay, formatValue } from '../../shared/presentation/index.mjs';
 
 /** @typedef {{label:string,detail:string,observed:boolean,weight:number,hue:number}} Moment */
@@ -355,11 +355,12 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
     onSelect(selected);
   }
 
+  const stickyTop = () => parseFloat(getComputedStyle(sticky).top) || 0;
   function syncScroll() {
     if (track.dataset.travel !== 'true') return;
     const travel = track.offsetHeight - sticky.offsetHeight;
     if (travel <= 0) return;
-    const progress = (20 - track.getBoundingClientRect().top) / travel;
+    const progress = (stickyTop() - track.getBoundingClientRect().top) / travel;
     const index = momentIndex(progress, moments.length);
     if (index !== selected) select(index);
   }
@@ -370,7 +371,8 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
     if (track.dataset.travel !== 'true') return;
     const travel = track.offsetHeight - sticky.offsetHeight;
     const fraction = selected / Math.max(1, moments.length - 1);
-    const top = window.scrollY + track.getBoundingClientRect().top - 20 + fraction * travel;
+    const top =
+      window.scrollY + track.getBoundingClientRect().top - stickyTop() + fraction * travel;
     window.scrollTo(0, top);
   }
 
@@ -385,7 +387,7 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
       toggle.setAttribute('aria-pressed', String(enabled));
       if (enabled) {
         window.addEventListener('scroll', syncScroll, { passive: true });
-        window.scrollTo(0, window.scrollY + track.getBoundingClientRect().top - 20);
+        window.scrollTo(0, window.scrollY + track.getBoundingClientRect().top - stickyTop());
         syncScroll();
       } else {
         window.removeEventListener('scroll', syncScroll);
@@ -410,12 +412,18 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
 
 // The same sky survives synchronous snapshot replacements. Only the data bindings change.
 let chosenDomain = '';
-let weave = false;
+const worlds = ['Horizon', 'Canopy', 'Orbit', 'Weave'];
+let perspective = 'Horizon';
+/** @param {string} name */
+export function validWorld(name) {
+  return worlds.includes(name) ? name : 'Horizon';
+}
 /** @type {{stage:HTMLDivElement,moments:Moment[],pick:(index:number)=>void,index:number}|undefined} */
 let orbit;
 
-/** @param {Snapshot} snapshot @param {()=>void} explore @param {(id:string)=>void} capture */
-export function dailyJourney(snapshot, explore, capture) {
+/** @param {Snapshot} snapshot @param {()=>void} explore @param {(id:string)=>void} capture @param {(id:string)=>void} showWeek @param {()=>void} journal */
+export function dailyJourney(snapshot, explore, capture, showWeek, journal) {
+  perspective = validWorld(document.documentElement.dataset.world || '');
   const moments = domainMoments(snapshot);
   const root = el('section', '', 'journey home-sky');
   if (!moments.length) {
@@ -437,10 +445,10 @@ export function dailyJourney(snapshot, explore, capture) {
     rail.append(b);
     return b;
   });
-  const canvas = el('canvas', '', 'journey-canvas');
-  canvas.setAttribute('aria-hidden', 'true');
   if (!orbit || !orbit.stage.isConnected || orbit.moments.length !== moments.length) {
     const stage = el('div', '', 'journey-stage');
+    const canvas = el('canvas', '', 'journey-canvas');
+    canvas.setAttribute('aria-hidden', 'true');
     stage.append(canvas);
     const model = { stage, moments, pick, index: 0 };
     orbit = model;
@@ -456,6 +464,7 @@ export function dailyJourney(snapshot, explore, capture) {
     if (!(node instanceof HTMLButtonElement)) return;
     const m = moments[i];
     node.disabled = false;
+    node.replaceChildren(el('span', m.label, 'pin-label'));
     node.title = m.label + ' · ' + m.detail;
     node.setAttribute('aria-label', node.title);
     node.dataset.observed = String(m.observed);
@@ -474,9 +483,10 @@ export function dailyJourney(snapshot, explore, capture) {
       rail.scrollLeft =
         buttons[index].offsetLeft - (rail.clientWidth - buttons[index].offsetWidth) / 2;
     evidence.replaceChildren();
-    for (const a of snapshot.activities.filter(
+    const subset = snapshot.activities.filter(
       (a) => (a.dimension.trim() || 'Observations') === m.label
-    )) {
+    );
+    for (const a of subset) {
       const row = button('', () => capture(a.id), 'journey-record');
       const value =
         a.value === null
@@ -486,23 +496,63 @@ export function dailyJourney(snapshot, explore, capture) {
             : formatValue(a.value, a.unit);
       row.append(el('span', a.name), el('strong', value));
       row.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
-      evidence.append(row);
+      const item = el('div', '', 'domain-item');
+      item.append(row);
+      if (a.type === 'NUMBER' && snapshot.day <= snapshot.today) {
+        const history = button('', () => showWeek(a.id), 'to-history');
+        history.append(glyph('chart'));
+        history.title = 'View ' + a.name + ' through time';
+        history.setAttribute('aria-label', history.title);
+        item.append(history);
+      } else if (a.type === 'TEXT') {
+        const book = button('', journal, 'to-history');
+        book.append(glyph('book'));
+        book.title = 'Open Journal for this day';
+        book.setAttribute('aria-label', book.title);
+        item.append(book);
+      }
+      evidence.append(item);
     }
     refresh();
   }
   const switcher = el('div', '', 'perspective');
-  const rings = button('Orbit', () => change(false));
-  const threads = button('Weave', () => change(true));
-  /** @param {boolean} next */
+  switcher.setAttribute('role', 'group');
+  switcher.setAttribute('aria-label', 'Choose a world');
+  const choices = worlds.map((name) => {
+    const b = button('', () => change(name));
+    const disc = el('span', '', 'world-icon');
+    disc.append(glyph(name.toLowerCase()));
+    b.append(disc, el('span', name));
+    switcher.append(b);
+    return b;
+  });
+  /** @param {string} next */
   function change(next) {
-    weave = next;
-    rings.setAttribute('aria-pressed', String(!weave));
-    threads.setAttribute('aria-pressed', String(weave));
+    perspective = next;
+    document.documentElement.dataset.world = next;
+    choices.forEach((b, i) => b.setAttribute('aria-pressed', String(worlds[i] === next)));
+    try {
+      localStorage.setItem('yutori-world', next);
+    } catch {}
     refresh();
   }
-  switcher.append(rings, threads);
-  root.append(switcher, current.stage, rail, evidence);
-  change(weave);
+  const journey = button(
+    'Travel through time',
+    () => {
+      const activity = snapshot.activities.find(
+        (a) => a.type === 'NUMBER' && (a.dimension.trim() || 'Observations') === chosenDomain
+      );
+      showWeek(activity?.id || '');
+    },
+    'travel-link'
+  );
+  journey.append(glyph('down'));
+  journey.hidden =
+    !snapshot.activities.some((a) => a.type === 'NUMBER') || snapshot.day > snapshot.today;
+  const controls = el('div', '', 'world-controls');
+  controls.append(switcher, journey);
+  root.append(current.stage, rail, evidence, controls);
+  change(perspective);
   pick(
     Math.max(
       0,
@@ -524,6 +574,75 @@ export function historicalJourney(data, domain, openDay) {
     if (point) openDay(point.date);
   });
 }
+/** Draw a projected path of light around the data points. The tails and blooms are ambient.
+ * @param {CanvasRenderingContext2D} ctx @param {HTMLButtonElement[]} knots @param {Moment[]} moments
+ * @param {number} w @param {number} h @param {number} t @param {number} index @param {number} tilt */
+function landscape(ctx, knots, moments, w, h, t, index, tilt) {
+  const grove = perspective === 'Canopy';
+  const coords = grove
+    ? [
+        [0.61, 0.29],
+        [0.19, 0.59],
+        [0.86, 0.76],
+        [0.38, 0.12],
+        [0.43, 0.85],
+        [0.83, 0.45]
+      ]
+    : [
+        [0.79, 0.23],
+        [0.17, 0.47],
+        [0.59, 0.78],
+        [0.42, 0.14],
+        [0.15, 0.85],
+        [0.88, 0.57]
+      ];
+  const active = Math.min(6, moments.length);
+  for (let i = 0; i < knots.length; i++) {
+    const node = knots[i];
+    const k = moments.length > 6 ? (i - index + moments.length) % moments.length : i;
+    if (node.hidden !== k >= active) node.hidden = k >= active;
+    if (node.hidden) continue;
+    const [ax, ay] = coords[k];
+    const x = w * ax,
+      y = h * ay;
+    const moment = moments[i];
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    const side = ax > 0.55 ? 'left' : 'right';
+    if (node.dataset.side !== side) node.dataset.side = side;
+    if (node.getAttribute('aria-pressed') !== String(i === index))
+      node.setAttribute('aria-pressed', String(i === index));
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, i === index ? 56 : 32);
+    glow.addColorStop(0, tint(moment.hue, 0.72, 88));
+    glow.addColorStop(0.18, tint(moment.hue, 0.28));
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 60, y - 60, 120, 120);
+    ctx.fillStyle = tint(moment.hue, 0.92, 84);
+    for (let j = 0; j < 100; j++) {
+      const a = noise(j) * Math.PI * 2 + t * (0.12 + noise(j + 42) * 0.24);
+      const d = 17 + noise(j + 4) * 42;
+      const u = d * Math.cos(a) + tilt * 9,
+        v = d * 0.38 * Math.sin(a);
+      ctx.globalAlpha = 0.28 + noise(j + 14) * 0.69;
+      ctx.fillRect(x + u * 0.93 + v * 0.36, y - u * 0.36 + v * 0.93, j % 9 ? 1 : 2, 1.4);
+    }
+    ctx.globalAlpha = 1;
+    if (i === index) {
+      // A drifting arc traces the selected light toward the water.
+      for (let j = 0; j < 260; j++) {
+        const p = (noise(j) + t * 0.042) % 1;
+        const spread = noise(j + 33) - 0.5;
+        const u = x + (w * 0.45 - x) * p + w * 0.12 * Math.sin(p * 5) + spread * 20 * p;
+        const v = y + (h - y) * p + Math.sin(p * 12 + t * 0.6) * p * 14 + spread * 15;
+        ctx.globalAlpha = Math.sin(p * Math.PI) * (0.55 + 0.45 * moment.weight);
+        ctx.fillRect(u, v, j % 8 ? 1 : 2, 1.6);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
 /** Project a tilted disk in two passes around its opaque core.
  * @param {HTMLCanvasElement} canvas @param {Moment[]} moments @param {()=>number} selection */
 function orbitField(canvas, moments, selection) {
@@ -586,12 +705,17 @@ function orbitField(canvas, moments, selection) {
       m = moments[index];
     const t = still ? 0 : time / 1000;
     tilt += ((still ? 0 : px) - tilt) * 0.08;
+    if (perspective === 'Horizon' || perspective === 'Canopy') {
+      landscape(ctx, knots, moments, w, h, t, index, tilt);
+      if (!still) refresh();
+      return;
+    }
     const R = Math.min(w * 0.36, h * 0.62);
     const angle = -0.37 + tilt * 0.18;
     ctx.translate(w / 2, h * 0.47);
     const count = w < 480 ? 3400 : particles.length;
     const visibleCount = Math.min(6, moments.length);
-    if (weave) {
+    if (perspective === 'Weave') {
       const span = Math.min(w * 0.39, h * 0.39);
       const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, span * 0.8);
       glow.addColorStop(0, '#fff');
@@ -610,7 +734,8 @@ function orbitField(canvas, moments, selection) {
           y = Math.sin(a) * h * 0.34;
         node.style.left = w / 2 + x + 'px';
         node.style.top = h * 0.47 + y + 'px';
-        node.setAttribute('aria-pressed', String(i === index));
+        if (node.getAttribute('aria-pressed') !== String(i === index))
+          node.setAttribute('aria-pressed', String(i === index));
         const moment = moments[i];
         ctx.strokeStyle = tint(moment.hue, 0.12);
         for (let k = 0; k < 22; k++) {
@@ -730,7 +855,8 @@ function orbitField(canvas, moments, selection) {
         y = R * 0.31 * Math.sin(a);
       node.style.left = w / 2 + x * Math.cos(angle) - y * Math.sin(angle) + 'px';
       node.style.top = h * 0.47 + x * Math.sin(angle) + y * Math.cos(angle) + 'px';
-      node.setAttribute('aria-pressed', String(i === index));
+      if (node.getAttribute('aria-pressed') !== String(i === index))
+        node.setAttribute('aria-pressed', String(i === index));
     });
     if (!still) refresh();
   }

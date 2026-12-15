@@ -1,5 +1,5 @@
 import { el, button } from '../../shared/ui/index.mjs';
-import { formatDay, shiftDay } from '../../shared/presentation/index.mjs';
+import { formatDay, shiftDay, formatValue } from '../../shared/presentation/index.mjs';
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {import("../../shared/api/index.mjs").Client} client */
 export function journalPage(snapshot, capture, client) {
   const page = el('div', '', 'page'),
@@ -43,16 +43,20 @@ export function journalPage(snapshot, capture, client) {
   }
   if (activities.length && snapshot.day <= snapshot.today) {
     const memory = el('section', '', 'panel memory');
+    const dates = el('div', '', 'memory-path');
     const excerpt = el('div');
     excerpt.setAttribute('aria-live', 'polite');
     let revision = 0;
-    memory.append(el('h2', 'Look back'), el('p', 'What has changed since then?', 'sub'));
+    memory.append(el('h2', 'Look back'), el('p', 'What has changed since then?', 'sub'), dates);
     for (const [label, offset] of /** @type {const} */ ([
       ['One day earlier', -1],
       ['One week earlier', -7],
       ['365 days earlier', -365]
     ])) {
       const read = button(label, async () => {
+        dates
+          .querySelectorAll('button')
+          .forEach((b) => b.setAttribute('aria-pressed', String(read === b)));
         const day = shiftDay(snapshot.day, offset);
         const id = ++revision;
         excerpt.replaceChildren(el('p', 'Opening memory…'));
@@ -67,12 +71,42 @@ export function journalPage(snapshot, capture, client) {
           for (const a of text)
             excerpt.append(el('h3', a.name), el('blockquote', String(a.value), 'reflection'));
           if (!text.length) excerpt.append(el('p', 'No reflection recorded for this date.', 'sub'));
+          // Use the two dated snapshots directly. No imputation or extra requests.
+          const pairs = el('dl', '', 'memory-pairs');
+          for (const then of past.activities) {
+            if (then.type !== 'NUMBER' || then.value === null) continue;
+            const now = snapshot.activities.find(
+              (a) => a.id === then.id && a.type === 'NUMBER' && a.unit === then.unit
+            );
+            if (!now || now.value === null) continue;
+            const pair = el('div');
+            pair.append(
+              el('dt', now.name),
+              el(
+                'dd',
+                formatValue(then.value, then.unit) + ' → ' + formatValue(now.value, now.unit)
+              )
+            );
+            pairs.append(pair);
+          }
+          if (pairs.childElementCount)
+            excerpt.append(
+              el(
+                'small',
+                'Recorded on ' +
+                  formatDay(day, { dateStyle: 'medium' }) +
+                  ' → ' +
+                  formatDay(snapshot.day, { dateStyle: 'medium' })
+              ),
+              pairs
+            );
         } catch {
           if (revision === id)
             excerpt.replaceChildren(el('p', 'Could not open this memory. Try again.'));
         }
       });
-      memory.append(read);
+      read.setAttribute('aria-pressed', 'false');
+      dates.append(read);
     }
     memory.append(excerpt);
     page.append(memory);

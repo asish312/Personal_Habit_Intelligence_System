@@ -3,8 +3,8 @@ import { dayBrief } from '../../widgets/day-brief/index.mjs';
 import { worldEvidence } from '../../widgets/living-horizon/index.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
 import { formatValue, applicable, formatDay } from '../../shared/presentation/index.mjs';
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
-export function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete @param {()=>void} journal */
+export function todayPage(snapshot, capture, desk, priority, correct, explore, complete, journal) {
   const page = el('div', '', 'page today-grid');
   const intro = el('header', '', 'day-heading');
   intro.append(
@@ -15,6 +15,8 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
     ),
     el('h1', snapshot.intention || 'Make room for life.')
   );
+  const title = intro.querySelector('h1');
+  if (title) title.tabIndex = -1;
   const log = button('Log activity', () => capture(''), 'primary day-log');
   log.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
 
@@ -36,8 +38,37 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   const opening = el('div', '', 'opening');
   const focus = el('div', '', 'focus');
   focus.append(intro, brief);
-  opening.append(focus, dailyJourney(snapshot, explore, capture));
-  page.append(opening);
+  opening.append(
+    focus,
+    dailyJourney(
+      snapshot,
+      explore,
+      capture,
+      (id) => {
+        const track = page.querySelector('.passage');
+        if (!track) return;
+        const input = track.querySelector('select');
+        if (id && input && input.value !== id) {
+          input.value = id;
+          input.dispatchEvent(new Event('change'));
+        }
+        track.scrollIntoView({
+          block: 'start',
+          behavior:
+            document.documentElement.dataset.motion === 'false' ||
+            matchMedia('(prefers-reduced-motion:reduce)').matches
+              ? 'instant'
+              : 'smooth'
+        });
+        input?.focus({ preventScroll: true });
+      },
+      journal
+    )
+  );
+  const summary = brief.querySelector('.brief-evidence');
+  const review = el('div', '', 'review');
+  if (summary) review.append(summary);
+  page.append(opening, review);
 
   const section = el('details', '', 'panel daily-detail');
 
@@ -69,7 +100,7 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   const all = log;
   all.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
   section.append(all);
-  page.append(section);
+  review.append(section);
   const history = el('details', '', 'panel history-panel daily-detail');
   history.append(
     el('summary', 'Recent records', 'detail-title'),
@@ -110,14 +141,14 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   renderEvents();
   if (snapshot.events.length === 80)
     history.append(el('p', 'Showing the latest 80 accepted observations for this date.', 'sub'));
-  page.append(domains, history);
+  review.append(domains, history);
   return page;
 }
 
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot
  * @param {import('../../shared/api/index.mjs').Client} client
- * @param {(day:string)=>void} open */
-export function week(snapshot, client, open) {
+ * @param {(day:string)=>void} open @param {(initial:string)=>void} plan @param {(id:string)=>void} explore */
+export function week(snapshot, client, open, plan, explore) {
   const activities = snapshot.activities.filter((a) => a.type === 'NUMBER');
   const track = el('section', '', 'passage');
   if (!activities.length || snapshot.day > snapshot.today) return track;
@@ -141,7 +172,33 @@ export function week(snapshot, client, open) {
     timeline,
     description
   );
+  const action = button(
+    'Plan a next step',
+    () => {
+      const activity = activities.find((a) => a.id === picker.value);
+      if (activity) plan('Make time for ' + activity.name);
+    },
+    'primary'
+  );
+  action.hidden = !snapshot.tasksEnabled || !snapshot.writesEnabled;
+  const back = button(
+    '↑ Back to the day',
+    () => {
+      window.scrollTo(0, 0);
+      document.querySelector('h1')?.focus({ preventScroll: true });
+    },
+    'return-day'
+  );
+  const actions = el('div', '', 'week-actions');
+  actions.append(
+    action,
+    button('Open Observatory', () => explore(picker.value)),
+    back
+  );
+  stage.append(actions);
   track.append(stage);
+  const scene = el('div', '', 'week-sky');
+  stage.prepend(scene);
   let revision = 0;
   let sync = () => {};
   async function load() {
@@ -181,7 +238,7 @@ export function week(snapshot, client, open) {
         return bar;
       });
       description.textContent = recorded.length + ' of 7 days recorded. ';
-      if (recorded.length >= 3 && previous.length >= 3) {
+      if (recorded.length >= 4 && previous.length >= 4) {
         const recent = recorded.reduce((a, b) => a + b, 0) / recorded.length;
         const baseline = previous.reduce((a, b) => a + b, 0) / previous.length;
         description.textContent +=
@@ -195,7 +252,7 @@ export function week(snapshot, client, open) {
         if (recent !== baseline) description.textContent += 'Revisit a day to see what changed.';
       } else
         description.textContent +=
-          'Select a day to revisit it. Week comparisons need three recorded days in each week.';
+          'Select a day to revisit it. Week comparisons need four recorded days in each week.';
       let last = -1;
       sync = () => {
         const fraction = Math.min(
@@ -205,6 +262,7 @@ export function week(snapshot, client, open) {
             -track.getBoundingClientRect().top / Math.max(1, track.offsetHeight - innerHeight)
           )
         );
+        stage.style.setProperty('--flight', String(fraction));
         const index = Math.round(fraction * (points.length - 1));
         if (last === index) return;
         last = index;
@@ -227,7 +285,15 @@ export function week(snapshot, client, open) {
     }
   }
   picker.addEventListener('change', load);
-  const scroll = () => sync();
+  let frame = 0;
+  const scroll = () => {
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        sync();
+      });
+  };
+  window.addEventListener('resize', scroll);
   const watch = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
       if (!revision) void load();
@@ -238,6 +304,8 @@ export function week(snapshot, client, open) {
   watch.observe(track);
   const cleanup = new MutationObserver(() => {
     if (track.isConnected) return;
+    cancelAnimationFrame(frame);
+    window.removeEventListener('resize', scroll);
     watch.disconnect();
     cleanup.disconnect();
     window.removeEventListener('scroll', scroll);

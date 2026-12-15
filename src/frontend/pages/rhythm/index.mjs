@@ -204,9 +204,9 @@ function chart(data, openDay, plan, canPlan) {
   wrap.append(detail);
   return wrap;
 }
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay @param {()=>void} plan */
-export function rhythmPage(snapshot, client, enabled, openDay, plan) {
-  const page = el('section', '', 'panel');
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay @param {(initial:string)=>void} plan @param {string} selected @param {(id:string)=>void} remember */
+export function rhythmPage(snapshot, client, enabled, openDay, plan, selected, remember) {
+  const page = el('section', '', 'page observatory');
   page.append(
     el('span', 'PERSONAL OBSERVATORY', 'eyebrow'),
     el('h1', 'See the pattern, not a score.'),
@@ -225,6 +225,7 @@ export function rhythmPage(snapshot, client, enabled, openDay, plan) {
     option.value = activity.id;
     metric.append(option);
   }
+  if (activities.some((a) => a.id === selected)) metric.value = selected;
   for (const days of [7, 30, 90]) {
     const option = el('option', days + ' days');
     option.value = String(days);
@@ -237,6 +238,7 @@ export function rhythmPage(snapshot, client, enabled, openDay, plan) {
   let generation = 0;
   async function load() {
     const current = ++generation;
+    remember(metric.value);
     result.replaceChildren(el('p', 'Reading evidence…', 'sub'));
     try {
       const data = await client.call('observatory.get', {
@@ -248,7 +250,12 @@ export function rhythmPage(snapshot, client, enabled, openDay, plan) {
         const domain = activities.find((activity) => activity.id === metric.value)?.dimension || '';
         result.replaceChildren(
           historicalJourney(data, domain, openDay),
-          chart(data, openDay, plan, snapshot.writesEnabled && snapshot.tasksEnabled)
+          chart(
+            data,
+            openDay,
+            () => plan('Make time for ' + metric.selectedOptions[0].text),
+            snapshot.writesEnabled && snapshot.tasksEnabled
+          )
         );
       }
     } catch (_) {

@@ -5,8 +5,8 @@ import { el, field, submitButton } from '../../shared/ui/index.mjs';
 export function logActivity(client, draft) {
   return client.call('capture.log', draft);
 }
-/** @param {Activity} activity @param {string} date @param {string} today @param {(draft:CaptureDraft,submit:HTMLButtonElement)=>Promise<void>} onSave */
-export function captureForm(activity, date, today, onSave) {
+/** @param {Activity} activity @param {string} date @param {string} today @param {(draft:CaptureDraft,submit:HTMLButtonElement)=>Promise<void>} onSave @param {number} [initial] */
+export function captureForm(activity, date, today, onSave, initial) {
   const form = el('form'),
     day = el('input'),
     notes = el('textarea');
@@ -21,6 +21,7 @@ export function captureForm(activity, date, today, onSave) {
     const input = el('input');
     input.type = 'number';
     input.step = 'any';
+    if (initial !== undefined) input.value = String(initial);
     input.min = String(activity.minimum);
     input.max = String(activity.maximum);
     value = input;

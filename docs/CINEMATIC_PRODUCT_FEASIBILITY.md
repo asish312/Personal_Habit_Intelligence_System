@@ -2,6 +2,12 @@
 
 Decision proposal, 2026-12-15. Reviewed main at e3eba0a5a96ba7e5f91f57a2c0b64f1761fd41eb. This is an assessment, not implementation, a visual-quality certification, or a production release.
 
+## Implementation update
+
+The [connected views](UI_EXPERIENCE.md) now run inside the existing HTML build. Two embedded landscapes and two procedural views share the same data and selection. Canvas and native scrolling provide depth, light and reversible movement. A free-roaming 3D environment would need additional asset and device testing. This build has no external art host, extra workbook schema or new server routes.
+
+The practical test is whether this reduces friction. Time a routine observation on an iPhone, then check whether a weekly comparison leads to a useful decision. The [pilot](architecture/PRODUCT-PILOT.md) sets targets of ten seconds per capture and one improved decision per week. Neither outcome has been measured. The proposal below records the earlier assessment.
+
 ## Product direction
 
 A universe that grows with you. Make room for life.

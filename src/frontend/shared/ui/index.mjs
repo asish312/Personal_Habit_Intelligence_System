@@ -44,3 +44,46 @@ export function friendlyError(error) {
     ] || 'Unable to confirm. Check the connection and try again.'
   );
 }
+/** @param {string} name */
+export function glyph(name) {
+  const ns = 'http://www.w3.org/2000/svg',
+    svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '22');
+  svg.setAttribute('height', '22');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.65');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const paths = {
+    horizon:
+      'M2 15H22M5 18H19M9 21H15M6 15a6 6 0 0 1 12 0M12 2V5M3 6l2 2M21 6l-2 2M1 11l2 .5M23 11l-2 .5',
+    canopy:
+      'M12 22V8m-3 14h6m-3-8L7 10m5 6 6-6M9 17C2 18 0 12 4 9 2 6 6 3 9 4c1-3 6-3 7 0 4-1 6 2 4 5 5 4 1 10-5 8',
+    orbit:
+      'M4.8 13.6A7.5 7.5 0 0 1 18.9 9M19.4 11A7.5 7.5 0 0 1 6 16.7M5.5 12C-8 22 11 16 20.8 9.5 25 6 23 5 17.9 6.6',
+    weave:
+      'M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1ZM4 2V7M1.5 4.5H6.5M20 17v5m-2.5-2.5h5',
+    search: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6',
+    calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10H21M8 3v4M16 3v4',
+    refresh: 'M20 11a8.5 8.5 0 1 0-1.4 6M20 5v6h-6',
+    plus: 'M12 4v16M4 12h16',
+    arrow: 'M3 12H21m-7-7 7 7-7 7',
+    down: 'M12 3V21m-7-7 7 7 7-7',
+    clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+    pulse: 'M2 12H7L10 4L14 20L17 12H22',
+
+    sun: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10',
+    tasks: 'M9 6h11M9 12h11M9 18h11M3 6l1.5 1.5L7 4M3 12l1.5 1.5L7 10M3 18l1.5 1.5L7 16',
+    chart: 'M3 3v18h18M5 16l5-6 4 3 6-7',
+    book: 'M3 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H3zM21 4h-6a3 3 0 0 0-3 3m0 14a4 4 0 0 1 4-3h5V4',
+    settings:
+      'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12m0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6'
+  };
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', paths[/** @type {keyof typeof paths} */ (name)] || paths.sun);
+  svg.append(path);
+  return svg;
+}

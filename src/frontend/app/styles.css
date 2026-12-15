@@ -1661,7 +1661,7 @@ textarea {
   border-radius: 12px;
 }
 nav .nav-link,
-.top-actions button:not([data-find]) {
+.top-actions button:not([data-find], .fab) {
   background: transparent;
   border-color: transparent;
 }
@@ -2190,7 +2190,7 @@ nav#primary-navigation::before {
   box-shadow: 0 0 14px currentColor;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion='true'] #app {
+  [data-motion='true'][data-entering='true'] #app {
     animation: arrive 1.15s ease-out;
   }
   @keyframes arrive {
@@ -2322,10 +2322,6 @@ nav#primary-navigation::before {
   .floating .fab {
     width: 44px;
     height: 44px;
-  }
-  :root #app:has(.fab:not([hidden])) nav#primary-navigation {
-    left: calc(50% - 25px);
-    max-width: calc(96vw - 52px);
   }
   :root nav#primary-navigation .nav-link {
     min-width: 0;

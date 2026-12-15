@@ -23,8 +23,25 @@ try {
     assert.equal(await page.locator('.living-sky, .living-horizon, .universe-stage').count(), 0);
     assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
     await page.locator('.journey-canvas').waitFor();
-    await page.getByLabel('Select life domain').waitFor();
+    await page.locator('.knot').first().waitFor();
     if (width === 390 || width === 1440) {
+      assert.equal(await page.locator('html').getAttribute('data-world'), 'Horizon');
+      await page.getByRole('button', { name: 'Canopy', exact: true }).click();
+      assert.equal(await page.locator('html').getAttribute('data-world'), 'Canopy');
+      await page.reload();
+      await page.locator('.knot').first().waitFor();
+      assert.equal(await page.locator('html').getAttribute('data-world'), 'Canopy');
+      assert.equal(await page.locator('html').getAttribute('data-entering'), 'false');
+      const persistent = await page.locator('.home-sky canvas').elementHandle();
+      const datePicker = page.getByRole('button', { name: 'Date', exact: true });
+      await datePicker.click();
+      await page.locator('.date-pill').nth(2).click();
+      await page.locator('.scope-label').getByText('Selected date').waitFor();
+      assert.ok(await persistent.evaluate((node) => node.isConnected));
+      await page.locator('.scopebar button').click();
+      await page.locator('.scope-label').getByText('Current day').waitFor();
+      await datePicker.click();
+      assert.ok(await persistent.evaluate((node) => node.isConnected));
       await page.locator('.knot').nth(1).click();
       assert.equal(
         await page.locator('.domain-choice').nth(1).getAttribute('aria-pressed'),
@@ -44,14 +61,29 @@ try {
         'true'
       );
       await page.getByRole('button', { name: 'Orbit', exact: true }).click();
-      await page.locator('.passage').evaluate((track) => track.scrollIntoView());
+      await page.locator('.to-history').last().click();
+      await page.waitForFunction(
+        () => document.querySelector('.passage').getBoundingClientRect().top < 85
+      );
+      assert.equal(
+        await page.locator('.passage select option:checked').textContent(),
+        await page.locator('.journey-record span').last().textContent()
+      );
       await page.locator('.week-line button').first().waitFor();
       assert.equal(await page.locator('.week-line button').count(), 7);
       const current = await page.locator('.passage h2').textContent();
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await page.locator('.week-line button[aria-current=true]:last-child').waitFor();
       assert.notEqual(await page.locator('.passage h2').textContent(), current);
+      await page.getByRole('button', { name: 'Plan a next step' }).click();
+      assert.match(await page.locator('dialog textarea').inputValue(), /^Make time for /);
+      await page.keyboard.press('Escape');
       await page.evaluate(() => window.scrollTo(0, 0));
+      await page.getByRole('button', { name: 'Quick Add' }).click();
+      await page.locator('dialog input[type=search]').fill('Reading 0 min');
+      await page.locator('dialog input[type=search]').press('Enter');
+      assert.equal(await page.locator('dialog input[type=number]').inputValue(), '0');
+      await page.keyboard.press('Escape');
     }
     assert.ok((await page.locator('.journey-record').count()) > 0);
     assert.equal(await page.locator('.scopebar').isVisible(), false);
@@ -91,7 +123,19 @@ try {
     await page.getByRole('button', { name: 'Save observation' }).click();
     await page.locator('dialog').waitFor({ state: 'hidden' });
     await page.getByText('Saved.', { exact: true }).waitFor();
-    await page.locator('nav').getByRole('button', { name: 'Observatory' }).click();
+    if (width === 390) {
+      await page.keyboard.press('Control+k');
+      await page.locator('dialog input[type=search]').fill('Movement');
+      await page.locator('dialog .result').filter({ hasText: 'View history' }).click();
+      assert.equal(
+        await page
+          .locator('.observatory .controls select')
+          .first()
+          .locator('option:checked')
+          .textContent(),
+        'Movement'
+      );
+    } else await page.locator('nav').getByRole('button', { name: 'Observatory' }).click();
     await page.locator('.evidence-map').waitFor();
     const timeline = page.getByLabel('Travel through recorded dates');
     await timeline.fill('0');

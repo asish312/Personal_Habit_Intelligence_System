@@ -27,7 +27,20 @@ const core = part(read(corePaths)),
     ])
   );
 const shell = readFileSync('src/frontend/app/shell.html', 'utf8'),
-  css = readFileSync('src/frontend/app/styles.css', 'utf8');
+  css =
+    ['styles', 'world']
+      .map((name) => readFileSync('src/frontend/app/' + name + '.css', 'utf8'))
+      .join('\n') +
+    ['horizon', 'canopy']
+      .map(
+        (name) =>
+          '.' +
+          name +
+          '-art{background-image:url(data:image/webp;base64,' +
+          readFileSync('src/frontend/assets/' + name + '.webp').toString('base64') +
+          ')}'
+      )
+      .join('\n');
 const privateScript = browser(core, ui, '', 'load("src/frontend/app/private-entry.mjs");'),
   publicScript = browser(core, ui, demo, 'load("src/preview/entry.mjs").startPreview();'),
   gateway = server(read([...contracts, ...backend]));

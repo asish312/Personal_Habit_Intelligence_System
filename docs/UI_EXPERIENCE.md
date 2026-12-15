@@ -1,15 +1,26 @@
-# YUTORI — Experience quality
+# YUTORI — four views of one life
 
-Today opens onto a black sky. Orbit places the configured life domains around a procedural Saturn. Weave shows the same domains as connected light. Each view is a perspective on the selected date, with no prescribed sequence or final stage. Select a light or its name to reveal the corresponding activities and open the existing entry form. The named path includes all domains when only six lights fit in the scene.
+Today opens in Horizon. The controls below the scene let you return to the lake, visit the luminous tree in Canopy, or move into the black sky of Orbit and Weave. The same configured domains, selected date and accepted observations are available in each. You can move freely in any order.
 
-Date controls leave the scene in place. Refresh and date changes reuse the canvas when the number of domains is unchanged. The motion clock runs independently of the records. The sky may move on entry, but the planet is already there. No animation blocks capture.
+## Follow a light
 
-Search runs locally. When AI capture is enabled, Log with AI opens an editable draft. Previewing a proposal and approving records remain separate actions.
+1. Select a light by the rings or the tree, or use its named control on a phone. A filled light means at least one observation is recorded for that domain. A hollow light means none are available. The scene can show six lights at a time. A scrollable list of names keeps larger configurations accessible.
+2. Choose an activity to open the existing capture form. A chart opens the week for that metric. A book opens the Journal on the selected date.
+3. Scroll through the week in either direction. Select a date to revisit the records or open Observatory to follow the same activity over 7, 30 or 90 days. A comparison needs at least four recorded days in each of two adjacent weeks. Missing values stay absent and recorded zero stays visible.
+4. If a change would help, choose **Plan a next step**. Edit the proposed title and date before saving. Planning from history starts on the current day.
 
-Scroll past the daily records to travel through a week of numeric observations. The comparison uses the latest two seven-day periods ending on the selected date, and requires at least three recorded days in each. Select a day to open the underlying records. Observatory adds a date-based visual journey, native reversible scroll mode, date-position palette shifts, explicit keyboard date controls, and a link to the existing daily records. The analytic chart and evidence calendar remain intact. Weekly evidence can open the existing commitment form for a user-chosen adjustment.
+Journal can show earlier entries and comparable observations alongside them. It pairs numeric values only when both snapshots have the same activity ID and unit. It makes no inference about why they changed.
 
-Only foreground marks encode data. Background light and filaments are ambient motion. Missing evidence is hollow, recorded zero stays filled. The renderer reads existing snapshots and numeric history. It makes no requests per frame. Choosing an activity opens the standard capture flow when writes are enabled. Scene motion respects the system preference and the app motion setting; visibility and disposal stop frame loops. The current design is an original procedural optical field, not a claim to match proprietary reference websites.
+## Capture without leaving the day
 
-Validate live desktop and iPhone Safari composition, capture friction, reduced motion, scroll behavior, power use and comprehension. If the scene does not improve the experience, revise or remove it rather than expanding features to compensate.
+The plus opens Capture. Search or Ctrl/Cmd + K finds activities, pages, commitments and history. In the fictional preview, try **Reading 20 min**. The local shortcut checks an exact activity name or alias, a number in range and an optional matching unit. Ambiguous entries never prefill a value. Press Enter to review the first result. Saving always requires an explicit action.
 
-See [feasibility and product gates](CINEMATIC_PRODUCT_FEASIBILITY.md). No workbook or API changes.
+When available, AI drafting is a separate action. Typing in Search or Capture makes no provider request. Review the text before requesting suggestions, then choose which records to approve.
+
+## Rendering and limits
+
+The two original WebP landscapes are embedded in both HTML builds. Stars, light paths, particles and water glints are drawn in the browser. Only the marked lights, activity values and dated chart represent data. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
+
+The renderer honors reduced motion, limits particle counts on small screens and suspends animation in hidden tabs. No data calls occur per animation frame. The weekly view reads history on demand. The private app uses the same Sheets contract and deployment process.
+
+See the [pilot measures](architecture/PRODUCT-PILOT.md) and [feasibility assessment](CINEMATIC_PRODUCT_FEASIBILITY.md). Test readability, power use, capture time and perceived usefulness on real devices and owner data before claiming product impact.

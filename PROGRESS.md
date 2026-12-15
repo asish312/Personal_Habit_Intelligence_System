@@ -2,10 +2,14 @@
 
 2026-12-13 · Architecture 2.0 · owner-only staging pilot.
 
+## Living world update
+
+Horizon and Canopy join Orbit and Weave. A selected domain now leads to capture, a weekly view or Journal. Search links to activity history. Capture can prefill simple numeric observations locally. Journal pairs matching observations across two dates, and the weekly view can start an editable commitment. [Try the complete path](docs/UI_EXPERIENCE.md).
+
 ## Implemented on main
 
 - Modern source tree: six backend route slices, shared runtime contracts, FSD frontend, owner-gated Apps Script gateway and separate synthetic preview.
-- Complete pilot capture-to-insight path: activity capture, stable request replay, commitment revision checks, journal, local Find, optional AI proposal approval and historical Observatory.
+- Complete pilot capture-to-insight path: activity capture, stable request replay, commitment revision checks, journal, local search, optional AI proposal approval and historical Observatory.
 - Named workbook operations now own Raw_Events, Commitments and Manual_Entry; read models compose their projections. Setup/diagnostics are explicit exceptions. Apps Script runtime remains global and the typed adapter is transitional.
 - Historical read with date bounds, accepted evidence, null gaps and incompatible-unit rejection. Formula-target writes are checked before mutation.
 - Reproducible private and public artifacts; obsolete UI subsequently retired; rollback uses version history. CI checks strict types, import policy, behavior and artifact parity.

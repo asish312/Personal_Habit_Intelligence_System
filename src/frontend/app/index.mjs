@@ -1,8 +1,9 @@
+import { horizonClock } from '../widgets/living-horizon/index.mjs';
 import { space } from './space.mjs';
 import { createClient } from '../shared/api/index.mjs';
 import { normalizePreferences } from '../shared/preferences/index.mjs';
 import { createDialog } from '../shared/dialog/index.mjs';
-import { el, button, friendlyError } from '../shared/ui/index.mjs';
+import { el, button, friendlyError, glyph } from '../shared/ui/index.mjs';
 import { createDayStore } from '../entities/day/index.mjs';
 import { logActivity, captureForm, correctionForm } from '../features/log-activity/index.mjs';
 import { geminiInbox } from '../features/review-inbox/index.mjs';
@@ -23,7 +24,7 @@ import { lifePage } from '../pages/life/index.mjs';
 import { rhythmPage } from '../pages/rhythm/index.mjs';
 import { journalPage } from '../pages/journal/index.mjs';
 import { settingsPage } from '../pages/settings/index.mjs';
-import { destinations, renderNav, dateRibbon, glyph } from '../widgets/navigation/index.mjs';
+import { destinations, renderNav, dateRibbon } from '../widgets/navigation/index.mjs';
 const routes = destinations;
 /** @param {import('../shared/api/index.mjs').Transport} transport @param {()=>Promise<string>} [launchView] */
 export function mount(transport, launchView = async () => '') {
@@ -34,6 +35,7 @@ export function mount(transport, launchView = async () => '') {
     route = 'today',
     mutating = false;
   let settingsSection = '';
+  let selectedMetric = '';
   let datesExpanded = false;
   try {
     prefs = normalizePreferences(JSON.parse(localStorage.getItem('yutori-v2-prefs') || 'null'));
@@ -54,13 +56,33 @@ export function mount(transport, launchView = async () => '') {
   scope.setAttribute('aria-label', 'Selected date');
   const identity = el('div', '', 'brand-identity');
   identity.append(el('strong', 'YUTORI'), el('span', 'Make room for life.', 'tagline'));
-  brand.append(el('span', '◒', 'brand-mark'), identity, mode);
+  const emblem = el('span', '', 'brand-orbit');
+  emblem.append(glyph('orbit'));
+  identity.append(mode);
+  brand.append(emblem, identity);
+  const clock = el('span', '', 'local-time');
+  function tick() {
+    const now = horizonClock(new Date());
+    clock.textContent = now.label;
+    document.documentElement.dataset.phase = now.phase;
+  }
+  tick();
+  window.setInterval(tick, 30000);
+  /** @param {HTMLButtonElement} node @param {string} name @param {string} icon */
+  function iconButton(node, name, icon) {
+    node.replaceChildren(glyph(icon));
+    node.setAttribute('aria-label', name);
+    node.title = name;
+    node.classList.add('tool');
+  }
   const find = button('Search', openWorkspace),
     refresh = button('↻', () => {
       if (!mutating) void store.load(store.get().requestedDay);
     });
-  refresh.setAttribute('aria-label', 'Refresh');
+  iconButton(find, 'Search', 'search');
+  iconButton(refresh, 'Refresh', 'refresh');
   find.dataset.find = '';
+  find.append(el('span', 'Search'));
   find.title = 'Search activities, commitments and pages';
   document.addEventListener('keydown', (event) => {
     if (
@@ -82,7 +104,7 @@ export function mount(transport, launchView = async () => '') {
   sidebar.setAttribute('aria-label', 'Toggle navigation');
   sidebar.setAttribute('aria-controls', 'primary-navigation');
   nav.id = 'primary-navigation';
-  actions.append(find, refresh, settings, sidebar);
+  actions.append(clock, find, refresh, settings, sidebar);
   top.append(brand, actions);
   const scopebar = el('div', '', 'scopebar'),
     dateCaption = el('div', '', 'scope-label'),
@@ -92,28 +114,34 @@ export function mount(transport, launchView = async () => '') {
   });
   scopebar.append(dateCaption, scope, reset);
   const dates = button('Date', () => {
-    datesExpanded = scopebar.hidden;
+    datesExpanded = scopebar.hidden || scopebar.getBoundingClientRect().top < top.offsetHeight - 1;
     scopebar.hidden = !datesExpanded;
     ribbon.hidden = scopebar.hidden;
     dates.setAttribute('aria-expanded', String(datesExpanded));
+    if (datesExpanded) scopebar.scrollIntoView({ block: 'nearest' });
   });
+  iconButton(dates, 'Date', 'calendar');
   dates.setAttribute('aria-controls', 'date-controls');
   scopebar.id = 'date-controls';
   actions.insertBefore(dates, refresh);
   const fab = button('+', quickAdd, 'fab'),
     companion = button('✦', () => openAsk(), 'fab companion');
+  fab.title = 'Capture an observation or commitment';
   fab.setAttribute('aria-label', 'Quick Add');
   companion.setAttribute('aria-label', 'Log with AI');
   fab.hidden = true;
   companion.hidden = true;
   const floating = el('div', '', 'floating');
-  floating.append(companion, fab);
+  fab.replaceChildren(glyph('plus'), el('span', 'Capture'));
+  actions.append(fab);
+  floating.append(companion);
   root.append(top, nav, scopebar, ribbon, feedback, main, floating);
   scope.addEventListener('change', () => {
     if (!mutating && scope.value) void store.load(scope.value);
   });
-  /** @param {string} id */
-  function navigate(id) {
+  /** @param {string} id @param {string} [activity] */
+  function navigate(id, activity) {
+    if (activity) selectedMetric = activity;
     if (mutating || !routes.some((r) => r.id === id)) return;
     sheet.close();
     const changed = route !== id;
@@ -170,8 +198,8 @@ export function mount(transport, launchView = async () => '') {
       render();
     }
   }
-  /** @param {string} id */
-  function capture(id) {
+  /** @param {string} id @param {number} [initial] */
+  function capture(id, initial) {
     const s = snapshot(),
       a = s?.activities.find((x) => x.id === id);
     if (!s || !s.writesEnabled || s.day > s.today) return;
@@ -182,15 +210,20 @@ export function mount(transport, launchView = async () => '') {
     if (!a) return;
     sheet.open(
       a.name,
-      captureForm(a, s.day, s.today, (draft) => mutate(() => logActivity(client, draft)))
+      captureForm(a, s.day, s.today, (draft) => mutate(() => logActivity(client, draft)), initial)
     );
   }
-  function task() {
+  /** @param {string} [initial] */
+  function task(initial = '') {
     const s = snapshot();
     if (!s?.writesEnabled || !s.tasksEnabled) return;
     sheet.open(
       'New commitment',
-      commitmentForm(s.day, (draft) => mutate(() => createCommitment(client, draft)))
+      commitmentForm(
+        initial ? s.today : s.day,
+        (draft) => mutate(() => createCommitment(client, draft)),
+        initial
+      )
     );
   }
   /** @param {string} [initial] */
@@ -310,22 +343,18 @@ export function mount(transport, launchView = async () => '') {
   function openWorkspace() {
     const s = snapshot();
     if (s && !mutating)
-      sheet.open('Search YUTORI', workspace(s, routes, navigate, capture, openAsk, task));
+      sheet.open(
+        'Search YUTORI',
+        workspace(s, routes, navigate, capture, openAsk, () => task())
+      );
   }
   function quickAdd() {
     const s = snapshot();
     if (!s?.writesEnabled || mutating) return;
-    const list = el('div', '', 'results');
-    if (s.tasksEnabled) list.append(button('New commitment', task, 'result'));
-    if (s.day <= s.today)
-      for (const a of [...s.activities].sort(
-        (a, b) => Number(b.quick) - Number(a.quick) || a.name.localeCompare(b.name)
-      ))
-        list.append(button(a.name, () => capture(a.id), 'result'));
-    if (s.ai) list.append(button('Describe your day with AI', () => openAsk(), 'result'));
-    if (!list.childElementCount)
-      list.append(el('p', 'No eligible quick-capture options on this date.'));
-    sheet.open('Quick Add', list);
+    sheet.open(
+      'Capture',
+      workspace(s, routes, navigate, capture, openAsk, () => task(), true)
+    );
   }
   function render() {
     const state = store.get(),
@@ -375,8 +404,7 @@ export function mount(transport, launchView = async () => '') {
       el('span', routes.find((r) => r.id === route)?.label || 'Today', 'eyebrow'),
       el('strong', s.day === s.today ? 'Current day' : 'Selected date')
     );
-    scopebar.hidden =
-      route === 'settings' || (route === 'today' && !datesExpanded && s.day === s.today);
+    scopebar.hidden = route === 'settings' || (!datesExpanded && s.day === s.today);
     dates.setAttribute('aria-expanded', String(!scopebar.hidden));
     ribbon.hidden = scopebar.hidden;
     ribbon.replaceChildren(
@@ -404,12 +432,17 @@ export function mount(transport, launchView = async () => '') {
               void mutate(() =>
                 changeCommitment(client, { id, status: 'COMPLETED', expectedRevision })
               );
-            }
+            },
+            () => navigate('journal')
           )
         : route === 'life'
-          ? lifePage(s, task, (id, status, expectedRevision) => {
-              void mutate(() => changeCommitment(client, { id, status, expectedRevision }));
-            })
+          ? lifePage(
+              s,
+              () => task(),
+              (id, status, expectedRevision) => {
+                void mutate(() => changeCommitment(client, { id, status, expectedRevision }));
+              }
+            )
           : route === 'rhythm'
             ? rhythmPage(
                 s,
@@ -417,9 +450,14 @@ export function mount(transport, launchView = async () => '') {
                 ready,
                 (day) => {
                   route = 'today';
+                  window.scrollTo(0, 0);
                   void store.load(day);
                 },
-                task
+                task,
+                selectedMetric,
+                (id) => {
+                  selectedMetric = id;
+                }
               )
             : route === 'journal'
               ? journalPage(s, capture, client)
@@ -441,10 +479,16 @@ export function mount(transport, launchView = async () => '') {
                 );
     if (route === 'today' && ready)
       view.append(
-        week(s, client, (day) => {
-          window.scrollTo(0, 0);
-          void store.load(day);
-        })
+        week(
+          s,
+          client,
+          (day) => {
+            window.scrollTo(0, 0);
+            void store.load(day);
+          },
+          task,
+          (id) => navigate('rhythm', id)
+        )
       );
     if (!ready) {
       for (const b of Array.from(view.querySelectorAll('button,input,select,textarea')))

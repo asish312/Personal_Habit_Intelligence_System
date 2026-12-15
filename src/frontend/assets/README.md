@@ -1,3 +1,7 @@
+# Living landscape assets
+
+`horizon.webp` and `canopy.webp` are original AI-generated fantasy landscapes created for YUTORI. They depict a ringed planet above a lake and a luminous tree beside a waterfall. The build embeds both WebP files into the private and preview HTML. The artwork contains no user records, interface text or live evidence marks. The frontend adds interactive controls and ambient motion at runtime.
+
 # Cassini photographic asset
 
 - File: cassini-pia06193.jpg

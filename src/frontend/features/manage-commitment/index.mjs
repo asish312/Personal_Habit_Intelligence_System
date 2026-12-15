@@ -8,13 +8,14 @@ export function createCommitment(client, draft) {
 export function changeCommitment(client, draft) {
   return client.call('commitment.status', draft);
 }
-/** @param {string} date @param {(draft:TaskDraft,submit:HTMLButtonElement)=>Promise<void>} onSave */
-export function commitmentForm(date, onSave) {
+/** @param {string} date @param {(draft:TaskDraft,submit:HTMLButtonElement)=>Promise<void>} onSave @param {string} [initial] */
+export function commitmentForm(date, onSave, initial = '') {
   const form = el('form'),
     title = el('textarea'),
     day = el('input'),
     save = submitButton('Save commitment');
   title.required = true;
+  title.value = initial.slice(0, 240);
   title.maxLength = 240;
   title.rows = 3;
   day.type = 'date';

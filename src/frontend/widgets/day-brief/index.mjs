@@ -46,7 +46,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
     return panel;
   }
   const action = el('div', '', 'next-action');
-  action.append(el('span', 'NEXT COMMITMENT', 'eyebrow'));
+  action.append(el('span', 'Next commitment', 'eyebrow'));
   action.setAttribute('aria-label', 'Context lens');
   const unrecorded = snapshot.activities.find(
     (a) => a.quick && a.value === null && applicable(a, snapshot.day)
@@ -58,11 +58,10 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
       el(
         'p',
         next.date
-          ? 'Open commitment · due ' + formatDay(next.date, { month: 'short', day: 'numeric' })
+          ? 'Due ' + formatDay(next.date, { month: 'short', day: 'numeric' })
           : 'Open commitment · unscheduled',
         'sub'
-      ),
-      el('p', 'Record completion only after doing the work.', 'sub')
+      )
     );
     const actions = el('div', '', 'lens-actions');
     const begin = button(
@@ -81,7 +80,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
     actions.append(
       begin,
       button('Mark completed', () => complete(next.id, next.revision), 'completion-action'),
-      button('Open Life Desk', openDesk)
+      button('Life Desk', openDesk)
     );
     action.append(actions, guidance);
   } else if (priority !== 'commitments' && unrecorded) {
@@ -97,7 +96,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
     action.append(
       el('h2', 'No next action selected'),
       el('p', 'Review your commitments or return to your day.', 'sub'),
-      button('Open Life Desk', openDesk)
+      button('Life Desk', openDesk)
     );
   }
   arrival.append(action);

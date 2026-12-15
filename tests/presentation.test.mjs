@@ -87,3 +87,30 @@ assert.equal(momentIndex(-1, 30), 0);
 assert.equal(momentIndex(1.5, 30), 29);
 assert.equal(momentIndex(0.5, 7), 3);
 console.log('Journey projection and date navigation checks passed');
+
+import { localDraft } from '../src/frontend/widgets/workspace/index.mjs';
+import { validWorld } from '../src/frontend/widgets/evidence-journey/index.mjs';
+const reading = {
+  type: 'NUMBER',
+  name: 'Reading',
+  aliases: 'Read;Books',
+  unit: 'MINUTES',
+  minimum: 0,
+  maximum: 1440
+};
+assert.deepEqual(localDraft('read 0 min', [reading]), { activity: reading, value: 0 });
+assert.equal(localDraft('  Reading  15.5 minutes ', [reading]).value, 15.5);
+for (const phrase of [
+  'Reading -10',
+  'Reading 1441 min',
+  'reading 7 hours',
+  'Reading',
+  'read 0 min later',
+  'read 12:30'
+])
+  assert.equal(localDraft(phrase, [reading]), null);
+assert.equal(localDraft('Read 20', [reading, { ...reading, name: 'School' }]), null);
+assert.equal(localDraft('Read 20', [{ ...reading, type: 'TEXT' }]), null);
+for (const name of ['Horizon', 'Canopy', 'Orbit', 'Weave']) assert.equal(validWorld(name), name);
+assert.equal(validWorld('invalid'), 'Horizon');
+console.log('Local capture bounds, ambiguity and world selection passed');

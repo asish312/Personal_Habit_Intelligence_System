@@ -1,63 +1,131 @@
-import { el, button, field } from '../../shared/ui/index.mjs';
-import { searchRank, formatValue } from '../../shared/presentation/index.mjs';
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {Array<{id:string,label:string}>} routes @param {(id:string)=>void} navigate @param {(id:string)=>void} capture @param {(initial?:string)=>void} ask @param {()=>void} task */
-export function workspace(snapshot, routes, navigate, capture, ask, task) {
+import { el, button, field, glyph } from '../../shared/ui/index.mjs';
+import { searchRank, formatValue, unitLabel, formatDay } from '../../shared/presentation/index.mjs';
+/** @typedef {import('../../../contracts/api.mjs').Snapshot} Snapshot */
+
+/** A deliberately narrow grammar. Only prefill when an explicit label and unit agree.
+ * @param {string} query @param {Snapshot['activities']} activities */
+export function localDraft(query, activities) {
+  const match = /^(.+?)\s+([+-]?\d+(?:\.\d+)?)(?:\s*([^\d]+))?$/u.exec(query.trim().toLowerCase());
+  if (!match) return null;
+  const [, name, raw, unit = ''] = match;
+  const value = Number(raw);
+  const candidates = activities.filter((a) => {
+    if (a.type !== 'NUMBER' || value < a.minimum || value > a.maximum || !Number.isFinite(value))
+      return false;
+    const labels = [a.name, ...a.aliases.split(/[,;|\n]/)].map((s) => s.trim().toLowerCase());
+    const units = [a.unit, unitLabel(a.unit)].map((s) => s.toLowerCase());
+    return labels.includes(name.trim()) && (!unit || units.includes(unit.trim()));
+  });
+  return candidates.length === 1 ? { activity: candidates[0], value } : null;
+}
+
+/** @param {Snapshot} snapshot @param {Array<{id:string,label:string}>} routes @param {(id:string,activity?:string)=>void} navigate @param {(id:string,initial?:number)=>void} capture @param {(initial?:string)=>void} ask @param {()=>void} task @param {boolean} [adding] */
+export function workspace(snapshot, routes, navigate, capture, ask, task, adding = false) {
   const root = el('div', '', 'workspace'),
     search = el('input'),
     results = el('div', '', 'results'),
     draft = button('', () => ask(search.value.trim()), 'draft-link');
-  draft.hidden = !snapshot.ai || !snapshot.writesEnabled;
-  search.type = 'search';
-  search.placeholder = 'Try an activity, commitment or page…';
-  search.autocomplete = 'off';
   const eligible = snapshot.writesEnabled && snapshot.day <= snapshot.today;
+  draft.hidden = !snapshot.ai || !eligible;
+  search.type = 'search';
+  search.maxLength = 1000;
+  search.autocomplete = 'off';
+  const activities = eligible
+    ? snapshot.activities.slice().sort((a, b) => Number(b.quick) - Number(a.quick))
+    : [];
+  const example = activities.find((a) => a.type === 'NUMBER' && a.minimum <= 20 && a.maximum >= 20);
+  search.placeholder = example
+    ? 'Try “' + example.name + ' ' + formatValue(20, example.unit) + '”'
+    : adding
+      ? 'Find an activity…'
+      : 'Search by name…';
+  const entries = [
+    ...activities.map((a) => ({
+      label: a.name,
+      kind: a.type === 'TEXT' ? 'Write entry' : 'Log · ' + formatValue(a.value, a.unit),
+      aliases: a.aliases + ' ' + a.dimension,
+      action: () => capture(a.id),
+      icon: a.type === 'TEXT' ? 'book' : 'plus'
+    })),
+    ...(adding
+      ? []
+      : snapshot.activities
+          .filter((a) => a.type === 'NUMBER')
+          .map((a) => ({
+            label: a.name,
+            kind: 'View history',
+            aliases: a.aliases + ' ' + a.dimension + ' history',
+            icon: 'chart',
+            action: () => navigate('rhythm', a.id)
+          }))),
+    ...(adding
+      ? []
+      : routes.map((r) => ({
+          label: r.label,
+          kind: 'Open page',
+          aliases: '',
+          action: () => navigate(r.id),
+          icon: 'arrow'
+        }))),
+    ...(adding
+      ? []
+      : snapshot.tasks
+          .filter((t) => t.status === 'OPEN')
+          .map((t) => ({
+            label: t.title,
+            kind:
+              'Life Desk' +
+              (t.date ? ' · ' + formatDay(t.date, { month: 'short', day: 'numeric' }) : ''),
+            aliases: '',
+            icon: 'tasks',
+            action: () => navigate('life')
+          })))
+  ];
+  /** @param {string} label @param {string} detail @param {string} icon @param {()=>void} action */
+  function add(label, detail, icon, action) {
+    const row = button('', action, 'result');
+    row.append(glyph(icon), el('span', label), el('small', detail));
+    results.append(row);
+  }
   const update = () => {
     const term = search.value.trim();
+    results.scrollTop = 0;
     results.replaceChildren();
-    const entries = [
-      ...routes.map((r) => ({
-        label: r.label,
-        kind: 'Page',
-        aliases: '',
-        action: () => navigate(r.id)
-      })),
-      ...snapshot.activities
-        .filter(() => eligible)
-        .map((a) => ({
-          label: a.name,
-          kind: a.type === 'TEXT' ? 'Write entry' : 'Log · ' + formatValue(a.value, a.unit),
-          aliases: a.aliases,
-          action: () => capture(a.id)
-        })),
-      ...snapshot.tasks
-        .filter((t) => t.status === 'OPEN')
-        .map((t) => ({
-          label: t.title,
-          kind: 'Commitment',
-          aliases: '',
-          action: () => navigate('life')
-        }))
-    ];
+    const proposal = localDraft(term, activities);
+    if (proposal) {
+      const { activity, value } = proposal;
+      add(activity.name + ' · ' + formatValue(value, activity.unit), 'Review & save', 'pulse', () =>
+        capture(activity.id, value)
+      );
+    }
+    if (
+      snapshot.tasksEnabled &&
+      snapshot.writesEnabled &&
+      (!term || 'new commitment'.includes(term.toLowerCase()))
+    )
+      add('New commitment', 'Choose a date', 'tasks', task);
     const items = entries
       .map((item) => ({ ...item, rank: searchRank(term, item.label, item.aliases) }))
-      .filter((x) => x.rank > 0)
-      .sort((a, b) => b.rank - a.rank)
-      .slice(0, 18);
-    if (snapshot.tasksEnabled && snapshot.writesEnabled && !term)
-      results.append(button('New commitment', task, 'result'));
-    for (const item of items) {
-      const b = button(item.label, item.action, 'result');
-      b.append(el('small', item.kind));
-      results.append(b);
-    }
-    if (!items.length) results.append(el('p', 'No matches for this day. Try another name.', 'sub'));
+      .filter((item) => item.rank)
+      .sort((a, b) => b.rank - a.rank);
+    for (const item of items.slice(0, 24)) add(item.label, item.kind, item.icon, item.action);
+    if (items.length > 24)
+      results.append(el('small', 'Showing 24 matches. Type more to narrow the list.'));
+    if (!results.childElementCount)
+      results.append(
+        el(
+          'p',
+          eligible
+            ? 'Try an activity name or an entry like the example above.'
+            : 'Try the name of a page or a tracked activity.',
+          'sub'
+        )
+      );
     draft.replaceChildren(
-      el('strong', term ? 'Use this text to draft a log' : 'Log with AI'),
+      el('strong', term ? 'Draft this with AI' : 'Describe what happened'),
       el(
         'small',
-        term
-          ? 'Review the text before sending it'
-          : 'Describe an activity or commitment in your own words'
+        term ? 'Review the text before sending it' : 'AI can suggest records for your approval'
       )
     );
   };
@@ -86,7 +154,18 @@ export function workspace(snapshot, routes, navigate, capture, ask, task) {
             : Math.max(0, Math.min(buttons.length - 1, index + (e.key === 'ArrowDown' ? 1 : -1)))
       ]?.focus();
   });
-  root.append(field('Search on this device', search), draft, results);
+  root.append(
+    field(
+      adding ? 'What would you like to record?' : 'Search activities, commitments and pages',
+      search
+    ),
+    el(
+      'small',
+      formatDay(snapshot.day, { dateStyle: 'medium' }) +
+        ' · Local search. Nothing is saved until you confirm.'
+    )
+  );
+  root.append(results, draft);
   update();
   return root;
 }
