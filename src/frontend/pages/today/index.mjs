@@ -6,10 +6,8 @@ import { formatValue, applicable } from '../../shared/presentation/index.mjs';
 export function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
   const page = el('div', '', 'page today-grid');
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
-  const stage = el('div', '', 'universe-stage');
-  stage.append(el('span', 'LIVING UNIVERSE', 'eyebrow'));
   const domains = el('details', '', 'realm-map panel');
-  domains.append(el('summary', 'Explore life domains'));
+  domains.append(el('summary', 'Life domains'));
   for (const realm of worldEvidence(snapshot)) {
     const row = el('div', '', 'realm-row');
     const light = el('span', '', 'realm-light');
@@ -22,8 +20,7 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
     domains.append(row);
   }
   domains.append(button('Open Observatory', explore));
-  stage.append(domains);
-  page.append(stage, brief);
+  page.append(brief, domains);
   const section = el('details', '', 'panel daily-detail');
   section.append(
     el('summary', 'Daily observations'),
