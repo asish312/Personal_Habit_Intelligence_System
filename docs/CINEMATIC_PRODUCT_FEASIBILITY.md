@@ -1,7 +1,5 @@
 # YUTORI — cinematic experience and product-value feasibility
 
-Decision proposal, 2026-12-15. Reviewed main at e3eba0a5a96ba7e5f91f57a2c0b64f1761fd41eb. This is an assessment, not implementation, a visual-quality certification, or a production release.
-
 ## Implementation update
 
 The [connected views](UI_EXPERIENCE.md) now run inside the existing HTML build. Two embedded landscapes and two procedural views share the same data and selection. Canvas and native scrolling provide depth, light and reversible movement. A free-roaming 3D environment would need additional asset and device testing. This build has no external art host, extra workbook schema or new server routes.
@@ -13,24 +11,6 @@ The practical test is whether this reduces friction. Time a routine observation 
 A universe that grows with you. Make room for life.
 
 YUTORI should turn accepted personal observations, commitments and reflections into a navigable history that helps the owner decide what matters next. Preserve the fast ordinary workspace. Add one optional cinematic Journey, not a collection of unrelated themes, planets, mascots or ornamental dashboards. No life score, streak punishment, diagnosis, invented correlation or simulated evidence presented as real.
-
-The primary audience hypothesis is a busy individual who wants less manual planning and more clarity from scattered routines and commitments. Test this with real users before pricing or expanding into a multi-tenant product.
-
-## Reference synthesis
-
-| Reference | Adopt | Avoid |
-| --- | --- | --- |
-| [Antigravity](https://antigravity.google/) | Responsive organic particle formations, legible entrance | Copying branding or permanent pointer distraction |
-| [Comet](https://www.perplexity.ai/comet) | Atmosphere, depth, cinematic lighting | Random galaxy as data |
-| [Lumio](https://lumio.co.in/arc7-2026) | Reversible scroll-driven zoom, chapter color changes | Scroll hijacking or blocking capture |
-| [Zajno](https://dribbble.com/shots/25860515-Educational-Website-on-Space-Pollution) | Naturalistic scale, materials and meaningful spatial information | Repeating failed procedural Saturn |
-| [Goonies](https://webflow.com/made-in-webflow/website/the-goonies) | Optional memorable entrance | Forced repeated loading sequence |
-| [Creative Matter](https://www.cssdesignawards.com/sites/creative-matter/51065/) | Selectable objects tied to real evidence | Decorative fragments claiming to encode data |
-| [Retro grid](https://webflow.com/made-in-webflow/website/mm011-retro-3d-grid) | Perspective for transitions | Permanent retro styling |
-| [Jack Hillery](https://www.landing.love/sites/jackhillery/) | Restrained typography, whitespace, considered motion | Adding motion to every control |
-| [99designs](https://99designs.com/inspiration/websites/animation), [Vanta](https://vanta.supply/articles/best-animated-websites) | Reference library for motion and composition | Copying proprietary art or code |
-
-Reference pages were retrieved, not interactively measured or reverse engineered. Lumio motion requirements come from the owner's description. The live YUTORI Pages URL could not be retrieved in the research environment; source was inspected instead.
 
 ## Experience hypothesis: Journey
 

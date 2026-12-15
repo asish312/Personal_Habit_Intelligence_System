@@ -1,6 +1,6 @@
 # Gemini — one workbook, existing Manual_Entry tab
 
-The base trial needs no Gemini setup. Use your original YUTORI/PLIS workbook, preserve all sheets, and deploy manual logging first. When ready, enable GEMINI_ENABLED and AI_CAPTURE_ENABLED in Control_Center and set ai_access=TRUE for selected Activity_Config rows. In-app Gemini additionally requires its private API key. No second workbook, new tab or extra script property is required.
+ Use your original YUTORI/PLIS workbook, preserve all sheets, and deploy manual logging first. When ready, enable GEMINI_ENABLED and AI_CAPTURE_ENABLED in Control_Center and set ai_access=TRUE for selected Activity_Config rows. In-app Gemini additionally requires its private API key. No second workbook, new tab or extra script property is required.
 
 For external Gemini chat or eligible scheduled tasks, ask Gemini to append only to the existing Manual_Entry tab:
 - entry_id: stable unique ID (8–100 safe characters)

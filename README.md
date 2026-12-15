@@ -16,12 +16,11 @@ Imagine traveling through your recorded days in a field of light. Configured lif
 
 - Choose a commitment and record its actual outcome.
 - Capture observations, explore measured patterns and revisit evidence.
-- Reflect privately and optionally ask AI to propose records for approval.
+- Reflect privately and AI here to help humans to find propose and help you to push maximum potential to have best verison of your self.
 - Explore the same day in Horizon, Canopy, Orbit or Weave. Select a light to log an activity, follow its history or revisit a reflection.
 - Try **Reading 20 min** in Capture. Review the local draft before saving. Scroll through the week and turn a useful pattern into an editable commitment.
 
-The preview uses fictional, session-only records. The four views are available for evaluation. Real-device and private workbook checks remain open. Adaptive recovery, Living Strata and Light Echoes remain evolving directions. No claims of medical benefit or guaranteed behavior change.
-
+The preview uses fictional, session-only records. The four views are available for evaluation. Real-device and private workbook checks remain open. Adaptive recovery, Living Strata and Light Echoes remain evolving directions. 
 ## The experience
 
 One home, one useful next action, a clear way back to life. A transparent context lens explains why a suggestion appears. Observation coverage measures available evidence, never personal worth. The larger universe is open to discovery, while navigation and essential controls remain predictable and accessible.
