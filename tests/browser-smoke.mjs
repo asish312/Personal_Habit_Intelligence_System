@@ -20,11 +20,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url);
     await page.locator('.coverage-orbit').waitFor();
-    assert.equal(await page.locator('.living-sky').count(), 1);
-    assert.equal(await page.locator('.living-horizon').count(), 0);
-    assert.equal(await page.locator('html').getAttribute('data-atmosphere'), 'habitat');
-    assert.equal(await page.locator('.living-sky').getAttribute('data-renderer'), 'layered-world');
-    assert.equal(await page.locator('.living-sky').getAttribute('data-realms'), '3');
+    assert.equal(await page.locator('.living-sky, .living-horizon, .universe-stage').count(), 0);
     assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
     assert.equal(await page.locator('.scopebar').isVisible(), false);
     assert.equal(await page.locator('nav').getByRole('button', { name: 'Settings' }).count(), 0);
@@ -35,13 +31,9 @@ try {
     assert.equal(await page.locator('.scopebar').isVisible(), true);
     await page.getByRole('button', { name: 'Date', exact: true }).click();
     assert.equal(await page.locator('.scopebar').isVisible(), false);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.locator('.living-sky[data-running="false"]').waitFor();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.locator('.living-sky[data-running="true"]').waitFor();
     if (width === 390 || width === 1024) {
       const shot = await page.screenshot({ type: 'jpeg', quality: 55 });
-      console.log('VISUAL_BEGIN ' + width + ' habitat');
+      console.log('VISUAL_BEGIN ' + width + ' quiet');
       for (const chunk of shot.toString('base64').match(/.{1,6000}/g) || []) console.log(chunk);
       console.log('VISUAL_END ' + width);
     }
@@ -70,16 +62,10 @@ try {
     await page.getByRole('heading', { name: 'A quiet space for reflection.' }).waitFor();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     assert.equal(await page.getByRole('button', { name: 'Motion: On' }).count(), 0);
-    await page.getByRole('button', { name: /Appearance & living sky/ }).click();
+    await page.getByRole('button', { name: /Appearance/ }).click();
     await page.getByRole('button', { name: 'Motion: On' }).click();
     assert.equal(await page.locator('html').getAttribute('data-motion'), 'false');
-    for (const mode of ['canopy', 'weave', 'orrery']) {
-      await page.getByLabel('Living background').selectOption(mode);
-      assert.equal(await page.locator('html').getAttribute('data-atmosphere'), mode);
-      assert.equal(await page.locator('.sky-stars').isVisible(), true);
-    }
-    await page.getByLabel('Living background').selectOption('silent');
-    assert.equal(await page.locator('.living-sky').isVisible(), false);
+    assert.equal(await page.getByLabel('Living background').count(), 0);
     await page.getByRole('button', { name: '← All settings' }).click();
     assert.equal(await page.getByLabel('Living background').count(), 0);
     if (width >= 1024) {

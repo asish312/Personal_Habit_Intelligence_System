@@ -1109,32 +1109,6 @@ nav button {
 .completion-action {
   color: var(--signal);
 }
-/* Shared living sky, never a separate dashboard card. */
-.living-sky {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-  background: radial-gradient(ellipse at 70% 8%, #1d244044, transparent 54%);
-}
-.sky-stars {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-[data-atmosphere='silent'] .living-sky {
-  display: none;
-}
-.living-sky::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, #03071355, transparent 55%),
-    linear-gradient(0deg, #050b14bd, transparent 60%);
-}
 #app {
   position: relative;
   z-index: 1;
@@ -1433,99 +1407,56 @@ section.daily-detail {
   }
 }
 
-/* Open world and understated glass. */
+/* Quiet product workspace: no illustrative scene or empty hero. */
+:root[data-theme='obsidian'] {
+  --bg: #08090c;
+  --panel: #101319;
+  --surface: #181d25;
+  --line: #2b323d;
+  --accent: #e6cda3;
+  --signal: #91cdbd;
+  --text: #f1f2f3;
+  --muted: #aab4c1;
+}
 .panel,
 .page-intro,
 .brief {
-  background: #101a25e8;
-  border-color: #a9c8dc35;
-  backdrop-filter: blur(14px);
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: none;
 }
-:root[data-theme='obsidian'] {
-  --bg: #050810;
-  --panel: #101923;
-  --surface: #17232e;
-  --accent: #efd2a1;
-  --signal: #9bdfcb;
-  --text: #f4f0e7;
-  --muted: #b9c7d1;
-}
-.brand strong {
-  color: var(--accent);
-}
-.universe-stage {
-  min-height: 30vh;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+.brief h1 {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 550;
 }
 .realm-map {
-  padding: 10px 14px;
-  max-width: min(100%, 340px);
-  font-size: 13px;
+  min-width: 0;
 }
-.realm-map:not([open]) {
+.realm-map:not([open]),
+.daily-detail:not([open]) {
   display: block;
+}
+.realm-map summary,
+.daily-detail summary {
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  padding: 4px 0;
 }
 .realm-row {
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
-  padding: 7px 0;
+  padding: 8px 0;
 }
 .realm-light {
   width: 7px;
   height: 7px;
   border-radius: 50%;
 }
-.brief h1 {
-  font-family: Georgia, 'Times New Roman', serif;
-  color: #f4e2c3;
-  font-weight: 400;
-}
 @media (min-width: 1024px) {
-  .today-grid > .universe-stage {
-    grid-column: 1 / -1;
-    min-height: 34vh;
-  }
   .today-grid > .brief {
-    width: min(690px, 100%);
+    width: 100%;
   }
-}
-@media (max-width: 650px) {
-  .universe-stage {
-    min-height: 27vh;
-  }
-}
-
-.universe-stage {
-  position: relative;
-  pointer-events: none;
-}
-.universe-stage > * {
-  pointer-events: auto;
-}
-.universe-stage > .eyebrow {
-  color: #f1dfba;
-  text-shadow: 0 2px 12px #000;
-}
-.realm-map summary,
-.daily-detail summary {
-  font-weight: 600;
-  color: var(--text);
-}
-.realm-map summary {
-  padding: 4px 0;
-}
-[data-atmosphere='silent'] .universe-stage {
-  min-height: 0;
-}
-[data-atmosphere='silent'] .universe-stage > .eyebrow {
-  display: none;
-}
-[data-atmosphere='silent'] .today-grid > .universe-stage {
-  min-height: 0;
 }

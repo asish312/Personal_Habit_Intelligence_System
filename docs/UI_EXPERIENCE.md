@@ -1,9 +1,9 @@
-# YUTORI — Living universe
+# YUTORI — Experience quality
 
-The supplied reference imagery defines the visual target: a coherent inhabited Saturnian world with organic life, fluid movement, celestial scale and meaningful data. Do not confuse a photographic background or simple illustration with finished cinematic quality.
+The supplied cinematic references remain the design target. The previous procedural planet, landscape, trees and orbit effects failed visual acceptance and are removed from the working interface. No static photograph, mockup screenshot or simplified substitute is used as the world.
 
-The current renderer is a layered procedural foundation, not a photorealistic 3D simulation. The sky, canopy, water and independent particles evolve with the clock. The configured activity dimensions generate separate evidence traces; accepted observations add light to the corresponding nodes. Missing observations do not damage nature or indicate failure. The domain legend shows actual recorded and configured counts.
+The current workspace prioritizes intention, a useful next action, observations, life-domain evidence and reflection. Settings are categorized and hidden until requested. All existing records, capture, correction, commitments, historical analytics and AI approval remain available. The plain workspace is a fallback, not a claim of cinematic acceptance.
 
-The shell remains quiet: compact navigation, Find / Ask, one contextual action, expandable observations and recent records. Appearance, scene selection, motion and intelligence are in categorized Settings. Habitat, canopy, weave, orrery and silent modes use the same record source. Pointer light and ripples are decorative and never count as achievement. Reduced motion and hidden tabs suspend continuous rendering.
+A separate visual prototype must meet the reference quality for materials, light, water, living motion, composition and data-driven interaction on desktop and mobile before it is integrated. Automated tests are necessary but cannot certify artistic quality. No release claims based only on mockups or component presence. If the visual standard and practical utility cannot both be met, stop expanding the project.
 
-No workbook or API migration. Preserve capture, correction, revision-checked commitments, historical analytics, AI approval and private deployment. Authored high-fidelity environment assets, distinct creature behavior, persistent longitudinal formations and memory retrieval remain separate future work.
+No workbook or API changes.

@@ -12,7 +12,7 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
   if (!selected) {
     const categories = el('section', '', 'panel settings-categories');
     for (const [id, label, hint] of [
-      ['appearance', 'Appearance & living sky', 'Theme, atmosphere and motion'],
+      ['appearance', 'Appearance', 'Theme and motion'],
       ['life', 'Life & intelligence', 'Next action and optional companion'],
       ['data', 'Data & trust', 'Connection status and draft review']
     ]) {
@@ -38,30 +38,7 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
   const theme = button('Theme: ' + prefs.theme, () =>
     change({ theme: prefs.theme === 'obsidian' ? 'moonstone' : 'obsidian' })
   );
-  const atmosphere = el('select');
-  for (const [value, label] of [
-    ['habitat', 'Single universe'],
-    ['canopy', 'Sacred canopy'],
-    ['weave', 'Cosmic weave'],
-    ['orrery', 'Kinetic orrery'],
-    ['silent', 'Silent / no background']
-  ]) {
-    const option = el('option', label);
-    option.value = value;
-    atmosphere.append(option);
-  }
-  atmosphere.value = prefs.atmosphere;
-  atmosphere.addEventListener('change', () => {
-    if (
-      atmosphere.value === 'habitat' ||
-      atmosphere.value === 'canopy' ||
-      atmosphere.value === 'weave' ||
-      atmosphere.value === 'orrery' ||
-      atmosphere.value === 'silent'
-    )
-      change({ atmosphere: atmosphere.value });
-  });
-  appearance.append(theme, field('Living background', atmosphere), motion);
+  appearance.append(theme, motion);
   life.append(
     el('h2', 'Life & companion'),
     el('p', 'Choose whether the next step should focus on commitments or observations.', 'sub')
