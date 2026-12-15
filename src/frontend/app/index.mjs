@@ -376,10 +376,16 @@ export function mount(transport, launchView = async () => '') {
               void mutate(() => changeCommitment(client, { id, status, expectedRevision }));
             })
           : route === 'rhythm'
-            ? rhythmPage(s, client, ready, (day) => {
-                route = 'today';
-                void store.load(day);
-              }, task)
+            ? rhythmPage(
+                s,
+                client,
+                ready,
+                (day) => {
+                  route = 'today';
+                  void store.load(day);
+                },
+                task
+              )
             : route === 'journal'
               ? journalPage(s, capture)
               : settingsPage(
