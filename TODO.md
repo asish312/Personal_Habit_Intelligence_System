@@ -36,7 +36,7 @@ Follow the [living universe storyline](docs/LIVING_UNIVERSE_JOURNAL.md). Keep th
 
 - [x] Exercise the Journal state changes and AI draft entry in a browser.
 - [x] Run the responsive browser suite and check the generated private app with a simulated Apps Script connection.
-- [ ] Verify the GitHub Pages build and CI on `main`.
+- [x] Verified the [home build](https://github.com/asish312/YUTORI/commit/e0162be66a4b82ec00341c6547f6c8a1debbc79b) on GitHub Pages against the generated HTML and three captures. Tested touch and keyboard navigation on the deployed preview. [All three CI jobs passed](https://github.com/asish312/YUTORI/actions/runs/49569725103).
 - [ ] Check the private deployment with the owner’s configured activities, including a corrected check and a day with no records.
 - [ ] Check battery use and legibility on physical iOS and Android devices during a longer visit.
 
