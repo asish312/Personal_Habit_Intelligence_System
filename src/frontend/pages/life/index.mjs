@@ -17,8 +17,35 @@ export function lifePage(snapshot, add, toggle) {
     later = snapshot.tasks.filter((t) => t.status === 'OPEN' && (!t.date || t.date > snapshot.day)),
     completed = snapshot.tasks.filter((t) => t.status === 'COMPLETED'),
     other = snapshot.tasks.filter((t) => !['OPEN', 'COMPLETED'].includes(t.status));
+  const overdue = due.filter((t) => t.date < snapshot.day);
+  const current = due.filter((t) => t.date === snapshot.day);
+  for (const rows of [overdue, current, later])
+    rows.sort(
+      (a, b) =>
+        (a.priority || 'P9').localeCompare(b.priority || 'P9', undefined, { numeric: true }) ||
+        (a.date || '9999').localeCompare(b.date || '9999')
+    );
+  const first = overdue[0] || current[0];
+  if (first) {
+    header.append(
+      el(
+        'p',
+        (overdue.length ? 'Review overdue work first' : 'Due on this date') +
+          ' · ' +
+          (first.priority || 'No priority set'),
+        'eyebrow'
+      ),
+      el('h2', first.title),
+      el(
+        'p',
+        'Choose one step you can finish in ten minutes. Mark complete only when the whole commitment is done.',
+        'sub'
+      )
+    );
+  }
   const groups = [
-    { title: 'Due by selected date', rows: due },
+    { title: 'Overdue review', rows: overdue },
+    { title: 'Due on selected date', rows: current },
     { title: 'Upcoming & backlog', rows: later },
     { title: 'Completed in scope', rows: completed },
     { title: 'Other statuses', rows: other }

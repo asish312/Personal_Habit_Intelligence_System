@@ -10,4 +10,4 @@
 - Original retrieved JPEG Git blob: f6981978226a092b1e540fd256eb9a52888da407.
 - Source metadata SHA-256: a38113c9393b9f07a2afbf311498dec051c8d1f9fec33f7459c34215f0e8018c.
 
-The JPEG is distributed as credited NASA imagery, not as YUTORI-authored GPL code. No endorsement is implied. The build embeds the unmodified JPEG into both HTML deployments. The presentation applies ambient color and camera-framing effects; it is not a live observation.
+The JPEG is distributed as credited NASA imagery, not as YUTORI-authored GPL code. No endorsement is implied. The current Orbit scene is drawn procedurally. The reference photograph is not embedded in the app.

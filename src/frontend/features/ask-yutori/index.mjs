@@ -12,8 +12,10 @@ export function approveCapture(client, ids) {
 export function askForm(prepare, mode, initial = '') {
   const form = el('form'),
     input = el('textarea'),
-    save = submitButton('Prepare a proposal');
+    save = submitButton('Preview records');
   input.required = true;
+  input.placeholder = 'I read for 20 minutes this morning.';
+
   input.rows = 4;
   input.maxLength = 2000;
   input.value = initial.slice(0, 2000);

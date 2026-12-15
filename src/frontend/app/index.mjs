@@ -1,3 +1,4 @@
+import { space } from './space.mjs';
 import { createClient } from '../shared/api/index.mjs';
 import { normalizePreferences } from '../shared/preferences/index.mjs';
 import { createDialog } from '../shared/dialog/index.mjs';
@@ -17,7 +18,7 @@ import {
   proposalReview
 } from '../features/ask-yutori/index.mjs';
 import { workspace } from '../widgets/workspace/index.mjs';
-import { todayPage } from '../pages/today/index.mjs';
+import { todayPage, week } from '../pages/today/index.mjs';
 import { lifePage } from '../pages/life/index.mjs';
 import { rhythmPage } from '../pages/rhythm/index.mjs';
 import { journalPage } from '../pages/journal/index.mjs';
@@ -39,6 +40,7 @@ export function mount(transport, launchView = async () => '') {
   } catch (_) {}
   const root = document.getElementById('app');
   if (!root) throw Error('Missing app root');
+  space();
   const top = el('header', '', 'top'),
     brand = el('div', '', 'brand'),
     mode = el('small', 'Connecting…'),
@@ -53,12 +55,24 @@ export function mount(transport, launchView = async () => '') {
   const identity = el('div', '', 'brand-identity');
   identity.append(el('strong', 'YUTORI'), el('span', 'Make room for life.', 'tagline'));
   brand.append(el('span', '◒', 'brand-mark'), identity, mode);
-  const find = button('Find / Ask', openWorkspace),
+  const find = button('Search', openWorkspace),
     refresh = button('↻', () => {
       if (!mutating) void store.load(store.get().requestedDay);
     });
   refresh.setAttribute('aria-label', 'Refresh');
   find.dataset.find = '';
+  find.title = 'Search activities, commitments and pages';
+  document.addEventListener('keydown', (event) => {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === 'k' &&
+      !find.disabled &&
+      !sheet.dialog.open
+    ) {
+      event.preventDefault();
+      openWorkspace();
+    }
+  });
   const actions = el('div', '', 'top-actions');
   const settings = button('', () => navigate('settings'), 'icon-action');
   settings.append(glyph('settings'));
@@ -78,16 +92,18 @@ export function mount(transport, launchView = async () => '') {
   });
   scopebar.append(dateCaption, scope, reset);
   const dates = button('Date', () => {
-    datesExpanded = !datesExpanded;
-    render();
+    datesExpanded = scopebar.hidden;
+    scopebar.hidden = !datesExpanded;
+    ribbon.hidden = scopebar.hidden;
+    dates.setAttribute('aria-expanded', String(datesExpanded));
   });
   dates.setAttribute('aria-controls', 'date-controls');
   scopebar.id = 'date-controls';
   actions.insertBefore(dates, refresh);
   const fab = button('+', quickAdd, 'fab'),
-    companion = button('✦', openAsk, 'fab companion');
+    companion = button('✦', () => openAsk(), 'fab companion');
   fab.setAttribute('aria-label', 'Quick Add');
-  companion.setAttribute('aria-label', 'Ask YUTORI');
+  companion.setAttribute('aria-label', 'Log with AI');
   fab.hidden = true;
   companion.hidden = true;
   const floating = el('div', '', 'floating');
@@ -100,11 +116,20 @@ export function mount(transport, launchView = async () => '') {
   function navigate(id) {
     if (mutating || !routes.some((r) => r.id === id)) return;
     sheet.close();
+    const changed = route !== id;
     route = id;
     settingsSection = '';
     datesExpanded = false;
     render();
     window.scrollTo(0, 0);
+    if (changed && prefs.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      main.animate(
+        [
+          { opacity: 0.25, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'none' }
+        ],
+        { duration: 320, easing: 'ease-out' }
+      );
   }
   /** @param {Partial<typeof prefs>} patch */
   function changePrefs(patch) {
@@ -174,13 +199,13 @@ export function mount(transport, launchView = async () => '') {
     if (!s || mutating) return;
     if (!s.ai || !s.writesEnabled) {
       sheet.open(
-        'Ask YUTORI',
-        el('p', 'Optional AI capture is off. Use local Find or manual capture.')
+        'Log with AI',
+        el('p', 'Optional AI capture is off. Use Search or manual capture.')
       );
       return;
     }
     sheet.open(
-      'Ask YUTORI',
+      'Log with AI',
       askForm(
         async (text) => {
           if (mutating) return;
@@ -285,7 +310,7 @@ export function mount(transport, launchView = async () => '') {
   function openWorkspace() {
     const s = snapshot();
     if (s && !mutating)
-      sheet.open('Find / Ask YUTORI', workspace(s, routes, navigate, capture, openAsk, task));
+      sheet.open('Search YUTORI', workspace(s, routes, navigate, capture, openAsk, task));
   }
   function quickAdd() {
     const s = snapshot();
@@ -297,7 +322,7 @@ export function mount(transport, launchView = async () => '') {
         (a, b) => Number(b.quick) - Number(a.quick) || a.name.localeCompare(b.name)
       ))
         list.append(button(a.name, () => capture(a.id), 'result'));
-    if (s.ai) list.append(button('Ask YUTORI', openAsk, 'result'));
+    if (s.ai) list.append(button('Describe your day with AI', () => openAsk(), 'result'));
     if (!list.childElementCount)
       list.append(el('p', 'No eligible quick-capture options on this date.'));
     sheet.open('Quick Add', list);
@@ -308,6 +333,7 @@ export function mount(transport, launchView = async () => '') {
       ready = state.phase === 'ready' && !mutating;
     document.documentElement.dataset.theme = prefs.theme;
     document.documentElement.dataset.motion = String(prefs.motion);
+    document.documentElement.dataset.route = route;
     document.documentElement.dataset.compactNav = String(prefs.compactNav);
     sidebar.setAttribute('aria-expanded', String(!prefs.compactNav));
     settings.setAttribute('aria-current', route === 'settings' ? 'page' : 'false');
@@ -325,6 +351,8 @@ export function mount(transport, launchView = async () => '') {
     renderNav(nav, route, mutating, navigate);
     reset.disabled = !ready;
     if (!s) {
+      main.inert = false;
+      main.removeAttribute('aria-busy');
       mode.textContent = state.phase === 'error' ? 'Connection issue' : 'Waiting for data';
       const panel = el('section', '', 'panel');
       panel.append(el('p', state.error || 'Opening your space…'));
@@ -356,6 +384,13 @@ export function mount(transport, launchView = async () => '') {
         void store.load(day);
       })
     );
+    if (state.phase === 'loading' && route === 'today' && main.querySelector('.opening')) {
+      main.inert = true;
+      main.setAttribute('aria-busy', 'true');
+      return;
+    }
+    main.inert = false;
+    main.removeAttribute('aria-busy');
     const view =
       route === 'today'
         ? todayPage(
@@ -387,7 +422,7 @@ export function mount(transport, launchView = async () => '') {
                 task
               )
             : route === 'journal'
-              ? journalPage(s, capture)
+              ? journalPage(s, capture, client)
               : settingsPage(
                   s,
                   prefs,
@@ -404,6 +439,13 @@ export function mount(transport, launchView = async () => '') {
                     render();
                   }
                 );
+    if (route === 'today' && ready)
+      view.append(
+        week(s, client, (day) => {
+          window.scrollTo(0, 0);
+          void store.load(day);
+        })
+      );
     if (!ready) {
       for (const b of Array.from(view.querySelectorAll('button,input,select,textarea')))
         if (

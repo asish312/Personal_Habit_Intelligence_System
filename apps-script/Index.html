@@ -1640,6 +1640,877 @@ section.daily-detail {
     min-height: 260px;
   }
 }
+
+/* Today workspace */
+:root[data-theme='obsidian'] {
+  --bg: #0b0b12;
+  --panel: #15151f;
+  --line: #30303f;
+  --surface: #20202e;
+  --accent: #c3b4ff;
+  --muted: #b2b1c5;
+  --signal: #96dfcd;
+}
+body {
+  background: radial-gradient(ellipse at 68% 0%, #7662db12, transparent 55%), var(--bg);
+}
+button,
+input,
+select,
+textarea {
+  border-radius: 12px;
+}
+nav .nav-link,
+.top-actions button:not([data-find]) {
+  background: transparent;
+  border-color: transparent;
+}
+nav .nav-link[aria-current='page'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.brand small {
+  border-radius: 30px;
+  padding: 4px 9px;
+}
+.top-actions [data-find] {
+  border-radius: 25px;
+  padding-inline: 18px;
+}
+.today-grid {
+  gap: 20px;
+}
+.day-heading {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 14px 0 6px;
+  gap: 6px 16px;
+}
+.day-heading h1 {
+  font:
+    normal clamp(34px, 4vw, 58px) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.day-heading .eyebrow,
+.brief .eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+}
+.day-log {
+  grid-column: 2;
+  grid-row: 1/3;
+  border-radius: 30px;
+  padding-inline: 22px;
+}
+.day-log::before {
+  content: '+ ';
+  font-size: 18px;
+}
+.panel,
+.journey {
+  border-radius: 20px;
+}
+.today-grid .brief {
+  background: radial-gradient(ellipse at 0 0, #9183ff18, transparent 70%), var(--panel);
+}
+.brief .next-action {
+  padding: 0;
+  border: 0;
+  gap: 12px;
+}
+.brief .next-action h2 {
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  max-width: 23ch;
+}
+.next-action .eyebrow::before {
+  content: '✦';
+  margin-right: 9px;
+  font-size: 17px;
+}
+.lens-actions {
+  margin-top: 12px;
+}
+.lens-actions .primary {
+  padding-inline: 22px;
+}
+.brief-evidence {
+  background: #0001;
+  justify-content: space-between;
+  padding: 20px 26px;
+}
+.journey-heading h2 {
+  font-family: Georgia, serif;
+  letter-spacing: -0.03em;
+}
+.journey-controls input {
+  accent-color: var(--accent);
+}
+.today-grid > .daily-detail:not(.history-panel) {
+  grid-column: 1/-1;
+}
+.today-grid .realm-map {
+  grid-column: auto;
+}
+.today-grid summary {
+  list-style: none;
+  font-size: 17px;
+}
+.today-grid summary::after {
+  content: '+';
+  float: right;
+  color: var(--accent);
+}
+.today-grid details[open] summary::after {
+  content: '−';
+}
+.today-grid .metrics {
+  margin-block: 16px;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.metric {
+  position: relative;
+  border-radius: 14px;
+  padding: 16px;
+}
+.metric::after {
+  content: '+';
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  color: var(--accent);
+}
+.metric-label {
+  padding-right: 20px;
+}
+.metric[data-recorded='true'] .metric-label::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  margin-right: 8px;
+}
+@media (min-width: 1024px) {
+  [data-compact-nav='true'] nav::before {
+    content: '✧';
+    top: 22px;
+    left: 18px;
+    font-size: 34px;
+  }
+  .today-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .day-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .day-log {
+    display: none;
+  }
+  .brief-evidence {
+    padding: 14px;
+  }
+  .today-grid .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric {
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 650px) {
+  .brief-evidence {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+  }
+  .brief-evidence .signal-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .brief-evidence .coverage-orbit {
+    min-width: 0;
+  }
+}
+
+/* Continuous night sky and floating reading surfaces */
+body {
+  background: #060711;
+}
+.space {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+#app {
+  max-width: 1650px;
+  padding: 22px 5vw 120px;
+}
+.top {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.brand-mark {
+  display: block;
+  color: #ffe1bc;
+  font-size: 30px;
+  background: none;
+  border: 0;
+}
+.brand small,
+.top-actions button,
+.lens-actions button:not(.primary),
+.journey button:not(.knot) {
+  background: #14142766;
+  border: 1px solid #ffffff26;
+  border-radius: 30px;
+}
+.brand .tagline {
+  display: none;
+}
+:root nav#primary-navigation {
+  position: fixed;
+  top: auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96vw;
+  height: auto;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  align-items: center;
+  padding: 6px;
+  background: #111225d9;
+  border: 1px solid #ffffff30;
+  border-radius: 40px;
+  backdrop-filter: blur(24px);
+  z-index: 10;
+}
+nav#primary-navigation::before {
+  display: none;
+}
+:root nav#primary-navigation .nav-link {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px;
+  min-height: 46px;
+  border-radius: 30px;
+  justify-content: center;
+  font-size: 14px;
+}
+:root nav#primary-navigation .nav-link span {
+  display: block;
+}
+:root[data-compact-nav='false'] nav#primary-navigation .nav-link {
+  flex-direction: column;
+}
+.page .panel,
+.today-grid .brief,
+.page .page-intro,
+.page .journey,
+.page .journey-stage,
+.brief-evidence {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+.page .panel:not(.brief) {
+  border-top: 1px solid #ffffff24;
+  padding: 24px 0;
+}
+.page .page-intro {
+  border: 0 !important;
+}
+.today-grid {
+  display: block;
+}
+.opening {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+  min-height: calc(100svh - 180px);
+  padding: 3vh 0 8vh;
+}
+.focus {
+  padding-left: 2vw;
+  min-width: 0;
+}
+.day-heading {
+  display: block;
+  padding: 0;
+}
+.day-heading h1,
+.page-intro h1 {
+  font:
+    normal clamp(46px, 5vw, 88px) / 1.04 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 20px 0 0;
+  text-wrap: balance;
+}
+.eyebrow,
+.day-heading .eyebrow,
+.brief .eyebrow {
+  color: #e2c49e;
+  letter-spacing: 0.19em;
+  font-weight: 500;
+}
+.arrival-lens {
+  padding: 0;
+}
+.brief .next-action {
+  margin-top: clamp(25px, 5vh, 65px);
+  gap: 8px;
+}
+.brief .next-action h2 {
+  font: 500 clamp(19px, 1.6vw, 28px) / 1.3 system-ui;
+  max-width: 100%;
+}
+.brief .sub {
+  margin: 0;
+}
+.primary,
+.fab {
+  background: #f3dfbd;
+  border-color: #f3dfbd;
+  color: #181322;
+  border-radius: 30px;
+}
+.brief-evidence {
+  padding: 34px 0 0;
+  justify-content: start;
+  gap: 24px;
+}
+.opening .journey {
+  overflow: visible;
+}
+.opening .journey-stage {
+  height: clamp(350px, 52vh, 670px);
+  overflow: visible;
+}
+.opening .journey-heading {
+  display: none;
+}
+.opening .journey-readout {
+  bottom: 0;
+  text-align: center;
+}
+.opening .journey-readout strong {
+  font:
+    normal 25px Georgia,
+    serif;
+}
+.opening .journey-readout p {
+  font-size: 13px;
+  color: #d2cde3;
+}
+.opening .journey-controls,
+.opening .journey-footer,
+.opening .journey-details {
+  max-width: 390px;
+  margin: auto;
+  padding: 5px 12px;
+}
+.opening .journey-controls input {
+  height: 2px;
+  align-self: center;
+}
+.opening .journey-details summary {
+  font-size: 13px;
+  text-align: center;
+  font-weight: 400;
+}
+.opening .journey-details summary::after {
+  float: none;
+  margin-left: 8px;
+}
+.knot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: transparent;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.knot[hidden] {
+  display: none;
+}
+.knot::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--light);
+  border-radius: 50%;
+  background: #111323;
+  box-shadow:
+    0 0 10px var(--light),
+    0 0 28px var(--light);
+}
+.knot[data-observed='true']::before {
+  background: white;
+}
+.knot[aria-pressed='true'],
+.knot:hover {
+  outline: 1px solid var(--light);
+  outline-offset: -4px;
+}
+.today-grid .daily-detail,
+.today-grid .realm-map {
+  margin: 0 2vw;
+}
+.day-log {
+  display: inline-block;
+}
+.metric {
+  background: #090a194d;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.page:not(.today-grid) {
+  max-width: 1050px;
+  margin: 4vh auto;
+}
+[data-route='journal'] .page {
+  max-width: 750px;
+}
+[data-route='journal'] .reflection {
+  font:
+    normal 26px/1.65 Georgia,
+    serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-route='journal'] .memories {
+  margin-top: 28px;
+}
+[data-route='journal'] blockquote {
+  border-left: 1px solid var(--accent);
+  padding-left: 24px;
+  margin: 24px 0;
+}
+[data-route='life'] .desk-grid {
+  display: block;
+}
+.page .record {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #ffffff1f;
+  border-radius: 0;
+}
+.passage:not(:empty) {
+  height: 215svh;
+}
+.passage-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding-bottom: 90px;
+  text-align: center;
+}
+.passage-stage h2 {
+  font:
+    normal clamp(32px, 5vw, 76px) Georgia,
+    serif;
+}
+.passage-stage strong {
+  font-size: 26px;
+  color: #ffdfb7;
+}
+.passage-stage select {
+  max-width: min(300px, 90vw);
+  width: auto;
+}
+.week-line {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: 100%;
+}
+.week-line button {
+  width: min(12vw, 85px);
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.week-line button::before {
+  content: '';
+  display: block;
+  width: 5px;
+  border-radius: 20px;
+  height: var(--height);
+  margin: 0 auto 12px;
+  background: currentColor;
+}
+.week-line button[data-known='false']::before {
+  height: 5px;
+  background: none;
+  border: 1px solid currentColor;
+}
+.week-line button[aria-current='true'] {
+  color: #ffe4b8;
+  text-shadow: 0 0 12px currentColor;
+}
+.week-line button[aria-current='true']::before {
+  box-shadow: 0 0 14px currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='true'] #app {
+    animation: arrive 1.15s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 950px) {
+  #app {
+    padding: 14px 4vw 135px;
+  }
+  .opening {
+    grid-template-columns: 1fr;
+    padding: 28px 0;
+    gap: 12px;
+  }
+  .focus {
+    display: contents;
+  }
+  .day-heading {
+    text-align: center;
+  }
+  .day-heading h1 {
+    font-size: clamp(34px, 7vw, 54px);
+    margin-top: 10px;
+  }
+  .opening .journey {
+    grid-row: 2;
+  }
+  .opening .journey-stage {
+    height: clamp(285px, 39svh, 440px);
+  }
+  .opening .journey-readout strong {
+    font-size: 21px;
+  }
+  .brief .next-action {
+    margin-top: 14px;
+  }
+  .brief-evidence {
+    padding: 22px 0;
+    gap: 10px;
+  }
+  .brand-mark {
+    display: none;
+  }
+  .floating {
+    bottom: 100px;
+  }
+}
+@media (max-width: 650px) {
+  :root nav#primary-navigation .nav-link {
+    flex-direction: column;
+    font-size: 11px;
+    padding: 4px 0;
+    gap: 3px;
+    width: 22vw;
+  }
+  .brand small {
+    font-size: 8px;
+    padding: 2px 4px;
+  }
+  .top-actions [data-find] {
+    padding-inline: 9px;
+  }
+  .opening .journey-footer small {
+    font-size: 10px;
+  }
+  .opening .journey-footer button {
+    font-size: 11px;
+  }
+  .page-intro h1 {
+    font-size: 37px;
+  }
+  .opening .journey-controls,
+  .opening .journey-footer {
+    padding: 3px 0;
+  }
+  .opening .journey-stage {
+    min-height: 285px;
+  }
+}
+.memory button {
+  margin: 14px 8px 18px 0;
+  border-radius: 30px;
+}
+.passage-stage {
+  isolation: isolate;
+}
+.passage-stage .sub {
+  max-width: 540px;
+  line-height: 1.65;
+}
+.passage-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    circle at center,
+    hsla(calc(240 + var(--depth, 0) * 14), 80%, 68%, var(--intensity, 0.1)),
+    transparent 50%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='true'] .passage-stage h2 {
+    transform: scale(calc(1 + var(--depth, 0) * 0.018));
+    transition: transform 0.45s;
+  }
+}
+@media (min-width: 951px) {
+  .opening {
+    min-height: calc(100svh - 68px);
+    padding-bottom: 13vh;
+  }
+}
+@media (max-width: 950px) {
+  .floating {
+    right: 3vw;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 9px);
+    flex-direction: column;
+    z-index: 11;
+  }
+  .floating .fab {
+    width: 44px;
+    height: 44px;
+  }
+  :root #app:has(.fab:not([hidden])) nav#primary-navigation {
+    left: calc(50% - 25px);
+    max-width: calc(96vw - 52px);
+  }
+  :root nav#primary-navigation .nav-link {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 650px) {
+  :root #app nav#primary-navigation .nav-link {
+    width: auto;
+    padding-inline: 1.5vw;
+    font-size: clamp(10px, 2.7vw, 12px);
+  }
+  :root #app nav#primary-navigation {
+    width: 94vw;
+    gap: 0;
+  }
+  .floating {
+    right: 2vw;
+  }
+}
+
+/* The daily orbit and the historical journey share data, with different controls. */
+:root[data-theme='obsidian'] body {
+  background: #000;
+}
+:root[data-theme='obsidian'] {
+  --bg: #000;
+  --panel: #0e0e10;
+  --surface: #151516;
+  --accent: #f0d6ac;
+}
+.home-sky {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  align-content: center;
+}
+.opening .home-sky .journey-stage {
+  width: 100%;
+  height: clamp(265px, 47svh, 570px);
+}
+.home-sky .perspective {
+  display: flex;
+  gap: 6px;
+  border: 1px solid #ffffff21;
+  border-radius: 40px;
+  padding: 3px;
+}
+.opening .perspective button {
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px 20px;
+}
+.opening .perspective [aria-pressed='true'] {
+  color: #ffe2b4;
+  background: #ebc79817;
+}
+.domain-path,
+.domain-values {
+  display: flex;
+  justify-content: safe center;
+  gap: 8px;
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  position: relative;
+  scrollbar-width: thin;
+}
+.home-sky {
+  grid-template-columns: minmax(0, 1fr);
+}
+.domain-path {
+  background: linear-gradient(#f2ce982e, #f2ce982e) center 17px/100% 1px no-repeat;
+}
+.opening .domain-path button {
+  display: grid;
+  justify-items: center;
+  flex: 0 0 auto;
+  gap: 11px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 11px 10px 7px;
+  max-width: 170px;
+}
+.domain-choice::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--light);
+  background: #050506;
+  border-radius: 100%;
+}
+.domain-choice[data-observed='true']::before {
+  background: var(--light);
+  box-shadow: 0 0 13px var(--light);
+}
+.opening .domain-choice[aria-pressed='true'] {
+  color: var(--light);
+}
+.domain-choice[aria-pressed='true']::before {
+  outline: 1px solid var(--light);
+  outline-offset: 4px;
+}
+.domain-values {
+  margin-top: 7px;
+  flex-wrap: wrap;
+  max-height: 150px;
+  overflow: auto;
+}
+.opening .domain-values .journey-record {
+  display: flex;
+  align-items: center;
+  width: auto;
+  gap: 14px;
+  border: 1px solid #ffffff20;
+  background: #ffffff08;
+  padding: 10px 18px;
+  font-size: 13px;
+}
+.domain-values strong {
+  font-weight: 500;
+  color: #f4d9b3;
+}
+.domain-values .journey-record:not(:disabled)::after {
+  content: '+';
+  color: #f4d9b3;
+}
+.draft-link {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 4px;
+  background: #edc9840a;
+  border-color: #edc9844d;
+  padding: 16px;
+}
+.draft-link strong {
+  color: #efcf9c;
+}
+.draft-link strong::before {
+  content: '✦  ';
+}
+.draft-link small {
+  color: var(--muted);
+}
+[data-route='journal'] .page {
+  text-shadow: 0 2px 9px black;
+}
+@media (max-width: 950px) {
+  .opening .home-sky .journey-stage {
+    height: clamp(200px, 32svh, 360px);
+    min-height: 200px;
+  }
+  .home-sky .perspective {
+    order: 3;
+    margin-top: 12px;
+  }
+  .opening .domain-path button {
+    font-size: 12px;
+    padding-inline: 5px;
+    max-width: 32%;
+  }
+  .domain-path {
+    gap: 2px;
+  }
+  .opening .domain-values .journey-record {
+    padding: 7px 12px;
+  }
+}
+
+main[aria-busy='true']::before {
+  content: 'Updating…';
+  position: fixed;
+  top: 78px;
+  right: 5vw;
+  color: var(--muted);
+  font-size: 12px;
+}
 </style></head><body><div id="app"><noscript>YUTORI requires JavaScript.</noscript></div><script>// Generated from src/ by scripts/build.mjs. Do not edit.
 (function(){
 const factories=Object.create(null),modules=Object.create(null),active=new Set();
@@ -2026,8 +2897,10 @@ function approveCapture(client, ids) {
 function askForm(prepare, mode, initial = '') {
   const form = el('form'),
     input = el('textarea'),
-    save = submitButton('Prepare a proposal');
+    save = submitButton('Preview records');
   input.required = true;
+  input.placeholder = 'I read for 20 minutes this morning.';
+
   input.rows = 4;
   input.maxLength = 2000;
   input.value = initial.slice(0, 2000);
@@ -2653,6 +3526,7 @@ function friendlyError(error) {
 return Object.freeze({el,button,field,submitButton,friendlyError});
 });
 define("src/frontend/app/index.mjs",function(load){
+const { space } = load("src/frontend/app/space.mjs");
 const { createClient } = load("src/frontend/shared/api/index.mjs");
 const { normalizePreferences } = load("src/frontend/shared/preferences/index.mjs");
 const { createDialog } = load("src/frontend/shared/dialog/index.mjs");
@@ -2672,7 +3546,7 @@ const {
   proposalReview
 } = load("src/frontend/features/ask-yutori/index.mjs");
 const { workspace } = load("src/frontend/widgets/workspace/index.mjs");
-const { todayPage } = load("src/frontend/pages/today/index.mjs");
+const { todayPage, week } = load("src/frontend/pages/today/index.mjs");
 const { lifePage } = load("src/frontend/pages/life/index.mjs");
 const { rhythmPage } = load("src/frontend/pages/rhythm/index.mjs");
 const { journalPage } = load("src/frontend/pages/journal/index.mjs");
@@ -2694,6 +3568,7 @@ function mount(transport, launchView = async () => '') {
   } catch (_) {}
   const root = document.getElementById('app');
   if (!root) throw Error('Missing app root');
+  space();
   const top = el('header', '', 'top'),
     brand = el('div', '', 'brand'),
     mode = el('small', 'Connecting…'),
@@ -2708,12 +3583,24 @@ function mount(transport, launchView = async () => '') {
   const identity = el('div', '', 'brand-identity');
   identity.append(el('strong', 'YUTORI'), el('span', 'Make room for life.', 'tagline'));
   brand.append(el('span', '◒', 'brand-mark'), identity, mode);
-  const find = button('Find / Ask', openWorkspace),
+  const find = button('Search', openWorkspace),
     refresh = button('↻', () => {
       if (!mutating) void store.load(store.get().requestedDay);
     });
   refresh.setAttribute('aria-label', 'Refresh');
   find.dataset.find = '';
+  find.title = 'Search activities, commitments and pages';
+  document.addEventListener('keydown', (event) => {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === 'k' &&
+      !find.disabled &&
+      !sheet.dialog.open
+    ) {
+      event.preventDefault();
+      openWorkspace();
+    }
+  });
   const actions = el('div', '', 'top-actions');
   const settings = button('', () => navigate('settings'), 'icon-action');
   settings.append(glyph('settings'));
@@ -2733,16 +3620,18 @@ function mount(transport, launchView = async () => '') {
   });
   scopebar.append(dateCaption, scope, reset);
   const dates = button('Date', () => {
-    datesExpanded = !datesExpanded;
-    render();
+    datesExpanded = scopebar.hidden;
+    scopebar.hidden = !datesExpanded;
+    ribbon.hidden = scopebar.hidden;
+    dates.setAttribute('aria-expanded', String(datesExpanded));
   });
   dates.setAttribute('aria-controls', 'date-controls');
   scopebar.id = 'date-controls';
   actions.insertBefore(dates, refresh);
   const fab = button('+', quickAdd, 'fab'),
-    companion = button('✦', openAsk, 'fab companion');
+    companion = button('✦', () => openAsk(), 'fab companion');
   fab.setAttribute('aria-label', 'Quick Add');
-  companion.setAttribute('aria-label', 'Ask YUTORI');
+  companion.setAttribute('aria-label', 'Log with AI');
   fab.hidden = true;
   companion.hidden = true;
   const floating = el('div', '', 'floating');
@@ -2755,11 +3644,20 @@ function mount(transport, launchView = async () => '') {
   function navigate(id) {
     if (mutating || !routes.some((r) => r.id === id)) return;
     sheet.close();
+    const changed = route !== id;
     route = id;
     settingsSection = '';
     datesExpanded = false;
     render();
     window.scrollTo(0, 0);
+    if (changed && prefs.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      main.animate(
+        [
+          { opacity: 0.25, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'none' }
+        ],
+        { duration: 320, easing: 'ease-out' }
+      );
   }
   /** @param {Partial<typeof prefs>} patch */
   function changePrefs(patch) {
@@ -2829,13 +3727,13 @@ function mount(transport, launchView = async () => '') {
     if (!s || mutating) return;
     if (!s.ai || !s.writesEnabled) {
       sheet.open(
-        'Ask YUTORI',
-        el('p', 'Optional AI capture is off. Use local Find or manual capture.')
+        'Log with AI',
+        el('p', 'Optional AI capture is off. Use Search or manual capture.')
       );
       return;
     }
     sheet.open(
-      'Ask YUTORI',
+      'Log with AI',
       askForm(
         async (text) => {
           if (mutating) return;
@@ -2940,7 +3838,7 @@ function mount(transport, launchView = async () => '') {
   function openWorkspace() {
     const s = snapshot();
     if (s && !mutating)
-      sheet.open('Find / Ask YUTORI', workspace(s, routes, navigate, capture, openAsk, task));
+      sheet.open('Search YUTORI', workspace(s, routes, navigate, capture, openAsk, task));
   }
   function quickAdd() {
     const s = snapshot();
@@ -2952,7 +3850,7 @@ function mount(transport, launchView = async () => '') {
         (a, b) => Number(b.quick) - Number(a.quick) || a.name.localeCompare(b.name)
       ))
         list.append(button(a.name, () => capture(a.id), 'result'));
-    if (s.ai) list.append(button('Ask YUTORI', openAsk, 'result'));
+    if (s.ai) list.append(button('Describe your day with AI', () => openAsk(), 'result'));
     if (!list.childElementCount)
       list.append(el('p', 'No eligible quick-capture options on this date.'));
     sheet.open('Quick Add', list);
@@ -2963,6 +3861,7 @@ function mount(transport, launchView = async () => '') {
       ready = state.phase === 'ready' && !mutating;
     document.documentElement.dataset.theme = prefs.theme;
     document.documentElement.dataset.motion = String(prefs.motion);
+    document.documentElement.dataset.route = route;
     document.documentElement.dataset.compactNav = String(prefs.compactNav);
     sidebar.setAttribute('aria-expanded', String(!prefs.compactNav));
     settings.setAttribute('aria-current', route === 'settings' ? 'page' : 'false');
@@ -2980,6 +3879,8 @@ function mount(transport, launchView = async () => '') {
     renderNav(nav, route, mutating, navigate);
     reset.disabled = !ready;
     if (!s) {
+      main.inert = false;
+      main.removeAttribute('aria-busy');
       mode.textContent = state.phase === 'error' ? 'Connection issue' : 'Waiting for data';
       const panel = el('section', '', 'panel');
       panel.append(el('p', state.error || 'Opening your space…'));
@@ -3011,6 +3912,13 @@ function mount(transport, launchView = async () => '') {
         void store.load(day);
       })
     );
+    if (state.phase === 'loading' && route === 'today' && main.querySelector('.opening')) {
+      main.inert = true;
+      main.setAttribute('aria-busy', 'true');
+      return;
+    }
+    main.inert = false;
+    main.removeAttribute('aria-busy');
     const view =
       route === 'today'
         ? todayPage(
@@ -3042,7 +3950,7 @@ function mount(transport, launchView = async () => '') {
                 task
               )
             : route === 'journal'
-              ? journalPage(s, capture)
+              ? journalPage(s, capture, client)
               : settingsPage(
                   s,
                   prefs,
@@ -3059,6 +3967,13 @@ function mount(transport, launchView = async () => '') {
                     render();
                   }
                 );
+    if (route === 'today' && ready)
+      view.append(
+        week(s, client, (day) => {
+          window.scrollTo(0, 0);
+          void store.load(day);
+        })
+      );
     if (!ready) {
       for (const b of Array.from(view.querySelectorAll('button,input,select,textarea')))
         if (
@@ -3137,21 +4052,157 @@ mount(privateTransport(), launchView);
 
 return Object.freeze({});
 });
+define("src/frontend/app/space.mjs",function(load){
+/** Persistent camera. Keep the stars in world coordinates as the page moves. */
+function space() {
+  const sky = document.createElement('canvas');
+  sky.className = 'space';
+  sky.setAttribute('aria-hidden', 'true');
+  document.body.prepend(sky);
+  const ctx = sky.getContext('2d');
+  if (!ctx) return;
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const stars = Array.from({ length: 1450 }, () => [
+    Math.random() - 0.5,
+    Math.random() - 0.5,
+    Math.random(),
+    Math.random()
+  ]);
+  let x = 0,
+    y = 0,
+    dx = 0,
+    dy = 0,
+    last = 0,
+    frame = 0,
+    depth = 0;
+  const start = performance.now();
+  function refresh() {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  /** @param {number} time */
+  function draw(time) {
+    frame = 0;
+    if (!ctx || document.hidden) return;
+    const still = media.matches || document.documentElement.dataset.motion === 'false';
+    if (!still && time - last < 33) {
+      refresh();
+      return;
+    }
+    last = time;
+    const w = innerWidth,
+      h = innerHeight;
+    if (sky.width !== w || sky.height !== h) {
+      sky.width = w;
+      sky.height = h;
+    }
+    const scroll = scrollY / h;
+    depth = still ? 0 : depth + (scroll - depth) * 0.12;
+    x = still ? 0 : x + (dx - x) * 0.07;
+    y = still ? 0 : y + (dy - y) * 0.07;
+    const entry = still ? 0 : Math.pow(Math.max(0, 1 - (time - start) / 1600), 3);
+    ctx.clearRect(0, 0, w, h);
+    const route = document.documentElement.dataset.route;
+    const hue =
+      (route === 'journal'
+        ? 174
+        : route === 'life'
+          ? 31
+          : route === 'rhythm'
+            ? 225
+            : Number(sky.dataset.hue || 240)) +
+      depth * 32;
+    const night = document.documentElement.dataset.theme === 'obsidian';
+
+    const glow = ctx.createRadialGradient(
+      w * (0.72 + x * 0.15),
+      h * (0.42 + y * 0.18),
+      0,
+      w * 0.7,
+      h * 0.5,
+      w * 0.8
+    );
+    glow.addColorStop(0, 'hsla(' + hue + ',60%,43%,.34)');
+    glow.addColorStop(0.55, 'hsla(' + (hue + 20) + ',52%,24%,.17)');
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.globalAlpha = night ? 0.18 : 1;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    if (route === 'journal') {
+      const wave = still ? 0 : time * 0.00016;
+      for (let j = 0; j < 2; j++) {
+        const curtain = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        curtain.addColorStop(0, 'transparent');
+        curtain.addColorStop(0.52, j ? '#4676dd19' : '#38eecc20');
+        curtain.addColorStop(1, 'transparent');
+        ctx.strokeStyle = curtain;
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 68; i++) {
+          ctx.beginPath();
+          for (let px = 0; px <= w + 8; px += 8) {
+            const q = px / w;
+            const py =
+              h *
+              (0.23 +
+                j * 0.08 +
+                0.11 * Math.sin(7 * q + wave) +
+                0.032 * Math.sin(21 * q + wave * 0.8 + i * 0.016) -
+                i * 0.003);
+            ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.fillStyle = '#eeeaff';
+    for (let i = 0; i < (w < 700 ? 460 : stars.length); i++) {
+      const [a, b, c, d] = stars[i];
+      const z = (c + depth * 0.28) % 1;
+      const k = 0.65 + z * 1.8;
+      const spin = entry * 3 * (1 + d);
+      const ax = (a * Math.cos(spin) - b * Math.sin(spin)) * (1 - entry * 0.9);
+      const ay = (b * Math.cos(spin) + a * Math.sin(spin)) * (1 - entry * 0.9);
+      const px = w * (0.5 + ax * k) + x * 65 * z;
+      const py = h * (0.5 + ay * k) + y * 45 * z + Math.sin((still ? 0 : time / 6500) + i) * 6;
+      ctx.globalAlpha = (night ? 0.7 : 1) * (0.2 + d * 0.75) * Math.sin(z * Math.PI);
+      const r = 0.55 + d * d * 1.5;
+      ctx.fillRect(px, py, r, r);
+      if (d > 0.98) {
+        ctx.fillRect(px - 3, py + 0.5, 8, 0.6);
+        ctx.fillRect(px + 0.5, py - 3, 0.6, 8);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!still) refresh();
+  }
+  window.addEventListener('pointermove', (e) => {
+    dx = e.clientX / innerWidth - 0.5;
+    dy = e.clientY / innerHeight - 0.5;
+  });
+  window.addEventListener('resize', refresh);
+  media.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  new MutationObserver(refresh).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-motion', 'data-route']
+  });
+  new MutationObserver(refresh).observe(sky, { attributes: true, attributeFilter: ['data-hue'] });
+  refresh();
+}
+
+return Object.freeze({space});
+});
 define("src/frontend/pages/journal/index.mjs",function(load){
 const { el, button } = load("src/frontend/shared/ui/index.mjs");
-const { formatDay } = load("src/frontend/shared/presentation/index.mjs");
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture */
-function journalPage(snapshot, capture) {
+const { formatDay, shiftDay } = load("src/frontend/shared/presentation/index.mjs");
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {import("../../shared/api/index.mjs").Client} client */
+function journalPage(snapshot, capture, client) {
   const page = el('div', '', 'page'),
     header = el('section', '', 'panel page-intro journal-intro');
   header.append(
     el('span', formatDay(snapshot.day, { dateStyle: 'long' }), 'eyebrow'),
     el('h1', 'A quiet space for reflection.'),
-    el(
-      'p',
-      'Write what you want to remember, not what you think you should have done.',
-      'hero-copy'
-    )
+    el('p', 'What would you like to remember about this day?', 'hero-copy')
   );
   page.append(header);
   const activities = snapshot.activities.filter((a) => a.type === 'TEXT');
@@ -3175,7 +4226,51 @@ function journalPage(snapshot, capture) {
       action,
       el('p', 'Latest accepted entry for this date. Earlier observations remain in Today.', 'sub')
     );
+    const entries = snapshot.events.filter((e) => e.activity === a.id);
+    if (entries.length > 1) {
+      const memories = el('details', '', 'memories');
+      memories.append(el('summary', 'Revisit ' + entries.length + ' entries from this day'));
+      for (const entry of entries)
+        memories.append(el('blockquote', String(entry.value), 'reflection'));
+      panel.append(memories);
+    }
     page.append(panel);
+  }
+  if (activities.length && snapshot.day <= snapshot.today) {
+    const memory = el('section', '', 'panel memory');
+    const excerpt = el('div');
+    excerpt.setAttribute('aria-live', 'polite');
+    let revision = 0;
+    memory.append(el('h2', 'Look back'), el('p', 'What has changed since then?', 'sub'));
+    for (const [label, offset] of /** @type {const} */ ([
+      ['One day earlier', -1],
+      ['One week earlier', -7],
+      ['365 days earlier', -365]
+    ])) {
+      const read = button(label, async () => {
+        const day = shiftDay(snapshot.day, offset);
+        const id = ++revision;
+        excerpt.replaceChildren(el('p', 'Opening memory…'));
+        try {
+          const past = await client.call('today.get', { day });
+          if (!memory.isConnected || revision !== id) return;
+          if (past.day !== day) throw Error('Date mismatch');
+          excerpt.replaceChildren(el('p', formatDay(day, { dateStyle: 'long' }), 'eyebrow'));
+          const text = past.activities.filter(
+            (a) => a.type === 'TEXT' && a.value !== null && a.value !== ''
+          );
+          for (const a of text)
+            excerpt.append(el('h3', a.name), el('blockquote', String(a.value), 'reflection'));
+          if (!text.length) excerpt.append(el('p', 'No reflection recorded for this date.', 'sub'));
+        } catch {
+          if (revision === id)
+            excerpt.replaceChildren(el('p', 'Could not open this memory. Try again.'));
+        }
+      });
+      memory.append(read);
+    }
+    memory.append(excerpt);
+    page.append(memory);
   }
   if (!activities.length)
     page.append(
@@ -3210,8 +4305,35 @@ function lifePage(snapshot, add, toggle) {
     later = snapshot.tasks.filter((t) => t.status === 'OPEN' && (!t.date || t.date > snapshot.day)),
     completed = snapshot.tasks.filter((t) => t.status === 'COMPLETED'),
     other = snapshot.tasks.filter((t) => !['OPEN', 'COMPLETED'].includes(t.status));
+  const overdue = due.filter((t) => t.date < snapshot.day);
+  const current = due.filter((t) => t.date === snapshot.day);
+  for (const rows of [overdue, current, later])
+    rows.sort(
+      (a, b) =>
+        (a.priority || 'P9').localeCompare(b.priority || 'P9', undefined, { numeric: true }) ||
+        (a.date || '9999').localeCompare(b.date || '9999')
+    );
+  const first = overdue[0] || current[0];
+  if (first) {
+    header.append(
+      el(
+        'p',
+        (overdue.length ? 'Review overdue work first' : 'Due on this date') +
+          ' · ' +
+          (first.priority || 'No priority set'),
+        'eyebrow'
+      ),
+      el('h2', first.title),
+      el(
+        'p',
+        'Choose one step you can finish in ten minutes. Mark complete only when the whole commitment is done.',
+        'sub'
+      )
+    );
+  }
   const groups = [
-    { title: 'Due by selected date', rows: due },
+    { title: 'Overdue review', rows: overdue },
+    { title: 'Due on selected date', rows: current },
     { title: 'Upcoming & backlog', rows: later },
     { title: 'Completed in scope', rows: completed },
     { title: 'Other statuses', rows: other }
@@ -3635,10 +4757,22 @@ const { dailyJourney } = load("src/frontend/widgets/evidence-journey/index.mjs")
 const { dayBrief } = load("src/frontend/widgets/day-brief/index.mjs");
 const { worldEvidence } = load("src/frontend/widgets/living-horizon/index.mjs");
 const { el, button } = load("src/frontend/shared/ui/index.mjs");
-const { formatValue, applicable } = load("src/frontend/shared/presentation/index.mjs");
+const { formatValue, applicable, formatDay } = load("src/frontend/shared/presentation/index.mjs");
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
 function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
   const page = el('div', '', 'page today-grid');
+  const intro = el('header', '', 'day-heading');
+  intro.append(
+    el(
+      'span',
+      formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
+      'eyebrow'
+    ),
+    el('h1', snapshot.intention || 'Make room for life.')
+  );
+  const log = button('Log activity', () => capture(''), 'primary day-log');
+  log.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
+
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
   const domains = el('details', '', 'realm-map panel');
   domains.append(el('summary', 'Life domains'));
@@ -3654,8 +4788,14 @@ function todayPage(snapshot, capture, desk, priority, correct, explore, complete
     domains.append(row);
   }
   domains.append(button('Open Observatory', explore));
-  page.append(brief, dailyJourney(snapshot, explore, capture), domains);
+  const opening = el('div', '', 'opening');
+  const focus = el('div', '', 'focus');
+  focus.append(intro, brief);
+  opening.append(focus, dailyJourney(snapshot, explore, capture));
+  page.append(opening);
+
   const section = el('details', '', 'panel daily-detail');
+
   section.append(
     el('summary', 'Daily observations'),
     el('p', 'Capture what actually happened.', 'sub')
@@ -3681,7 +4821,7 @@ function todayPage(snapshot, capture, desk, priority, correct, explore, complete
   }
   if (!grid.childElementCount) grid.append(el('p', 'No configured quick activities.'));
   section.append(grid);
-  const all = button('Log another activity', () => capture(''), 'primary');
+  const all = log;
   all.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
   section.append(all);
   page.append(section);
@@ -3725,11 +4865,143 @@ function todayPage(snapshot, capture, desk, priority, correct, explore, complete
   renderEvents();
   if (snapshot.events.length === 80)
     history.append(el('p', 'Showing the latest 80 accepted observations for this date.', 'sub'));
-  page.append(history);
+  page.append(domains, history);
   return page;
 }
 
-return Object.freeze({todayPage});
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot
+ * @param {import('../../shared/api/index.mjs').Client} client
+ * @param {(day:string)=>void} open */
+function week(snapshot, client, open) {
+  const activities = snapshot.activities.filter((a) => a.type === 'NUMBER');
+  const track = el('section', '', 'passage');
+  if (!activities.length || snapshot.day > snapshot.today) return track;
+  const stage = el('div', '', 'passage-stage'),
+    picker = el('select'),
+    date = el('h2'),
+    value = el('strong'),
+    description = el('p', '', 'sub');
+  picker.setAttribute('aria-label', 'Activity through time');
+  for (const activity of activities) {
+    const option = el('option', activity.name);
+    option.value = activity.id;
+    picker.append(option);
+  }
+  const timeline = el('div', '', 'week-line');
+  stage.append(
+    el('span', 'Scroll through the past week', 'eyebrow'),
+    picker,
+    date,
+    value,
+    timeline,
+    description
+  );
+  track.append(stage);
+  let revision = 0;
+  let sync = () => {};
+  async function load() {
+    const id = ++revision;
+    sync = () => {};
+    timeline.replaceChildren();
+    date.textContent = 'Reading history…';
+    value.textContent = '';
+    description.textContent = '';
+    try {
+      const data = await client.call('observatory.get', {
+        activityId: picker.value,
+        end: snapshot.day,
+        days: 30
+      });
+      if (id !== revision || !track.isConnected) return;
+      const ordered = data.points.slice().sort((a, b) => b.date.localeCompare(a.date));
+      const points = ordered.slice(0, 7);
+      const previous = ordered.slice(7, 14).flatMap((p) => (p.value === null ? [] : [p.value]));
+      const recorded = points.flatMap((p) => (p.value === null ? [] : [p.value]));
+      const range = Math.max(1, ...recorded.map(Math.abs));
+      const bars = points.map((p) => {
+        const bar = button(formatDay(p.date, { weekday: 'short' }), () => open(p.date));
+        bar.setAttribute(
+          'aria-label',
+          'Open ' +
+            p.date +
+            ' · ' +
+            (p.value === null ? 'Not recorded' : formatValue(p.value, data.unit))
+        );
+        bar.style.setProperty(
+          '--height',
+          p.value === null ? '0px' : 5 + (55 * Math.abs(p.value)) / range + 'px'
+        );
+        bar.dataset.known = String(p.value !== null);
+        timeline.append(bar);
+        return bar;
+      });
+      description.textContent = recorded.length + ' of 7 days recorded. ';
+      if (recorded.length >= 3 && previous.length >= 3) {
+        const recent = recorded.reduce((a, b) => a + b, 0) / recorded.length;
+        const baseline = previous.reduce((a, b) => a + b, 0) / previous.length;
+        description.textContent +=
+          'Daily average on recorded days was ' +
+          formatValue(Number(recent.toFixed(2)), data.unit) +
+          ' this week and ' +
+          formatValue(Number(baseline.toFixed(2)), data.unit) +
+          ' across ' +
+          previous.length +
+          ' recorded days the week before. ';
+        if (recent !== baseline) description.textContent += 'Revisit a day to see what changed.';
+      } else
+        description.textContent +=
+          'Select a day to revisit it. Week comparisons need three recorded days in each week.';
+      let last = -1;
+      sync = () => {
+        const fraction = Math.min(
+          1,
+          Math.max(
+            0,
+            -track.getBoundingClientRect().top / Math.max(1, track.offsetHeight - innerHeight)
+          )
+        );
+        const index = Math.round(fraction * (points.length - 1));
+        if (last === index) return;
+        last = index;
+        const p = points[index];
+        stage.style.setProperty('--depth', String(index));
+        stage.style.setProperty(
+          '--intensity',
+          String(p?.value == null ? 0.04 : 0.12 + (0.22 * Math.abs(p.value)) / range)
+        );
+        date.textContent = p
+          ? formatDay(p.date, { weekday: 'long', month: 'long', day: 'numeric' })
+          : 'No dates available';
+        value.textContent =
+          !p || p.value === null ? 'Not recorded' : formatValue(p.value, data.unit);
+        bars.forEach((bar, i) => bar.setAttribute('aria-current', String(i === index)));
+      };
+      sync();
+    } catch {
+      if (id === revision) date.textContent = 'History unavailable. Try another activity.';
+    }
+  }
+  picker.addEventListener('change', load);
+  const scroll = () => sync();
+  const watch = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      if (!revision) void load();
+      window.addEventListener('scroll', scroll, { passive: true });
+      sync();
+    } else window.removeEventListener('scroll', scroll);
+  });
+  watch.observe(track);
+  const cleanup = new MutationObserver(() => {
+    if (track.isConnected) return;
+    watch.disconnect();
+    cleanup.disconnect();
+    window.removeEventListener('scroll', scroll);
+  });
+  cleanup.observe(document.body, { childList: true, subtree: true });
+  return track;
+}
+
+return Object.freeze({todayPage,week});
 });
 define("src/frontend/widgets/day-brief/index.mjs",function(load){
 const { evidence } = load("src/frontend/entities/day/index.mjs");
@@ -3739,16 +5011,7 @@ const { coverage, applicable, formatDay } = load("src/frontend/shared/presentati
 function dayBrief(snapshot, openDesk, capture, priority, explore, complete) {
   const facts = evidence(snapshot),
     progress = coverage(snapshot),
-    panel = el('section', '', 'panel brief'),
-    intro = el('div', '', 'brief-intro');
-  intro.append(
-    el(
-      'span',
-      formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
-      'eyebrow'
-    ),
-    el('h1', snapshot.intention || 'Make room for life.')
-  );
+    panel = el('section', '', 'panel brief');
   const orbit = button('', explore, 'coverage-orbit');
   orbit.setAttribute(
     'aria-label',
@@ -3768,10 +5031,7 @@ function dayBrief(snapshot, openDesk, capture, priority, explore, complete) {
   track.setAttribute('aria-hidden', 'true');
   track.append(el('span'));
   orbit.append(center, track);
-  const overview = el('div', '', 'brief-overview');
-  overview.append(intro);
   const arrival = el('div', '', 'arrival-lens');
-  arrival.append(overview);
   panel.append(arrival);
   const signals = el('div', '', 'signal-strip');
   for (const [number, label] of [
@@ -4259,43 +5519,367 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
     });
   }
   select(selected);
-  renderField(canvas, moments, () => selected, historical);
+  renderField(canvas, moments, () => selected, true);
   return root;
 }
+
+// The same sky survives synchronous snapshot replacements. Only the data bindings change.
+let chosenDomain = '';
+let weave = false;
+/** @type {{stage:HTMLDivElement,moments:Moment[],pick:(index:number)=>void,index:number}|undefined} */
+let orbit;
 
 /** @param {Snapshot} snapshot @param {()=>void} explore @param {(id:string)=>void} capture */
 function dailyJourney(snapshot, explore, capture) {
   const moments = domainMoments(snapshot);
-  const evidence = el('div', '', 'journey-evidence');
-  const root = scene(moments, 'The shape of today', false, explore, (index) => {
-    const moment = moments[index];
+  const root = el('section', '', 'journey home-sky');
+  if (!moments.length) {
+    root.append(
+      el('p', 'No life domains configured yet.', 'sub'),
+      button('Open Observatory', explore)
+    );
+    return root;
+  }
+  const rail = el('div', '', 'domain-path');
+  rail.setAttribute('role', 'group');
+  rail.setAttribute('aria-label', 'Select life domain');
+  const evidence = el('div', '', 'domain-values');
+  evidence.setAttribute('aria-live', 'polite');
+  const buttons = moments.map((m, i) => {
+    const b = button(m.label, () => pick(i), 'domain-choice');
+    b.dataset.observed = String(m.observed);
+    b.style.setProperty('--light', tint(m.hue, 1, 80));
+    rail.append(b);
+    return b;
+  });
+  const canvas = el('canvas', '', 'journey-canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  if (!orbit || !orbit.stage.isConnected || orbit.moments.length !== moments.length) {
+    const stage = el('div', '', 'journey-stage');
+    stage.append(canvas);
+    const model = { stage, moments, pick, index: 0 };
+    orbit = model;
+    canvas.addEventListener('pick', (e) => {
+      if (e instanceof CustomEvent) model.pick(e.detail);
+    });
+    orbitField(canvas, model.moments, () => model.index);
+  }
+  const current = orbit;
+  current.moments.splice(0, current.moments.length, ...moments);
+  current.pick = pick;
+  current.stage.querySelectorAll('.knot').forEach((node, i) => {
+    if (!(node instanceof HTMLButtonElement)) return;
+    const m = moments[i];
+    node.disabled = false;
+    node.title = m.label + ' · ' + m.detail;
+    node.setAttribute('aria-label', node.title);
+    node.dataset.observed = String(m.observed);
+    node.style.setProperty('--light', tint(m.hue, 1, 82));
+  });
+  function refresh() {
+    current.stage.querySelector('canvas')?.dispatchEvent(new Event('journey-change'));
+  }
+  /** @param {number} index */
+  function pick(index) {
+    const m = moments[index];
+    chosenDomain = m.label;
+    current.index = index;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    if (rail.isConnected && rail.scrollWidth > rail.clientWidth)
+      rail.scrollLeft =
+        buttons[index].offsetLeft - (rail.clientWidth - buttons[index].offsetWidth) / 2;
     evidence.replaceChildren();
-    for (const activity of snapshot.activities.filter(
-      (a) => (a.dimension.trim() || 'Observations') === moment.label
+    for (const a of snapshot.activities.filter(
+      (a) => (a.dimension.trim() || 'Observations') === m.label
     )) {
-      const row = button('', () => capture(activity.id), 'journey-record');
-      row.append(
-        el('span', activity.name),
-        el('small', formatValue(activity.value, activity.unit))
-      );
+      const row = button('', () => capture(a.id), 'journey-record');
+      const value =
+        a.value === null
+          ? 'Not recorded'
+          : a.type === 'TEXT'
+            ? 'Entry recorded'
+            : formatValue(a.value, a.unit);
+      row.append(el('span', a.name), el('strong', value));
       row.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
       evidence.append(row);
     }
-  });
-  if (moments.length) {
-    const list = el('details', '', 'journey-details');
-    list.append(el('summary', 'Inspect selected domain'), evidence);
-    root.append(list);
+    refresh();
   }
+  const switcher = el('div', '', 'perspective');
+  const rings = button('Orbit', () => change(false));
+  const threads = button('Weave', () => change(true));
+  /** @param {boolean} next */
+  function change(next) {
+    weave = next;
+    rings.setAttribute('aria-pressed', String(!weave));
+    threads.setAttribute('aria-pressed', String(weave));
+    refresh();
+  }
+  switcher.append(rings, threads);
+  root.append(switcher, current.stage, rail, evidence);
+  change(weave);
+  pick(
+    Math.max(
+      0,
+      moments.findIndex((m) => m.label === chosenDomain)
+    )
+  );
+  requestAnimationFrame(() => {
+    if (rail.isConnected)
+      rail.scrollLeft =
+        buttons[current.index].offsetLeft -
+        (rail.clientWidth - buttons[current.index].offsetWidth) / 2;
+  });
   return root;
 }
-
 /** @param {Series} data @param {string} domain @param {(day:string)=>void} openDay */
 function historicalJourney(data, domain, openDay) {
   return scene(historyMoments(data, domain), 'A passage through time', true, (index) => {
     const point = data.points[index];
     if (point) openDay(point.date);
   });
+}
+/** Project a tilted disk in two passes around its opaque core.
+ * @param {HTMLCanvasElement} canvas @param {Moment[]} moments @param {()=>number} selection */
+function orbitField(canvas, moments, selection) {
+  const ctx = canvas.getContext('2d');
+  const host = canvas.parentElement;
+  if (!ctx || !host) return;
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const knots = moments.map((m, i) => {
+    const knot = button(
+      '',
+      () => {
+        canvas.dispatchEvent(new CustomEvent('pick', { detail: i }));
+      },
+      'knot'
+    );
+    knot.title = m.label + ' · ' + m.detail;
+    knot.setAttribute('aria-label', knot.title);
+    knot.dataset.observed = String(m.observed);
+    knot.style.setProperty('--light', tint(m.hue, 1, 82));
+    host.append(knot);
+    return knot;
+  });
+  const particles = Array.from({ length: 9000 }, (_, i) => {
+    const spread = noise(i + 99);
+    return [
+      noise(i) * 6.283,
+      0.46 + spread * spread * 0.9,
+      (noise(i + 183) - 0.5) * (0.018 + spread * 0.13),
+      noise(i + 301)
+    ];
+  });
+  let last = 0,
+    frame = 0,
+    visible = false,
+    px = 0,
+    tilt = 0;
+  function refresh() {
+    if (visible && !frame && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  /** @param {number} time */
+  function draw(time) {
+    frame = 0;
+    if (!ctx || !host || !visible || document.hidden) return;
+    const still = media.matches || document.documentElement.dataset.motion === 'false';
+    if (!still && time - last < 40) {
+      refresh();
+      return;
+    }
+    last = time;
+    const w = host.clientWidth,
+      h = host.clientHeight;
+    const scale = Math.min(devicePixelRatio, 1.6);
+    if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+    }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const index = selection(),
+      m = moments[index];
+    const t = still ? 0 : time / 1000;
+    tilt += ((still ? 0 : px) - tilt) * 0.08;
+    const R = Math.min(w * 0.36, h * 0.62);
+    const angle = -0.37 + tilt * 0.18;
+    ctx.translate(w / 2, h * 0.47);
+    const count = w < 480 ? 3400 : particles.length;
+    const visibleCount = Math.min(6, moments.length);
+    if (weave) {
+      const span = Math.min(w * 0.39, h * 0.39);
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, span * 0.8);
+      glow.addColorStop(0, '#fff');
+      glow.addColorStop(0.04, '#fff3c5');
+      glow.addColorStop(0.18, '#fdb27666');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(-span, -span, span * 2, span * 2);
+      ctx.globalCompositeOperation = 'lighter';
+      knots.forEach((node, i) => {
+        const offset = (i - index + moments.length) % moments.length;
+        node.hidden = offset >= 6;
+        if (node.hidden) return;
+        const a = (6.283 * (moments.length <= 6 ? i : offset)) / visibleCount - 0.6;
+        const x = Math.cos(a) * w * 0.34,
+          y = Math.sin(a) * h * 0.34;
+        node.style.left = w / 2 + x + 'px';
+        node.style.top = h * 0.47 + y + 'px';
+        node.setAttribute('aria-pressed', String(i === index));
+        const moment = moments[i];
+        ctx.strokeStyle = tint(moment.hue, 0.12);
+        for (let k = 0; k < 22; k++) {
+          const bend = span * (0.2 + 0.2 * Math.sin(t * 0.35 + k * 0.31 + i));
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(
+            x * 0.45 - y * 0.45,
+            y * 0.45 + x * 0.45,
+            x + bend * Math.cos(a + 2),
+            y + bend * Math.sin(a + 2),
+            x,
+            y
+          );
+          ctx.stroke();
+        }
+        ctx.fillStyle = tint(moment.hue, 0.68, 76);
+        for (let j = 0; j < Math.floor((count / visibleCount) * 0.55); j++) {
+          const [phase, b, c, d] = particles[j];
+          const distance = span * (0.035 + (b - 0.46) * 0.34);
+          const angle = phase * 0.24 + distance * 0.13 + t * 0.19 + i + (j % 3) * 2.094;
+          ctx.fillRect(
+            x + Math.cos(angle) * distance + c * span,
+            y + Math.sin(angle) * distance * 0.72 + c * span,
+            d * 1.65,
+            d * 1.65
+          );
+        }
+      });
+      ctx.globalCompositeOperation = 'source-over';
+      if (!still) refresh();
+      return;
+    }
+    ctx.rotate(angle);
+    const r = R * 0.45;
+    const halo = ctx.createRadialGradient(0, 0, r * 0.92, 0, 0, Math.min(R * 1.35, h * 0.46));
+    halo.addColorStop(0, '#fff2d9');
+    halo.addColorStop(0.035, '#ffb883aa');
+    halo.addColorStop(0.18, tint(m.hue, 0.1 + m.weight * 0.13));
+    halo.addColorStop(0.54, '#8260ef22');
+    halo.addColorStop(1, 'transparent');
+    ctx.fillStyle = halo;
+    ctx.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+
+    for (let pass = 0; pass < 2; pass++) {
+      if (pass) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#d1ae82';
+        ctx.fillRect(-r, -r, r * 2, r * 2);
+        for (let j = 0; j < 120; j++) {
+          const v = j / 60 - 1;
+          const intensity =
+            0.54 + 0.17 * Math.cos(v * 14) + 0.13 * Math.sin(v * 41) + noise(j) * 0.15;
+          ctx.strokeStyle = 'hsl(' + (31 + 7 * v) + ' 51% ' + intensity * 85 + '%)';
+          ctx.lineWidth = r / 47;
+          ctx.beginPath();
+          ctx.moveTo(-r, v * r);
+          ctx.quadraticCurveTo(0, (v + 0.38 * (1 - v * v)) * r, r, v * r);
+          ctx.stroke();
+        }
+        const planet = ctx.createRadialGradient(
+          -r * 0.84,
+          -r * 0.58,
+          0,
+          -r * 0.94,
+          -r * 0.5,
+          r * 1.96
+        );
+        planet.addColorStop(0, '#ffefc8');
+        planet.addColorStop(0.31, '#ffdfaa77');
+        planet.addColorStop(0.54, '#28183060');
+        planet.addColorStop(0.72, '#080819ed');
+        planet.addColorStop(1, '#010107');
+        ctx.fillStyle = planet;
+        ctx.fillRect(-r, -r, 2 * r, 2 * r);
+        ctx.restore();
+      }
+      for (let j = 0; j < 106; j++) {
+        ctx.strokeStyle = j > 66 && j < 72 ? 'transparent' : j < 67 ? '#ffe0b54f' : '#fff3dc24';
+        ctx.lineWidth = j === 4 ? 1.3 : 0.5;
+        const radius = R * (0.54 + j * 0.006);
+        ctx.beginPath();
+        ctx.ellipse(
+          0,
+          0,
+          radius,
+          radius * 0.31,
+          0,
+          pass ? 0 : Math.PI,
+          pass ? Math.PI : 2 * Math.PI
+        );
+        ctx.stroke();
+      }
+      for (let i = 0; i < count; i++) {
+        const [a, b, c, d] = particles[i];
+        const theta = a + (t * 0.08) / b;
+        const z = Math.sin(theta);
+        if ((z > 0 ? 1 : 0) !== pass) continue;
+        const x = R * b * Math.cos(theta),
+          y = R * (b * z * 0.31 + c + 0.016 * Math.sin(3 * theta + b * 19 + t * 0.25));
+        ctx.fillStyle = b < 0.64 ? '#ffd0a0' : d > 0.52 ? '#fff6ea' : '#b4afff';
+        ctx.globalAlpha = (0.16 + d * 0.8) * (1.4 - b * 0.65);
+        const size = 0.45 + d * d * 1.55;
+        ctx.fillRect(x, y, size, size * 0.8);
+      }
+      ctx.globalAlpha = 1;
+    }
+    knots.forEach((node, i) => {
+      const delta = (i - index + moments.length) % moments.length;
+      if (node.hidden !== delta >= 6) node.hidden = delta >= 6;
+      if (node.hidden) return;
+      const a = 0.98 + ((moments.length <= 6 ? i : delta) * 6.283) / Math.min(6, moments.length);
+      const x = R * Math.cos(a),
+        y = R * 0.31 * Math.sin(a);
+      node.style.left = w / 2 + x * Math.cos(angle) - y * Math.sin(angle) + 'px';
+      node.style.top = h * 0.47 + x * Math.sin(angle) + y * Math.cos(angle) + 'px';
+      node.setAttribute('aria-pressed', String(i === index));
+    });
+    if (!still) refresh();
+  }
+  host.addEventListener('pointermove', (e) => {
+    px = (e.clientX - host.getBoundingClientRect().left) / host.clientWidth - 0.5;
+  });
+  host.addEventListener('pointerleave', () => {
+    px = 0;
+  });
+  canvas.addEventListener('journey-change', () => {
+    const sky = document.querySelector('.space');
+    if (sky instanceof HTMLElement) sky.dataset.hue = String(moments[selection()].hue);
+    refresh();
+  });
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries[0].isIntersecting;
+    refresh();
+  });
+  const resize = new ResizeObserver(refresh);
+  const removal = new MutationObserver(() => {
+    if (canvas.isConnected) return;
+    visible = false;
+    observer.disconnect();
+    resize.disconnect();
+    removal.disconnect();
+    media.removeEventListener('change', refresh);
+    document.removeEventListener('visibilitychange', refresh);
+  });
+  observer.observe(canvas);
+  resize.observe(canvas);
+  removal.observe(document.body, { childList: true, subtree: true });
+  media.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  canvas.dispatchEvent(new Event('journey-change'));
 }
 
 return Object.freeze({domainHue,domainMoments,historyMoments,momentIndex,dailyJourney,historicalJourney});
@@ -4422,9 +6006,11 @@ const { searchRank, formatValue } = load("src/frontend/shared/presentation/index
 function workspace(snapshot, routes, navigate, capture, ask, task) {
   const root = el('div', '', 'workspace'),
     search = el('input'),
-    results = el('div', '', 'results');
+    results = el('div', '', 'results'),
+    draft = button('', () => ask(search.value.trim()), 'draft-link');
+  draft.hidden = !snapshot.ai || !snapshot.writesEnabled;
   search.type = 'search';
-  search.placeholder = 'Find activities, commitments, pages…';
+  search.placeholder = 'Try an activity, commitment or page…';
   search.autocomplete = 'off';
   const eligible = snapshot.writesEnabled && snapshot.day <= snapshot.today;
   const update = () => {
@@ -4441,7 +6027,7 @@ function workspace(snapshot, routes, navigate, capture, ask, task) {
         .filter(() => eligible)
         .map((a) => ({
           label: a.name,
-          kind: 'Log · ' + formatValue(a.value, a.unit),
+          kind: a.type === 'TEXT' ? 'Write entry' : 'Log · ' + formatValue(a.value, a.unit),
           aliases: a.aliases,
           action: () => capture(a.id)
         })),
@@ -4466,16 +6052,16 @@ function workspace(snapshot, routes, navigate, capture, ask, task) {
       b.append(el('small', item.kind));
       results.append(b);
     }
-    if (!items.length) results.append(el('p', 'No matches in this selected snapshot.', 'sub'));
-    if (snapshot.ai && snapshot.writesEnabled) {
-      const b = button(
-        term ? 'Prepare an Ask YUTORI draft' : 'Ask YUTORI',
-        () => ask(term),
-        'result ask-result'
-      );
-      b.append(el('small', 'Explicit review before saving'));
-      results.append(b);
-    }
+    if (!items.length) results.append(el('p', 'No matches for this day. Try another name.', 'sub'));
+    draft.replaceChildren(
+      el('strong', term ? 'Use this text to draft a log' : 'Log with AI'),
+      el(
+        'small',
+        term
+          ? 'Review the text before sending it'
+          : 'Describe an activity or commitment in your own words'
+      )
+    );
   };
   search.addEventListener('input', update);
   search.addEventListener('keydown', (e) => {
@@ -4502,11 +6088,7 @@ function workspace(snapshot, routes, navigate, capture, ask, task) {
             : Math.max(0, Math.min(buttons.length - 1, index + (e.key === 'ArrowDown' ? 1 : -1)))
       ]?.focus();
   });
-  root.append(
-    el('p', 'Navigate or capture from one place. Search stays on this device.', 'sub'),
-    field('Find locally', search),
-    results
-  );
+  root.append(field('Search on this device', search), draft, results);
   update();
   return root;
 }

@@ -4,9 +4,11 @@ import { searchRank, formatValue } from '../../shared/presentation/index.mjs';
 export function workspace(snapshot, routes, navigate, capture, ask, task) {
   const root = el('div', '', 'workspace'),
     search = el('input'),
-    results = el('div', '', 'results');
+    results = el('div', '', 'results'),
+    draft = button('', () => ask(search.value.trim()), 'draft-link');
+  draft.hidden = !snapshot.ai || !snapshot.writesEnabled;
   search.type = 'search';
-  search.placeholder = 'Find activities, commitments, pages…';
+  search.placeholder = 'Try an activity, commitment or page…';
   search.autocomplete = 'off';
   const eligible = snapshot.writesEnabled && snapshot.day <= snapshot.today;
   const update = () => {
@@ -23,7 +25,7 @@ export function workspace(snapshot, routes, navigate, capture, ask, task) {
         .filter(() => eligible)
         .map((a) => ({
           label: a.name,
-          kind: 'Log · ' + formatValue(a.value, a.unit),
+          kind: a.type === 'TEXT' ? 'Write entry' : 'Log · ' + formatValue(a.value, a.unit),
           aliases: a.aliases,
           action: () => capture(a.id)
         })),
@@ -48,16 +50,16 @@ export function workspace(snapshot, routes, navigate, capture, ask, task) {
       b.append(el('small', item.kind));
       results.append(b);
     }
-    if (!items.length) results.append(el('p', 'No matches in this selected snapshot.', 'sub'));
-    if (snapshot.ai && snapshot.writesEnabled) {
-      const b = button(
-        term ? 'Prepare an Ask YUTORI draft' : 'Ask YUTORI',
-        () => ask(term),
-        'result ask-result'
-      );
-      b.append(el('small', 'Explicit review before saving'));
-      results.append(b);
-    }
+    if (!items.length) results.append(el('p', 'No matches for this day. Try another name.', 'sub'));
+    draft.replaceChildren(
+      el('strong', term ? 'Use this text to draft a log' : 'Log with AI'),
+      el(
+        'small',
+        term
+          ? 'Review the text before sending it'
+          : 'Describe an activity or commitment in your own words'
+      )
+    );
   };
   search.addEventListener('input', update);
   search.addEventListener('keydown', (e) => {
@@ -84,11 +86,7 @@ export function workspace(snapshot, routes, navigate, capture, ask, task) {
             : Math.max(0, Math.min(buttons.length - 1, index + (e.key === 'ArrowDown' ? 1 : -1)))
       ]?.focus();
   });
-  root.append(
-    el('p', 'Navigate or capture from one place. Search stays on this device.', 'sub'),
-    field('Find locally', search),
-    results
-  );
+  root.append(field('Search on this device', search), draft, results);
   update();
   return root;
 }

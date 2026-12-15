@@ -2,10 +2,22 @@ import { dailyJourney } from '../../widgets/evidence-journey/index.mjs';
 import { dayBrief } from '../../widgets/day-brief/index.mjs';
 import { worldEvidence } from '../../widgets/living-horizon/index.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
-import { formatValue, applicable } from '../../shared/presentation/index.mjs';
+import { formatValue, applicable, formatDay } from '../../shared/presentation/index.mjs';
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete */
 export function todayPage(snapshot, capture, desk, priority, correct, explore, complete) {
   const page = el('div', '', 'page today-grid');
+  const intro = el('header', '', 'day-heading');
+  intro.append(
+    el(
+      'span',
+      formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
+      'eyebrow'
+    ),
+    el('h1', snapshot.intention || 'Make room for life.')
+  );
+  const log = button('Log activity', () => capture(''), 'primary day-log');
+  log.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
+
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
   const domains = el('details', '', 'realm-map panel');
   domains.append(el('summary', 'Life domains'));
@@ -21,8 +33,14 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
     domains.append(row);
   }
   domains.append(button('Open Observatory', explore));
-  page.append(brief, dailyJourney(snapshot, explore, capture), domains);
+  const opening = el('div', '', 'opening');
+  const focus = el('div', '', 'focus');
+  focus.append(intro, brief);
+  opening.append(focus, dailyJourney(snapshot, explore, capture));
+  page.append(opening);
+
   const section = el('details', '', 'panel daily-detail');
+
   section.append(
     el('summary', 'Daily observations'),
     el('p', 'Capture what actually happened.', 'sub')
@@ -48,7 +66,7 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   }
   if (!grid.childElementCount) grid.append(el('p', 'No configured quick activities.'));
   section.append(grid);
-  const all = button('Log another activity', () => capture(''), 'primary');
+  const all = log;
   all.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
   section.append(all);
   page.append(section);
@@ -92,6 +110,138 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   renderEvents();
   if (snapshot.events.length === 80)
     history.append(el('p', 'Showing the latest 80 accepted observations for this date.', 'sub'));
-  page.append(history);
+  page.append(domains, history);
   return page;
+}
+
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot
+ * @param {import('../../shared/api/index.mjs').Client} client
+ * @param {(day:string)=>void} open */
+export function week(snapshot, client, open) {
+  const activities = snapshot.activities.filter((a) => a.type === 'NUMBER');
+  const track = el('section', '', 'passage');
+  if (!activities.length || snapshot.day > snapshot.today) return track;
+  const stage = el('div', '', 'passage-stage'),
+    picker = el('select'),
+    date = el('h2'),
+    value = el('strong'),
+    description = el('p', '', 'sub');
+  picker.setAttribute('aria-label', 'Activity through time');
+  for (const activity of activities) {
+    const option = el('option', activity.name);
+    option.value = activity.id;
+    picker.append(option);
+  }
+  const timeline = el('div', '', 'week-line');
+  stage.append(
+    el('span', 'Scroll through the past week', 'eyebrow'),
+    picker,
+    date,
+    value,
+    timeline,
+    description
+  );
+  track.append(stage);
+  let revision = 0;
+  let sync = () => {};
+  async function load() {
+    const id = ++revision;
+    sync = () => {};
+    timeline.replaceChildren();
+    date.textContent = 'Reading history…';
+    value.textContent = '';
+    description.textContent = '';
+    try {
+      const data = await client.call('observatory.get', {
+        activityId: picker.value,
+        end: snapshot.day,
+        days: 30
+      });
+      if (id !== revision || !track.isConnected) return;
+      const ordered = data.points.slice().sort((a, b) => b.date.localeCompare(a.date));
+      const points = ordered.slice(0, 7);
+      const previous = ordered.slice(7, 14).flatMap((p) => (p.value === null ? [] : [p.value]));
+      const recorded = points.flatMap((p) => (p.value === null ? [] : [p.value]));
+      const range = Math.max(1, ...recorded.map(Math.abs));
+      const bars = points.map((p) => {
+        const bar = button(formatDay(p.date, { weekday: 'short' }), () => open(p.date));
+        bar.setAttribute(
+          'aria-label',
+          'Open ' +
+            p.date +
+            ' · ' +
+            (p.value === null ? 'Not recorded' : formatValue(p.value, data.unit))
+        );
+        bar.style.setProperty(
+          '--height',
+          p.value === null ? '0px' : 5 + (55 * Math.abs(p.value)) / range + 'px'
+        );
+        bar.dataset.known = String(p.value !== null);
+        timeline.append(bar);
+        return bar;
+      });
+      description.textContent = recorded.length + ' of 7 days recorded. ';
+      if (recorded.length >= 3 && previous.length >= 3) {
+        const recent = recorded.reduce((a, b) => a + b, 0) / recorded.length;
+        const baseline = previous.reduce((a, b) => a + b, 0) / previous.length;
+        description.textContent +=
+          'Daily average on recorded days was ' +
+          formatValue(Number(recent.toFixed(2)), data.unit) +
+          ' this week and ' +
+          formatValue(Number(baseline.toFixed(2)), data.unit) +
+          ' across ' +
+          previous.length +
+          ' recorded days the week before. ';
+        if (recent !== baseline) description.textContent += 'Revisit a day to see what changed.';
+      } else
+        description.textContent +=
+          'Select a day to revisit it. Week comparisons need three recorded days in each week.';
+      let last = -1;
+      sync = () => {
+        const fraction = Math.min(
+          1,
+          Math.max(
+            0,
+            -track.getBoundingClientRect().top / Math.max(1, track.offsetHeight - innerHeight)
+          )
+        );
+        const index = Math.round(fraction * (points.length - 1));
+        if (last === index) return;
+        last = index;
+        const p = points[index];
+        stage.style.setProperty('--depth', String(index));
+        stage.style.setProperty(
+          '--intensity',
+          String(p?.value == null ? 0.04 : 0.12 + (0.22 * Math.abs(p.value)) / range)
+        );
+        date.textContent = p
+          ? formatDay(p.date, { weekday: 'long', month: 'long', day: 'numeric' })
+          : 'No dates available';
+        value.textContent =
+          !p || p.value === null ? 'Not recorded' : formatValue(p.value, data.unit);
+        bars.forEach((bar, i) => bar.setAttribute('aria-current', String(i === index)));
+      };
+      sync();
+    } catch {
+      if (id === revision) date.textContent = 'History unavailable. Try another activity.';
+    }
+  }
+  picker.addEventListener('change', load);
+  const scroll = () => sync();
+  const watch = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      if (!revision) void load();
+      window.addEventListener('scroll', scroll, { passive: true });
+      sync();
+    } else window.removeEventListener('scroll', scroll);
+  });
+  watch.observe(track);
+  const cleanup = new MutationObserver(() => {
+    if (track.isConnected) return;
+    watch.disconnect();
+    cleanup.disconnect();
+    window.removeEventListener('scroll', scroll);
+  });
+  cleanup.observe(document.body, { childList: true, subtree: true });
+  return track;
 }

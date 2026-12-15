@@ -24,9 +24,36 @@ try {
     assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
     await page.locator('.journey-canvas').waitFor();
     await page.getByLabel('Select life domain').waitFor();
-    await page.getByText('Inspect selected domain').click();
+    if (width === 390 || width === 1440) {
+      await page.locator('.knot').nth(1).click();
+      assert.equal(
+        await page.locator('.domain-choice').nth(1).getAttribute('aria-pressed'),
+        'true'
+      );
+      await page.getByRole('button', { name: 'Weave', exact: true }).click();
+      const sky = await page.locator('.home-sky canvas').elementHandle();
+      await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+      await page.locator('.domain-choice:not(:disabled)').first().waitFor();
+      assert.ok(await sky.evaluate((node) => node.isConnected));
+      assert.equal(
+        await page.locator('.domain-choice').nth(1).getAttribute('aria-pressed'),
+        'true'
+      );
+      assert.equal(
+        await page.getByRole('button', { name: 'Weave', exact: true }).getAttribute('aria-pressed'),
+        'true'
+      );
+      await page.getByRole('button', { name: 'Orbit', exact: true }).click();
+      await page.locator('.passage').evaluate((track) => track.scrollIntoView());
+      await page.locator('.week-line button').first().waitFor();
+      assert.equal(await page.locator('.week-line button').count(), 7);
+      const current = await page.locator('.passage h2').textContent();
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.locator('.week-line button[aria-current=true]:last-child').waitFor();
+      assert.notEqual(await page.locator('.passage h2').textContent(), current);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
     assert.ok((await page.locator('.journey-record').count()) > 0);
-    await page.getByText('Inspect selected domain').click();
     assert.equal(await page.locator('.scopebar').isVisible(), false);
     assert.equal(await page.locator('nav').getByRole('button', { name: 'Settings' }).count(), 0);
     const noOverflow = () =>
@@ -49,7 +76,15 @@ try {
     await lens.getByRole('button', { name: 'Mark completed' }).click();
     await lens.getByRole('heading', { name: 'Plan a quiet family evening' }).waitFor();
     await page.getByText('Saved.', { exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Find / Ask', exact: true }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    if (width === 390) {
+      const query = page.locator('dialog input[type=search]');
+      await query.fill('read 20 minutes');
+      await page.locator('.draft-link').click();
+      assert.equal(await page.locator('dialog textarea').inputValue(), 'read 20 minutes');
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Search', exact: true }).click();
+    }
     await page.locator('dialog input[type=search]').fill('Reading');
     await page.locator('dialog .result').first().click();
     await page.locator('dialog input[type=number]').fill('12');
@@ -85,6 +120,8 @@ try {
     await page.getByRole('heading', { name: 'Make room for what matters.' }).waitFor();
     await page.locator('nav').getByRole('button', { name: 'Journal' }).click();
     await page.getByRole('heading', { name: 'A quiet space for reflection.' }).waitFor();
+    await page.getByRole('button', { name: 'One week earlier' }).click();
+    await page.locator('.memory .eyebrow').waitFor();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     assert.equal(await page.getByRole('button', { name: 'Motion: On' }).count(), 0);
     await page.getByRole('button', { name: /Appearance/ }).click();

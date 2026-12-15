@@ -404,41 +404,365 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
     });
   }
   select(selected);
-  renderField(canvas, moments, () => selected, historical);
+  renderField(canvas, moments, () => selected, true);
   return root;
 }
+
+// The same sky survives synchronous snapshot replacements. Only the data bindings change.
+let chosenDomain = '';
+let weave = false;
+/** @type {{stage:HTMLDivElement,moments:Moment[],pick:(index:number)=>void,index:number}|undefined} */
+let orbit;
 
 /** @param {Snapshot} snapshot @param {()=>void} explore @param {(id:string)=>void} capture */
 export function dailyJourney(snapshot, explore, capture) {
   const moments = domainMoments(snapshot);
-  const evidence = el('div', '', 'journey-evidence');
-  const root = scene(moments, 'The shape of today', false, explore, (index) => {
-    const moment = moments[index];
+  const root = el('section', '', 'journey home-sky');
+  if (!moments.length) {
+    root.append(
+      el('p', 'No life domains configured yet.', 'sub'),
+      button('Open Observatory', explore)
+    );
+    return root;
+  }
+  const rail = el('div', '', 'domain-path');
+  rail.setAttribute('role', 'group');
+  rail.setAttribute('aria-label', 'Select life domain');
+  const evidence = el('div', '', 'domain-values');
+  evidence.setAttribute('aria-live', 'polite');
+  const buttons = moments.map((m, i) => {
+    const b = button(m.label, () => pick(i), 'domain-choice');
+    b.dataset.observed = String(m.observed);
+    b.style.setProperty('--light', tint(m.hue, 1, 80));
+    rail.append(b);
+    return b;
+  });
+  const canvas = el('canvas', '', 'journey-canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  if (!orbit || !orbit.stage.isConnected || orbit.moments.length !== moments.length) {
+    const stage = el('div', '', 'journey-stage');
+    stage.append(canvas);
+    const model = { stage, moments, pick, index: 0 };
+    orbit = model;
+    canvas.addEventListener('pick', (e) => {
+      if (e instanceof CustomEvent) model.pick(e.detail);
+    });
+    orbitField(canvas, model.moments, () => model.index);
+  }
+  const current = orbit;
+  current.moments.splice(0, current.moments.length, ...moments);
+  current.pick = pick;
+  current.stage.querySelectorAll('.knot').forEach((node, i) => {
+    if (!(node instanceof HTMLButtonElement)) return;
+    const m = moments[i];
+    node.disabled = false;
+    node.title = m.label + ' · ' + m.detail;
+    node.setAttribute('aria-label', node.title);
+    node.dataset.observed = String(m.observed);
+    node.style.setProperty('--light', tint(m.hue, 1, 82));
+  });
+  function refresh() {
+    current.stage.querySelector('canvas')?.dispatchEvent(new Event('journey-change'));
+  }
+  /** @param {number} index */
+  function pick(index) {
+    const m = moments[index];
+    chosenDomain = m.label;
+    current.index = index;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    if (rail.isConnected && rail.scrollWidth > rail.clientWidth)
+      rail.scrollLeft =
+        buttons[index].offsetLeft - (rail.clientWidth - buttons[index].offsetWidth) / 2;
     evidence.replaceChildren();
-    for (const activity of snapshot.activities.filter(
-      (a) => (a.dimension.trim() || 'Observations') === moment.label
+    for (const a of snapshot.activities.filter(
+      (a) => (a.dimension.trim() || 'Observations') === m.label
     )) {
-      const row = button('', () => capture(activity.id), 'journey-record');
-      row.append(
-        el('span', activity.name),
-        el('small', formatValue(activity.value, activity.unit))
-      );
+      const row = button('', () => capture(a.id), 'journey-record');
+      const value =
+        a.value === null
+          ? 'Not recorded'
+          : a.type === 'TEXT'
+            ? 'Entry recorded'
+            : formatValue(a.value, a.unit);
+      row.append(el('span', a.name), el('strong', value));
       row.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
       evidence.append(row);
     }
-  });
-  if (moments.length) {
-    const list = el('details', '', 'journey-details');
-    list.append(el('summary', 'Inspect selected domain'), evidence);
-    root.append(list);
+    refresh();
   }
+  const switcher = el('div', '', 'perspective');
+  const rings = button('Orbit', () => change(false));
+  const threads = button('Weave', () => change(true));
+  /** @param {boolean} next */
+  function change(next) {
+    weave = next;
+    rings.setAttribute('aria-pressed', String(!weave));
+    threads.setAttribute('aria-pressed', String(weave));
+    refresh();
+  }
+  switcher.append(rings, threads);
+  root.append(switcher, current.stage, rail, evidence);
+  change(weave);
+  pick(
+    Math.max(
+      0,
+      moments.findIndex((m) => m.label === chosenDomain)
+    )
+  );
+  requestAnimationFrame(() => {
+    if (rail.isConnected)
+      rail.scrollLeft =
+        buttons[current.index].offsetLeft -
+        (rail.clientWidth - buttons[current.index].offsetWidth) / 2;
+  });
   return root;
 }
-
 /** @param {Series} data @param {string} domain @param {(day:string)=>void} openDay */
 export function historicalJourney(data, domain, openDay) {
   return scene(historyMoments(data, domain), 'A passage through time', true, (index) => {
     const point = data.points[index];
     if (point) openDay(point.date);
   });
+}
+/** Project a tilted disk in two passes around its opaque core.
+ * @param {HTMLCanvasElement} canvas @param {Moment[]} moments @param {()=>number} selection */
+function orbitField(canvas, moments, selection) {
+  const ctx = canvas.getContext('2d');
+  const host = canvas.parentElement;
+  if (!ctx || !host) return;
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const knots = moments.map((m, i) => {
+    const knot = button(
+      '',
+      () => {
+        canvas.dispatchEvent(new CustomEvent('pick', { detail: i }));
+      },
+      'knot'
+    );
+    knot.title = m.label + ' · ' + m.detail;
+    knot.setAttribute('aria-label', knot.title);
+    knot.dataset.observed = String(m.observed);
+    knot.style.setProperty('--light', tint(m.hue, 1, 82));
+    host.append(knot);
+    return knot;
+  });
+  const particles = Array.from({ length: 9000 }, (_, i) => {
+    const spread = noise(i + 99);
+    return [
+      noise(i) * 6.283,
+      0.46 + spread * spread * 0.9,
+      (noise(i + 183) - 0.5) * (0.018 + spread * 0.13),
+      noise(i + 301)
+    ];
+  });
+  let last = 0,
+    frame = 0,
+    visible = false,
+    px = 0,
+    tilt = 0;
+  function refresh() {
+    if (visible && !frame && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  /** @param {number} time */
+  function draw(time) {
+    frame = 0;
+    if (!ctx || !host || !visible || document.hidden) return;
+    const still = media.matches || document.documentElement.dataset.motion === 'false';
+    if (!still && time - last < 40) {
+      refresh();
+      return;
+    }
+    last = time;
+    const w = host.clientWidth,
+      h = host.clientHeight;
+    const scale = Math.min(devicePixelRatio, 1.6);
+    if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+    }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const index = selection(),
+      m = moments[index];
+    const t = still ? 0 : time / 1000;
+    tilt += ((still ? 0 : px) - tilt) * 0.08;
+    const R = Math.min(w * 0.36, h * 0.62);
+    const angle = -0.37 + tilt * 0.18;
+    ctx.translate(w / 2, h * 0.47);
+    const count = w < 480 ? 3400 : particles.length;
+    const visibleCount = Math.min(6, moments.length);
+    if (weave) {
+      const span = Math.min(w * 0.39, h * 0.39);
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, span * 0.8);
+      glow.addColorStop(0, '#fff');
+      glow.addColorStop(0.04, '#fff3c5');
+      glow.addColorStop(0.18, '#fdb27666');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(-span, -span, span * 2, span * 2);
+      ctx.globalCompositeOperation = 'lighter';
+      knots.forEach((node, i) => {
+        const offset = (i - index + moments.length) % moments.length;
+        node.hidden = offset >= 6;
+        if (node.hidden) return;
+        const a = (6.283 * (moments.length <= 6 ? i : offset)) / visibleCount - 0.6;
+        const x = Math.cos(a) * w * 0.34,
+          y = Math.sin(a) * h * 0.34;
+        node.style.left = w / 2 + x + 'px';
+        node.style.top = h * 0.47 + y + 'px';
+        node.setAttribute('aria-pressed', String(i === index));
+        const moment = moments[i];
+        ctx.strokeStyle = tint(moment.hue, 0.12);
+        for (let k = 0; k < 22; k++) {
+          const bend = span * (0.2 + 0.2 * Math.sin(t * 0.35 + k * 0.31 + i));
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(
+            x * 0.45 - y * 0.45,
+            y * 0.45 + x * 0.45,
+            x + bend * Math.cos(a + 2),
+            y + bend * Math.sin(a + 2),
+            x,
+            y
+          );
+          ctx.stroke();
+        }
+        ctx.fillStyle = tint(moment.hue, 0.68, 76);
+        for (let j = 0; j < Math.floor((count / visibleCount) * 0.55); j++) {
+          const [phase, b, c, d] = particles[j];
+          const distance = span * (0.035 + (b - 0.46) * 0.34);
+          const angle = phase * 0.24 + distance * 0.13 + t * 0.19 + i + (j % 3) * 2.094;
+          ctx.fillRect(
+            x + Math.cos(angle) * distance + c * span,
+            y + Math.sin(angle) * distance * 0.72 + c * span,
+            d * 1.65,
+            d * 1.65
+          );
+        }
+      });
+      ctx.globalCompositeOperation = 'source-over';
+      if (!still) refresh();
+      return;
+    }
+    ctx.rotate(angle);
+    const r = R * 0.45;
+    const halo = ctx.createRadialGradient(0, 0, r * 0.92, 0, 0, Math.min(R * 1.35, h * 0.46));
+    halo.addColorStop(0, '#fff2d9');
+    halo.addColorStop(0.035, '#ffb883aa');
+    halo.addColorStop(0.18, tint(m.hue, 0.1 + m.weight * 0.13));
+    halo.addColorStop(0.54, '#8260ef22');
+    halo.addColorStop(1, 'transparent');
+    ctx.fillStyle = halo;
+    ctx.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+
+    for (let pass = 0; pass < 2; pass++) {
+      if (pass) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#d1ae82';
+        ctx.fillRect(-r, -r, r * 2, r * 2);
+        for (let j = 0; j < 120; j++) {
+          const v = j / 60 - 1;
+          const intensity =
+            0.54 + 0.17 * Math.cos(v * 14) + 0.13 * Math.sin(v * 41) + noise(j) * 0.15;
+          ctx.strokeStyle = 'hsl(' + (31 + 7 * v) + ' 51% ' + intensity * 85 + '%)';
+          ctx.lineWidth = r / 47;
+          ctx.beginPath();
+          ctx.moveTo(-r, v * r);
+          ctx.quadraticCurveTo(0, (v + 0.38 * (1 - v * v)) * r, r, v * r);
+          ctx.stroke();
+        }
+        const planet = ctx.createRadialGradient(
+          -r * 0.84,
+          -r * 0.58,
+          0,
+          -r * 0.94,
+          -r * 0.5,
+          r * 1.96
+        );
+        planet.addColorStop(0, '#ffefc8');
+        planet.addColorStop(0.31, '#ffdfaa77');
+        planet.addColorStop(0.54, '#28183060');
+        planet.addColorStop(0.72, '#080819ed');
+        planet.addColorStop(1, '#010107');
+        ctx.fillStyle = planet;
+        ctx.fillRect(-r, -r, 2 * r, 2 * r);
+        ctx.restore();
+      }
+      for (let j = 0; j < 106; j++) {
+        ctx.strokeStyle = j > 66 && j < 72 ? 'transparent' : j < 67 ? '#ffe0b54f' : '#fff3dc24';
+        ctx.lineWidth = j === 4 ? 1.3 : 0.5;
+        const radius = R * (0.54 + j * 0.006);
+        ctx.beginPath();
+        ctx.ellipse(
+          0,
+          0,
+          radius,
+          radius * 0.31,
+          0,
+          pass ? 0 : Math.PI,
+          pass ? Math.PI : 2 * Math.PI
+        );
+        ctx.stroke();
+      }
+      for (let i = 0; i < count; i++) {
+        const [a, b, c, d] = particles[i];
+        const theta = a + (t * 0.08) / b;
+        const z = Math.sin(theta);
+        if ((z > 0 ? 1 : 0) !== pass) continue;
+        const x = R * b * Math.cos(theta),
+          y = R * (b * z * 0.31 + c + 0.016 * Math.sin(3 * theta + b * 19 + t * 0.25));
+        ctx.fillStyle = b < 0.64 ? '#ffd0a0' : d > 0.52 ? '#fff6ea' : '#b4afff';
+        ctx.globalAlpha = (0.16 + d * 0.8) * (1.4 - b * 0.65);
+        const size = 0.45 + d * d * 1.55;
+        ctx.fillRect(x, y, size, size * 0.8);
+      }
+      ctx.globalAlpha = 1;
+    }
+    knots.forEach((node, i) => {
+      const delta = (i - index + moments.length) % moments.length;
+      if (node.hidden !== delta >= 6) node.hidden = delta >= 6;
+      if (node.hidden) return;
+      const a = 0.98 + ((moments.length <= 6 ? i : delta) * 6.283) / Math.min(6, moments.length);
+      const x = R * Math.cos(a),
+        y = R * 0.31 * Math.sin(a);
+      node.style.left = w / 2 + x * Math.cos(angle) - y * Math.sin(angle) + 'px';
+      node.style.top = h * 0.47 + x * Math.sin(angle) + y * Math.cos(angle) + 'px';
+      node.setAttribute('aria-pressed', String(i === index));
+    });
+    if (!still) refresh();
+  }
+  host.addEventListener('pointermove', (e) => {
+    px = (e.clientX - host.getBoundingClientRect().left) / host.clientWidth - 0.5;
+  });
+  host.addEventListener('pointerleave', () => {
+    px = 0;
+  });
+  canvas.addEventListener('journey-change', () => {
+    const sky = document.querySelector('.space');
+    if (sky instanceof HTMLElement) sky.dataset.hue = String(moments[selection()].hue);
+    refresh();
+  });
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries[0].isIntersecting;
+    refresh();
+  });
+  const resize = new ResizeObserver(refresh);
+  const removal = new MutationObserver(() => {
+    if (canvas.isConnected) return;
+    visible = false;
+    observer.disconnect();
+    resize.disconnect();
+    removal.disconnect();
+    media.removeEventListener('change', refresh);
+    document.removeEventListener('visibilitychange', refresh);
+  });
+  observer.observe(canvas);
+  resize.observe(canvas);
+  removal.observe(document.body, { childList: true, subtree: true });
+  media.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  canvas.dispatchEvent(new Event('journey-change'));
 }

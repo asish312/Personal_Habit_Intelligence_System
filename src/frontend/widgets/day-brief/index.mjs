@@ -5,16 +5,7 @@ import { coverage, applicable, formatDay } from '../../shared/presentation/index
 export function dayBrief(snapshot, openDesk, capture, priority, explore, complete) {
   const facts = evidence(snapshot),
     progress = coverage(snapshot),
-    panel = el('section', '', 'panel brief'),
-    intro = el('div', '', 'brief-intro');
-  intro.append(
-    el(
-      'span',
-      formatDay(snapshot.day, { weekday: 'long', month: 'long', day: 'numeric' }),
-      'eyebrow'
-    ),
-    el('h1', snapshot.intention || 'Make room for life.')
-  );
+    panel = el('section', '', 'panel brief');
   const orbit = button('', explore, 'coverage-orbit');
   orbit.setAttribute(
     'aria-label',
@@ -34,10 +25,7 @@ export function dayBrief(snapshot, openDesk, capture, priority, explore, complet
   track.setAttribute('aria-hidden', 'true');
   track.append(el('span'));
   orbit.append(center, track);
-  const overview = el('div', '', 'brief-overview');
-  overview.append(intro);
   const arrival = el('div', '', 'arrival-lens');
-  arrival.append(overview);
   panel.append(arrival);
   const signals = el('div', '', 'signal-strip');
   for (const [number, label] of [
