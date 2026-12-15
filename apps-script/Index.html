@@ -3886,6 +3886,8 @@ function renderField(canvas, moments, selection) {
     disposed = false,
     last = 0,
     camera = selection(),
+    palette = moments[selection()]?.hue ?? 197,
+    pointerGlow = 0,
     pointerX = 0,
     pointerY = 0,
     width = 1,
@@ -3904,8 +3906,11 @@ function renderField(canvas, moments, selection) {
   function paint(time) {
     if (!ctx || disposed) return;
     const active = moments[selection()];
-    const hue = active?.hue ?? 197;
     const moving = motion();
+    const targetHue = active?.hue ?? 197;
+    const hueDelta = ((targetHue - palette + 540) % 360) - 180;
+    palette = (palette + hueDelta * (moving ? 0.07 : 1) + 360) % 360;
+    const hue = palette;
     const t = moving ? time * 0.00013 : 0;
     camera += (selection() - camera) * (moving ? 0.085 : 1);
     const focus = count === 1 ? 0.5 : camera / (count - 1);
@@ -3962,6 +3967,15 @@ function renderField(canvas, moments, selection) {
       ctx.fillRect(p.x, p.y, particle.size * p.depth, particle.size * p.depth);
     }
     ctx.globalCompositeOperation = 'source-over';
+    if (moving && pointerGlow) {
+      const x = cx + pointerX * width;
+      const y = height * (0.5 + pointerY);
+      const light = ctx.createRadialGradient(x, y, 0, x, y, 90);
+      light.addColorStop(0, tint(hue, 0.12 * pointerGlow, 74));
+      light.addColorStop(1, tint(hue, 0));
+      ctx.fillStyle = light;
+      ctx.fillRect(x - 90, y - 90, 180, 180);
+    }
 
     // One foreground mark per configured domain or actual date. Missing stays hollow.
     moments.forEach((moment, i) => {
@@ -4050,11 +4064,13 @@ function renderField(canvas, moments, selection) {
   });
   canvas.addEventListener('pointermove', (event) => {
     if (!motion() || event.pointerType === 'touch') return;
+    pointerGlow = 1;
     const box = canvas.getBoundingClientRect();
     pointerX = (event.clientX - box.left) / Math.max(1, box.width) - 0.5;
     pointerY = (event.clientY - box.top) / Math.max(1, box.height) - 0.5;
   });
   canvas.addEventListener('pointerleave', () => {
+    pointerGlow = 0;
     pointerX = 0;
     pointerY = 0;
   });
@@ -4108,19 +4124,16 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
   input.min = '0';
   input.max = String(moments.length - 1);
   input.step = '1';
-  input.setAttribute(
-    'aria-label',
-    historical ? 'Travel through recorded dates' : 'Select life domain'
-  );
+  const inputLabel = historical ? 'Travel through recorded dates' : 'Select life domain';
+  input.setAttribute('aria-label', inputLabel);
   const prev = button('←', () => select(selected - 1)),
     next = button('→', () => select(selected + 1));
   prev.setAttribute('aria-label', 'Previous evidence');
   next.setAttribute('aria-label', 'Next evidence');
   const controls = el('div', '', 'journey-controls');
   controls.append(prev, input, next);
-  const action = button(historical ? 'Open selected date' : 'Open Observatory', () =>
-    open(selected)
-  );
+  const actionLabel = historical ? 'Open selected date' : 'Open Observatory';
+  const action = button(actionLabel, () => open(selected));
   const footer = el('div', '', 'journey-footer');
   const legend = el('small', 'Filled = recorded · hollow = unknown');
   footer.append(legend, action);
@@ -4201,7 +4214,10 @@ function dailyJourney(snapshot, explore, capture) {
       (a) => (a.dimension.trim() || 'Observations') === moment.label
     )) {
       const row = button('', () => capture(activity.id), 'journey-record');
-      row.append(el('span', activity.name), el('small', formatValue(activity.value, activity.unit)));
+      row.append(
+        el('span', activity.name),
+        el('small', formatValue(activity.value, activity.unit))
+      );
       row.disabled = !snapshot.writesEnabled || snapshot.day > snapshot.today;
       evidence.append(row);
     }

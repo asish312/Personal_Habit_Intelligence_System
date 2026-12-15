@@ -25,7 +25,11 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run format:check
+      - name: Show formatting differences
+        if: failure()
+        run: npm run format && git diff -- src apps-script scripts tests
       - run: npm run typecheck
+        if: always()
   browser-smoke:
     runs-on: ubuntu-24.04
     steps:
