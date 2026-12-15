@@ -186,6 +186,30 @@ try {
     await page.close();
     console.log('Browser smoke passed at ' + width + 'px');
   }
+  // Data controls must work even before the browser reports canvas visibility.
+  const waiting = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce'
+  });
+  await waiting.addInitScript(() => {
+    window.IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+    };
+  });
+  await waiting.goto(url);
+  for (const world of ['Horizon', 'Canopy', 'Orbit', 'Weave']) {
+    await waiting.getByRole('button', { name: world, exact: true }).click();
+    for (let i = 0; i < 3; i++) {
+      await waiting.locator('.knot').nth(i).click();
+      assert.equal(
+        await waiting.locator('.domain-choice').nth(i).getAttribute('aria-pressed'),
+        'true'
+      );
+    }
+  }
+  await waiting.close();
+  console.log('Domain selection with deferred canvas rendering passed');
   // Exercise the generated private HTML with a mock of google.script.run.
   const mock = await previewTransport('2026-12-13')({
     version: '1',

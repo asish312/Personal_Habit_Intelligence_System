@@ -7150,10 +7150,8 @@ function historicalJourney(data, domain, openDay) {
     if (point) openDay(point.date);
   });
 }
-/** Draw a projected path of light around the data points. The tails and blooms are ambient.
- * @param {CanvasRenderingContext2D} ctx @param {HTMLButtonElement[]} knots @param {Moment[]} moments
- * @param {number} w @param {number} h @param {number} t @param {number} index @param {number} tilt */
-function landscape(ctx, knots, moments, w, h, t, index, tilt) {
+// Positions also drive the keyboard and pointer controls before any frame paints.
+function landscapeSlots() {
   const grove = perspective === 'Canopy';
   const coords = grove
     ? [
@@ -7172,22 +7170,25 @@ function landscape(ctx, knots, moments, w, h, t, index, tilt) {
         [0.15, 0.85],
         [0.88, 0.57]
       ];
-  const active = Math.min(6, moments.length);
+  return coords;
+}
+
+/** @param {number} k @param {number} total */
+function weaveAngle(k, total) {
+  return (6.283 * k) / Math.min(6, total) - 0.6;
+}
+/** Draw a projected path of light around the data points. The tails and blooms are ambient.
+ * @param {CanvasRenderingContext2D} ctx @param {HTMLButtonElement[]} knots @param {Moment[]} moments
+ * @param {number} w @param {number} h @param {number} t @param {number} index @param {number} tilt */
+function landscape(ctx, knots, moments, w, h, t, index, tilt) {
+  const slots = landscapeSlots();
   for (let i = 0; i < knots.length; i++) {
-    const node = knots[i];
+    if (knots[i].hidden) continue;
     const k = moments.length > 6 ? (i - index + moments.length) % moments.length : i;
-    if (node.hidden !== k >= active) node.hidden = k >= active;
-    if (node.hidden) continue;
-    const [ax, ay] = coords[k];
+    const [ax, ay] = slots[k];
     const x = w * ax,
-      y = h * ay;
-    const moment = moments[i];
-    node.style.left = x + 'px';
-    node.style.top = y + 'px';
-    const side = ax > 0.55 ? 'left' : 'right';
-    if (node.dataset.side !== side) node.dataset.side = side;
-    if (node.getAttribute('aria-pressed') !== String(i === index))
-      node.setAttribute('aria-pressed', String(i === index));
+      y = h * ay,
+      moment = moments[i];
     const glow = ctx.createRadialGradient(x, y, 0, x, y, i === index ? 56 : 32);
     glow.addColorStop(0, tint(moment.hue, 0.72, 88));
     glow.addColorStop(0.18, tint(moment.hue, 0.28));
@@ -7255,6 +7256,38 @@ function orbitField(canvas, moments, selection) {
     visible = false,
     px = 0,
     tilt = 0;
+  // Lay out the buttons immediately, even when a browser defers visibility
+  // notifications or motion is off. Dimensions only affect the Orbit projection.
+  function place() {
+    const w = host?.clientWidth || 320,
+      h = host?.clientHeight || 190;
+    const index = selection(),
+      count = moments.length,
+      slots = landscapeSlots();
+    const angle = -0.37 + tilt * 0.18;
+    const radius = Math.min(w * 0.36, h * 0.62);
+    knots.forEach((node, i) => {
+      const k = count > 6 ? (i - index + count) % count : i;
+      node.hidden = k >= 6;
+      node.setAttribute('aria-pressed', String(i === index));
+      if (node.hidden) return;
+      let [x, y] = slots[k];
+      if (perspective === 'Weave') {
+        const a = weaveAngle(k, count);
+        x = 0.5 + Math.cos(a) * 0.34;
+        y = 0.47 + Math.sin(a) * 0.34;
+      } else if (perspective === 'Orbit') {
+        const a = 0.98 + (k * 6.283) / Math.min(6, count);
+        const u = radius * Math.cos(a),
+          v = radius * 0.31 * Math.sin(a);
+        x = 0.5 + (u * Math.cos(angle) - v * Math.sin(angle)) / w;
+        y = 0.47 + (u * Math.sin(angle) + v * Math.cos(angle)) / h;
+      }
+      node.style.left = x * 100 + '%';
+      node.style.top = y * 100 + '%';
+      node.dataset.side = x > 0.55 ? 'left' : 'right';
+    });
+  }
   function refresh() {
     if (visible && !frame && !document.hidden) frame = requestAnimationFrame(draw);
   }
@@ -7280,6 +7313,7 @@ function orbitField(canvas, moments, selection) {
     const index = selection(),
       m = moments[index];
     const t = still ? 0 : time / 1000;
+    const previousTilt = tilt;
     tilt += ((still ? 0 : px) - tilt) * 0.08;
     if (perspective === 'Horizon' || perspective === 'Canopy') {
       landscape(ctx, knots, moments, w, h, t, index, tilt);
@@ -7302,16 +7336,11 @@ function orbitField(canvas, moments, selection) {
       ctx.fillRect(-span, -span, span * 2, span * 2);
       ctx.globalCompositeOperation = 'lighter';
       knots.forEach((node, i) => {
-        const offset = (i - index + moments.length) % moments.length;
-        node.hidden = offset >= 6;
         if (node.hidden) return;
-        const a = (6.283 * (moments.length <= 6 ? i : offset)) / visibleCount - 0.6;
+        const k = moments.length > 6 ? (i - index + moments.length) % moments.length : i;
+        const a = weaveAngle(k, moments.length);
         const x = Math.cos(a) * w * 0.34,
           y = Math.sin(a) * h * 0.34;
-        node.style.left = w / 2 + x + 'px';
-        node.style.top = h * 0.47 + y + 'px';
-        if (node.getAttribute('aria-pressed') !== String(i === index))
-          node.setAttribute('aria-pressed', String(i === index));
         const moment = moments[i];
         ctx.strokeStyle = tint(moment.hue, 0.12);
         for (let k = 0; k < 22; k++) {
@@ -7422,18 +7451,7 @@ function orbitField(canvas, moments, selection) {
       }
       ctx.globalAlpha = 1;
     }
-    knots.forEach((node, i) => {
-      const delta = (i - index + moments.length) % moments.length;
-      if (node.hidden !== delta >= 6) node.hidden = delta >= 6;
-      if (node.hidden) return;
-      const a = 0.98 + ((moments.length <= 6 ? i : delta) * 6.283) / Math.min(6, moments.length);
-      const x = R * Math.cos(a),
-        y = R * 0.31 * Math.sin(a);
-      node.style.left = w / 2 + x * Math.cos(angle) - y * Math.sin(angle) + 'px';
-      node.style.top = h * 0.47 + x * Math.sin(angle) + y * Math.cos(angle) + 'px';
-      if (node.getAttribute('aria-pressed') !== String(i === index))
-        node.setAttribute('aria-pressed', String(i === index));
-    });
+    if (Math.abs(tilt - previousTilt) > 0.0001) place();
     if (!still) refresh();
   }
   host.addEventListener('pointermove', (e) => {
@@ -7443,15 +7461,19 @@ function orbitField(canvas, moments, selection) {
     px = 0;
   });
   canvas.addEventListener('journey-change', () => {
+    place();
     const sky = document.querySelector('.space');
     if (sky instanceof HTMLElement) sky.dataset.hue = String(moments[selection()].hue);
     refresh();
   });
   const observer = new IntersectionObserver((entries) => {
-    visible = entries[0].isIntersecting;
+    visible = entries[entries.length - 1].isIntersecting;
     refresh();
   });
-  const resize = new ResizeObserver(refresh);
+  const resize = new ResizeObserver(() => {
+    place();
+    refresh();
+  });
   const removal = new MutationObserver(() => {
     if (canvas.isConnected) return;
     visible = false;
@@ -7461,11 +7483,15 @@ function orbitField(canvas, moments, selection) {
     media.removeEventListener('change', refresh);
     document.removeEventListener('visibilitychange', refresh);
   });
-  observer.observe(canvas);
-  resize.observe(canvas);
-  removal.observe(document.body, { childList: true, subtree: true });
-  media.addEventListener('change', refresh);
-  document.addEventListener('visibilitychange', refresh);
+  queueMicrotask(() => {
+    if (!host.isConnected) return;
+    place();
+    observer.observe(host);
+    resize.observe(host);
+    removal.observe(document.body, { childList: true, subtree: true });
+    media.addEventListener('change', refresh);
+    document.addEventListener('visibilitychange', refresh);
+  });
   canvas.dispatchEvent(new Event('journey-change'));
 }
 
