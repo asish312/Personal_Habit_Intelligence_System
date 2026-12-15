@@ -65,6 +65,8 @@ try {
     assert.notEqual(await timeline.getAttribute('aria-valuetext'), firstDate);
     await page.getByRole('button', { name: 'Scroll through time' }).click();
     assert.equal(await page.locator('.journey-track').getAttribute('data-travel'), 'true');
+    await timeline.fill('6');
+    assert.equal(await timeline.inputValue(), '6');
     await page.getByRole('button', { name: 'Exit scroll journey' }).click();
     if (width === 390 || width === 1024) {
       const shot = await page.locator('.journey').screenshot({ type: 'jpeg', quality: 70 });
@@ -73,6 +75,10 @@ try {
       console.log('VISUAL_END ' + width);
     }
     assert.equal(await noOverflow(), true, 'Observatory overflow at ' + width);
+    await page.getByRole('button', { name: 'Plan one adjustment' }).click();
+    await page.locator('dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('dialog').waitFor({ state: 'hidden' });
     await page.locator('.evidence-day').last().click();
     await page.locator('.coverage-orbit').waitFor();
     await page.locator('nav').getByRole('button', { name: 'Life Desk' }).click();

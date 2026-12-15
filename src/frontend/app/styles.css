@@ -1595,9 +1595,6 @@ section.daily-detail {
 .journey-track[data-travel='true'] .journey-stage {
   min-height: clamp(250px, 47vh, 440px);
 }
-.journey-track[data-travel='true'] .journey-controls {
-  grid-template-columns: minmax(0, 1fr);
-}
 .journey + .chart {
   margin-top: 16px;
 }

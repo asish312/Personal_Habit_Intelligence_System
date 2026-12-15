@@ -379,7 +379,7 @@ export function mount(transport, launchView = async () => '') {
             ? rhythmPage(s, client, ready, (day) => {
                 route = 'today';
                 void store.load(day);
-              })
+              }, task)
             : route === 'journal'
               ? journalPage(s, capture)
               : settingsPage(

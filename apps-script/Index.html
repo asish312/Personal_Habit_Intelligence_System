@@ -1595,9 +1595,6 @@ section.daily-detail {
 .journey-track[data-travel='true'] .journey-stage {
   min-height: clamp(250px, 47vh, 440px);
 }
-.journey-track[data-travel='true'] .journey-controls {
-  grid-template-columns: minmax(0, 1fr);
-}
 .journey + .chart {
   margin-top: 16px;
 }
@@ -3037,7 +3034,7 @@ function mount(transport, launchView = async () => '') {
             ? rhythmPage(s, client, ready, (day) => {
                 route = 'today';
                 void store.load(day);
-              })
+              }, task)
             : route === 'journal'
               ? journalPage(s, capture)
               : settingsPage(
@@ -3254,8 +3251,8 @@ define("src/frontend/pages/rhythm/index.mjs",function(load){
 const { historicalJourney } = load("src/frontend/widgets/evidence-journey/index.mjs");
 const { el, field, button } = load("src/frontend/shared/ui/index.mjs");
 /** @typedef {import('../../../contracts/api.mjs').Output<'observatory.get'>} Series */
-/** @param {Series} data @param {(day:string)=>void} openDay */
-function chart(data, openDay) {
+/** @param {Series} data @param {(day:string)=>void} openDay @param {()=>void} plan @param {boolean} canPlan */
+function chart(data, openDay, plan, canPlan) {
   const wrap = el('div', '', 'chart'),
     values = data.points.flatMap((p) => (p.value === null ? [] : [p.value]));
   const low = values.length ? Math.min(...values) : 0,
@@ -3427,6 +3424,16 @@ function chart(data, openDay) {
         'sub'
       )
     );
+  review.append(
+    el(
+      'p',
+      'Choose one adjustment only if the evidence is useful. There is no obligation to fill missing days.',
+      'sub'
+    )
+  );
+  const planAction = button('Plan one adjustment', plan);
+  planAction.disabled = !canPlan;
+  review.append(planAction);
   wrap.append(review);
   const detail = el('details'),
     summary = el('summary', 'View daily evidence');
@@ -3447,8 +3454,8 @@ function chart(data, openDay) {
   wrap.append(detail);
   return wrap;
 }
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay */
-function rhythmPage(snapshot, client, enabled, openDay) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay @param {()=>void} plan */
+function rhythmPage(snapshot, client, enabled, openDay, plan) {
   const page = el('section', '', 'panel');
   page.append(
     el('span', 'PERSONAL OBSERVATORY', 'eyebrow'),
@@ -3489,7 +3496,10 @@ function rhythmPage(snapshot, client, enabled, openDay) {
       });
       if (current === generation && result.isConnected) {
         const domain = activities.find((activity) => activity.id === metric.value)?.dimension || '';
-        result.replaceChildren(historicalJourney(data, domain, openDay), chart(data, openDay));
+        result.replaceChildren(
+          historicalJourney(data, domain, openDay),
+          chart(data, openDay, plan, snapshot.writesEnabled && snapshot.tasksEnabled)
+        );
       }
     } catch (_) {
       if (current === generation)
@@ -3937,7 +3947,9 @@ function renderField(canvas, moments, selection, historical) {
     if (!ctx || disposed) return;
     const active = moments[selection()];
     const moving = motion();
-    const targetHue = active?.hue ?? 197;
+    const dateFraction = selection() / Math.max(1, count - 1);
+    const shift = historical ? 100 * (dateFraction - 0.5) : 0;
+    const targetHue = ((active?.hue ?? 197) + shift + 360) % 360;
     const hueDelta = ((targetHue - palette + 540) % 360) - 180;
     palette = (palette + hueDelta * (moving ? 0.07 : 1) + 360) % 360;
     const hue = palette;
@@ -4161,8 +4173,8 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
   input.step = '1';
   const inputLabel = historical ? 'Travel through recorded dates' : 'Select life domain';
   input.setAttribute('aria-label', inputLabel);
-  const prev = button('←', () => select(selected - 1)),
-    next = button('→', () => select(selected + 1));
+  const prev = button('←', () => seek(selected - 1)),
+    next = button('→', () => seek(selected + 1));
   prev.setAttribute('aria-label', 'Previous evidence');
   next.setAttribute('aria-label', 'Next evidence');
   const controls = el('div', '', 'journey-controls');
@@ -4201,8 +4213,18 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
     if (index !== selected) select(index);
   }
 
+  /** @param {number} index */
+  function seek(index) {
+    select(index);
+    if (track.dataset.travel !== 'true') return;
+    const travel = track.offsetHeight - sticky.offsetHeight;
+    const fraction = selected / Math.max(1, moments.length - 1);
+    const top = window.scrollY + track.getBoundingClientRect().top - 20 + fraction * travel;
+    window.scrollTo(0, top);
+  }
+
   input.addEventListener('input', () => {
-    select(Number(input.value));
+    seek(Number(input.value));
   });
   if (historical && moments.length > 1) {
     const toggle = button('Scroll through time', () => {
@@ -4210,9 +4232,6 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
       track.dataset.travel = String(enabled);
       toggle.textContent = enabled ? 'Exit scroll journey' : 'Scroll through time';
       toggle.setAttribute('aria-pressed', String(enabled));
-      input.disabled = enabled;
-      prev.hidden = enabled;
-      next.hidden = enabled;
       if (enabled) {
         window.addEventListener('scroll', syncScroll, { passive: true });
         window.scrollTo(0, window.scrollY + track.getBoundingClientRect().top - 20);

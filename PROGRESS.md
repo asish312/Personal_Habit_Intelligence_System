@@ -60,3 +60,5 @@ Formatted authored Apps Script, ES modules, CSS, declarations, scripts and tests
 - Functional evidence field in Today and historical Journey in Observatory. Stable domain hue, accepted coverage and dated observations; filled vs hollow markers, ordinary keyboard controls and native scroll travel. No cartoon, planet, external assets, schema change or backend write from animation.
 - Preserved the existing chart, calendar, capture, commitments and approval flows. Added projection and browser smoke assertions.
 - Browser/device art direction, performance and real private deployment acceptance remain required; this is not a commercial release.
+
+- Refined the evidence field with a stable daily overview, wider desktop composition, spectral filaments, smooth hue transitions, date-position color shifts, and keyboard controls during scroll travel. Weekly evidence now opens the existing commitment form for a user-chosen adjustment. No autonomous recommendation or writes.

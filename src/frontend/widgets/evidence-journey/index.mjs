@@ -98,7 +98,9 @@ function renderField(canvas, moments, selection, historical) {
     if (!ctx || disposed) return;
     const active = moments[selection()];
     const moving = motion();
-    const targetHue = active?.hue ?? 197;
+    const dateFraction = selection() / Math.max(1, count - 1);
+    const shift = historical ? 100 * (dateFraction - 0.5) : 0;
+    const targetHue = ((active?.hue ?? 197) + shift + 360) % 360;
     const hueDelta = ((targetHue - palette + 540) % 360) - 180;
     palette = (palette + hueDelta * (moving ? 0.07 : 1) + 360) % 360;
     const hue = palette;
@@ -322,8 +324,8 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
   input.step = '1';
   const inputLabel = historical ? 'Travel through recorded dates' : 'Select life domain';
   input.setAttribute('aria-label', inputLabel);
-  const prev = button('←', () => select(selected - 1)),
-    next = button('→', () => select(selected + 1));
+  const prev = button('←', () => seek(selected - 1)),
+    next = button('→', () => seek(selected + 1));
   prev.setAttribute('aria-label', 'Previous evidence');
   next.setAttribute('aria-label', 'Next evidence');
   const controls = el('div', '', 'journey-controls');
@@ -362,8 +364,18 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
     if (index !== selected) select(index);
   }
 
+  /** @param {number} index */
+  function seek(index) {
+    select(index);
+    if (track.dataset.travel !== 'true') return;
+    const travel = track.offsetHeight - sticky.offsetHeight;
+    const fraction = selected / Math.max(1, moments.length - 1);
+    const top = window.scrollY + track.getBoundingClientRect().top - 20 + fraction * travel;
+    window.scrollTo(0, top);
+  }
+
   input.addEventListener('input', () => {
-    select(Number(input.value));
+    seek(Number(input.value));
   });
   if (historical && moments.length > 1) {
     const toggle = button('Scroll through time', () => {
@@ -371,9 +383,6 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
       track.dataset.travel = String(enabled);
       toggle.textContent = enabled ? 'Exit scroll journey' : 'Scroll through time';
       toggle.setAttribute('aria-pressed', String(enabled));
-      input.disabled = enabled;
-      prev.hidden = enabled;
-      next.hidden = enabled;
       if (enabled) {
         window.addEventListener('scroll', syncScroll, { passive: true });
         window.scrollTo(0, window.scrollY + track.getBoundingClientRect().top - 20);

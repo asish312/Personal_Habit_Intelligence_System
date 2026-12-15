@@ -1,8 +1,8 @@
 import { historicalJourney } from '../../widgets/evidence-journey/index.mjs';
 import { el, field, button } from '../../shared/ui/index.mjs';
 /** @typedef {import('../../../contracts/api.mjs').Output<'observatory.get'>} Series */
-/** @param {Series} data @param {(day:string)=>void} openDay */
-function chart(data, openDay) {
+/** @param {Series} data @param {(day:string)=>void} openDay @param {()=>void} plan @param {boolean} canPlan */
+function chart(data, openDay, plan, canPlan) {
   const wrap = el('div', '', 'chart'),
     values = data.points.flatMap((p) => (p.value === null ? [] : [p.value]));
   const low = values.length ? Math.min(...values) : 0,
@@ -174,6 +174,16 @@ function chart(data, openDay) {
         'sub'
       )
     );
+  review.append(
+    el(
+      'p',
+      'Choose one adjustment only if the evidence is useful. There is no obligation to fill missing days.',
+      'sub'
+    )
+  );
+  const planAction = button('Plan one adjustment', plan);
+  planAction.disabled = !canPlan;
+  review.append(planAction);
   wrap.append(review);
   const detail = el('details'),
     summary = el('summary', 'View daily evidence');
@@ -194,8 +204,8 @@ function chart(data, openDay) {
   wrap.append(detail);
   return wrap;
 }
-/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay */
-export function rhythmPage(snapshot, client, enabled, openDay) {
+/** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/api/index.mjs').Client} client @param {boolean} enabled @param {(day:string)=>void} openDay @param {()=>void} plan */
+export function rhythmPage(snapshot, client, enabled, openDay, plan) {
   const page = el('section', '', 'panel');
   page.append(
     el('span', 'PERSONAL OBSERVATORY', 'eyebrow'),
@@ -236,7 +246,10 @@ export function rhythmPage(snapshot, client, enabled, openDay) {
       });
       if (current === generation && result.isConnected) {
         const domain = activities.find((activity) => activity.id === metric.value)?.dimension || '';
-        result.replaceChildren(historicalJourney(data, domain, openDay), chart(data, openDay));
+        result.replaceChildren(
+          historicalJourney(data, domain, openDay),
+          chart(data, openDay, plan, snapshot.writesEnabled && snapshot.tasksEnabled)
+        );
       }
     } catch (_) {
       if (current === generation)
