@@ -1,4 +1,5 @@
 import { el, button, field } from '../../shared/ui/index.mjs';
+let sessionEffects = false;
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {import('../../shared/preferences/index.mjs').Preferences} prefs @param {(patch:Partial<import('../../shared/preferences/index.mjs').Preferences>)=>void} change @param {()=>void} reconcile @param {()=>void} gemini @param {string} selected @param {(id:string)=>void} select */
 export function settingsPage(snapshot, prefs, change, reconcile, gemini, selected, select) {
   const page = el('div', '', 'page'),
@@ -82,7 +83,66 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
   );
   if (prefs.location)
     location.append(button('Clear coordinates', () => change({ location: null })));
-  appearance.append(field('Theme', theme), motion, location);
+  const effects = el('details');
+  effects.append(el('summary', 'Water, wind and performance'));
+  /** @param {string} label @param {'sky'|'quality'|'particles'} key @param {string[][]} options */
+  function preference(label, key, options) {
+    const select = el('select');
+    for (const [id, name] of options) {
+      const opt = el('option', name);
+      opt.value = id;
+      select.append(opt);
+    }
+    select.value = prefs[key];
+    select.onchange = () => change({ [key]: select.value });
+    return field(label, select);
+  }
+  for (const [key, name] of /** @type {const} */ ([
+    ['water', 'Water movement'],
+    ['organic', 'Wind and petals']
+  ])) {
+    const toggle = button(name + ' · ' + (prefs[key] ? 'On' : 'Off'), () =>
+      change({ [key]: !prefs[key] })
+    );
+    toggle.setAttribute('aria-pressed', String(prefs[key]));
+    effects.append(toggle);
+  }
+  effects.append(
+    preference('Particles', 'particles', [
+      ['off', 'Off'],
+      ['soft', 'Subtle'],
+      ['full', 'Full']
+    ]),
+    preference('Rendering', 'quality', [
+      ['auto', 'Auto'],
+      ['economy', 'Economy'],
+      ['high', 'High']
+    ]),
+    el(
+      'p',
+      'System reduced motion always takes precedence. Wildlife is omitted in this habitat.',
+      'sub'
+    )
+  );
+  effects.open = Boolean(sessionEffects);
+  effects.ontoggle = () => {
+    if (effects.isConnected) sessionEffects = effects.open;
+  };
+  appearance.append(
+    field('Theme', theme),
+    motion,
+    preference('Horizon', 'sky', [
+      ['natural', 'Natural Sky · Auto'],
+      ['cinematic', 'Cinematic Universe']
+    ]),
+    el(
+      'p',
+      'Natural Sky uses an approximate Earth view facing the equator. Cinematic Universe, Orbit and Weave use imaginary skies and accelerated motion.',
+      'sub'
+    ),
+    effects,
+    location
+  );
   life.append(
     el('h2', 'Life & companion'),
     el('p', 'Choose whether the next step should focus on commitments or observations.', 'sub')

@@ -8,6 +8,8 @@
 
 **Updated:** 2026-12-15 (IST). Consolidated product storyline and proposed next direction, grounded in the current four-view implementation. Not a claim that the proposed experience is already built.
 
+Natural Sky is the entry point. Celestial scale belongs to an explicit cinematic perspective. Follow a glint to an observation, a path to a responsibility, or a branch to a memory. Wind, light, flowing water and any future wildlife follow their habitat independently of these records. The person can leave with one useful choice and come back to the same world.
+
 ## 1. The purpose
 
 Time is finite. The goal is to become more capable of living a meaningful life: care for the body, think independently, learn, create, contribute, connect with real people, and act on chosen responsibilities. Appreciate ordinary experiences; accept what cannot be controlled and adapt what can. Breathing room enables purposeful effort, not drift.
@@ -39,7 +41,7 @@ Natural motion and recorded evidence must remain separate but coexist in the sam
 | Visual expression | Meaning and constraint |
 | --- | --- |
 | Ambient particles | Independent flow of the fictional world. No data or health measurement implied. |
-| Domain lights and orbiting labels | Actual configured life domains and accepted observation coverage. A hollow light means no record, not failure; an observed zero is still evidence. Stable identity and color. |
+| Evidence lights | Actual configured life domains and accepted observation coverage. Missing records produce no personal trace. The historical timeline uses hollow marks for gaps. Recorded zero is evidence. Stable identity and color. |
 | Traveling evidence particles | A bounded, identifiable representation of an accepted observation or explicitly aggregated records; can flow from the relevant domain into a dated trace. Animation is not literal energy transfer, biochemical measurement, or virtue. No new trace on clicking, starting, opening the app or retrying a save. |
 | Accumulation / Living Strata | Selected real experiences, artifacts, decisions, or demonstrated capabilities preserved over time. Use stable record identities, reflect corrections, and distinguish effort from mastery. Do not infer improvement from volume of logging. |
 | Orbit | A moving perspective around the present or a selected focus, not an obligatory physical planet. Objects and trails share a coherent clock and spatial geometry. Keep selectable text legible and provide stationary controls. |

@@ -171,7 +171,7 @@ function sphere(id) {
 /** @type {Array<ReturnType<typeof sphere>>} */
 const bodies = [];
 /** @param {Brush} c @param {number} id @param {number} x @param {number} y @param {number} r @param {number} t */
-function planet(c, id, x, y, r, t, phase = 0) {
+export function planet(c, id, x, y, r, t, phase = 0) {
   const render = (bodies[id] ??= sphere(id));
   if (!render) return;
   const disc = render(t, phase);

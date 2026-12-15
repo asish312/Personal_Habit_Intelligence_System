@@ -1,3 +1,4 @@
+import { landscape } from './landscape.mjs';
 import { random, glow } from './celestial.mjs';
 /** @typedef {CanvasRenderingContext2D} Brush */
 /** @typedef {ReturnType<typeof import('../entities/day/index.mjs').groveState>} Grove */
@@ -49,8 +50,8 @@ function currents(c, t) {
 }
 /** A falling stream accelerates under gravity. Separate jets curve over the
  * cliff, break into spray and widen into reflected ripples below the falls.
- * @param {Brush} c @param {number} t @param {number} w @param {number} h @param {boolean} portrait */
-function lake(c, t, w, h, portrait) {
+ * @param {Brush} c @param {number} t @param {number} w @param {number} h @param {boolean} portrait @param {import('./landscape.mjs').Clock} clock */
+function lake(c, t, w, h, portrait, clock) {
   const shore = h * (portrait ? 0.763 : 0.754),
     foot = w * (portrait ? 0.912 : 0.923);
   const top = h * (portrait ? 0.565 : 0.375),
@@ -82,57 +83,12 @@ function lake(c, t, w, h, portrait) {
       '#acdbff'
     );
   }
-  // Light paths spread from the vanishing line toward the observer.
-  for (let i = 0; i < (portrait ? 770 : 1670); i++) {
-    const phase = random(i + 141) * tau,
-      z = (random(i + 5) + t * (0.034 + 0.024 * random(i + 251))) % 1;
-    const s = 0.5 + (random(i + 613) - 0.5) * (0.98 + 0.32 * z);
-    const x = s * w + 11 * Math.sin(t * 0.89 + phase) * z;
-    const depth = z * z;
-    if (Math.abs(s - 0.5) > 0.49 - 0.24 * depth) continue;
-    const y = shore + (h - shore) * depth + z * Math.sin(t * 2.3 + phase) * 2;
-    const column =
-      Math.exp(-Math.pow((s - 0.5) / 0.091, 2)) +
-      0.82 * Math.exp(-Math.pow((x - foot) / (0.043 * w), 2));
-    c.fillStyle = Math.abs(s - 0.5) < 0.12 ? '#ffa473' : '#69cbff';
-    c.globalAlpha =
-      Math.sin(Math.PI * z) *
-      (0.13 + column * 0.58) *
-      Math.pow(0.5 + 0.5 * Math.cos(phase + t * 2.07), 2);
-    c.fillRect(x, y, (0.9 + random(i) * w * 0.027) * z, 0.45 + z * 0.96);
-  }
-  for (let i = 0; i < 132; i++) {
-    const u = (t * 0.046 + random(i + 23)) % 1;
-    const x = (0.018 + random(i + 69) * 0.235 + Math.sin(t * 0.45 + i) * 0.024) * w;
-    const y = h * ((portrait ? 0.56 : 0.07) + (portrait ? 0.219 : 0.68) * u);
-    c.globalAlpha = Math.sin(u * Math.PI) * (0.6 + 0.36 * Math.cos(t * 1.44 + i));
-    glow(c, x, y, 5 + random(i) * 6, '#f9894aac');
-    c.fillStyle = '#ffebae';
-    c.fillRect(x, y, 1.5, 1.6);
-  }
   c.restore();
+  surfaceLight(c, t, w, h, shore, foot, clock);
 }
 /** @param {Brush} c @param {number} t @param {Grove} state */
 function tree(c, t, state) {
-  const id = ['Stag', 'Wolf', 'Tiger', 'Crane'].indexOf(state.guardian);
-  const light = ['#ffcc80', '#99cfff', '#61f0de', '#ffc1fb'][id];
-  const sprite = document.getElementById('art-guardians');
-  if (sprite instanceof HTMLImageElement && sprite.naturalWidth) {
-    const size = id === 2 ? 72 : 63,
-      side = sprite.naturalWidth / 2;
-    glow(c, 424, 277, 43, light + '43');
-    c.drawImage(
-      sprite,
-      (id % 2) * side,
-      id > 1 ? side : 0,
-      side,
-      side,
-      425 - size / 2,
-      304 - size * 0.963,
-      size,
-      size
-    );
-  }
+  const light = '#ffce8c';
   c.save();
   c.globalCompositeOperation = 'lighter';
   const branches = [
@@ -170,6 +126,44 @@ function tree(c, t, state) {
 }
 /** @param {HTMLDivElement} layer */
 export function habitat(layer) {
+  const landscapeFrame = landscape();
+  let touchX = 0,
+    touchY = 0,
+    touchTime = -9;
+  if (layer.classList.contains('horizon-art'))
+    window.addEventListener('pointerdown', (e) => {
+      if (
+        !(e.target instanceof HTMLCanvasElement) ||
+        document.documentElement.dataset.route !== 'today' ||
+        scrollY > 30
+      )
+        return;
+      if (
+        e.clientY < innerHeight * 0.77 ||
+        e.clientX < innerWidth * 0.24 ||
+        e.clientX > innerWidth * 0.77
+      )
+        return;
+      touchX = e.clientX;
+      touchY = e.clientY;
+      touchTime = performance.now() / 1000;
+    });
+  /** @param {Brush} c @param {number} t @param {number} w @param {number} h */
+  function radiate(c, t, w, h) {
+    const age = t - touchTime;
+    if (age < 0 || age > 3) return;
+    c.save();
+    for (let i = 0; i < 4; i++) {
+      const u = age - i * 0.18;
+      if (u < 0) continue;
+      c.strokeStyle = 'rgba(229,251,255,' + (1 - age / 3) * 0.54 + ')';
+      c.lineWidth = 0.95;
+      c.beginPath();
+      c.ellipse(touchX, touchY, w * 0.06 * Math.sqrt(u), h * 0.017 * Math.sqrt(u), 0, 0, tau);
+      c.stroke();
+    }
+    c.restore();
+  }
   const canvas = document.createElement('canvas');
   canvas.className = 'habitat';
   layer.append(canvas);
@@ -192,19 +186,122 @@ export function habitat(layer) {
     canvas.height = h;
   }
 
-  /** @param {number} time @param {Grove} state */
-  function paint(time, state) {
+  /** @param {number} time @param {Grove|undefined} state @param {import('./landscape.mjs').Clock} clock */
+  function paint(time, state, clock) {
     if (!c || !w || !h) return;
     const isTree = layer.classList.contains('canopy-art');
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
+    const prefs = document.documentElement.dataset;
+    const flowing = prefs.water !== 'false';
     if (!isTree) {
-      lake(c, time, w, h, layer.classList.contains('portrait-art'));
+      if (prefs.sky !== 'cinematic')
+        landscapeFrame(c, w, h, time, clock, prefs.organic !== 'false');
+      lake(c, flowing ? time : 0, w, h, layer.classList.contains('portrait-art'), clock);
+      if (prefs.organic !== 'false') petals(c, time, w, h, false);
+      if (flowing && time) radiate(c, time, w, h);
       return;
     }
     c.setTransform(scale, 0, 0, scale, x, y);
-    currents(c, time);
-    tree(c, time, state);
+    if (flowing) currents(c, time);
+    if (prefs.organic !== 'false') petals(c, time, 800, 450, true);
+    if (state) tree(c, time, state);
   }
   return { resize, paint };
+}
+
+/** Reflections use the same projected coordinates as the sky. Broader and more
+ * fragmented near the viewer, broken up by the cross-current from the falls.
+ * @param {Brush} c @param {number} t @param {number} w @param {number} h
+ * @param {number} shore @param {number} foot @param {import('./landscape.mjs').Clock} clock */
+function surfaceLight(c, t, w, h, shore, foot, clock) {
+  const { sun, moon, daylight } = clock;
+  const film = document.documentElement.dataset.sky === 'cinematic';
+  const warm = film ? 1 : Math.max(0, 1 - Math.abs(sun.elevation - 2) / 16);
+  const solar = film ? 0.5 : sun.x,
+    lunar = moon.x;
+  const moonlight = clock.illumination * Math.max(0, Math.min(1, moon.up * 4)) * (1 - daylight);
+  const light = daylight * 0.59 + warm;
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  for (const [column, color, intensity] of /** @type {const} */ ([
+    [solar, '#ffaf56', warm],
+    [lunar, '#ace4ff', moonlight],
+    [foot, '#5ccfff', 0.6]
+  ])) {
+    c.save();
+    c.translate(column * w, shore);
+    c.scale(w * 0.135, h * 0.226);
+    c.globalAlpha = intensity * 0.56;
+    glow(c, 0, 0, 1, color);
+    c.restore();
+  }
+  c.globalCompositeOperation = 'lighter';
+  const economy = document.documentElement.dataset.quality === 'economy';
+  for (let i = 0; i < (w < 600 || economy ? 980 : 2300); i++) {
+    const seed = random(i + 190),
+      z = (seed + t * (0.026 + 0.012 * random(i + 91))) % 1;
+    const depth = z * z;
+    const a = random(i + 710),
+      s = i % 5 === 0 ? solar + (a - 0.5) * 0.22 : i % 5 === 1 ? foot / w + (a - 0.5) * 0.143 : a;
+    if (s < 0.21 + 0.115 * depth || s > 1 - 0.247 * depth) continue;
+    const phase = random(i + 141) * tau;
+    const swell = Math.cos(s * 28 + depth * 17 - t * 1.9) + 0.5 * Math.sin(phase - t * 3);
+    const x = s * w + swell * z * 7;
+    const y = shore + (h - shore) * depth + z * Math.sin(phase + t * 2) * 1.4;
+    const gold = light * Math.exp(-(((s - solar) / (0.033 + 0.077 * depth)) ** 2));
+    const cool =
+      0.85 * Math.exp(-(((s - foot / w) / 0.041) ** 2)) +
+      moonlight * Math.exp(-(((s - lunar) / 0.065) ** 2));
+    c.globalAlpha = Math.min(
+      1,
+      (0.085 + gold + cool) *
+        Math.sin(z * Math.PI) *
+        Math.pow(0.5 + 0.5 * Math.cos(phase + swell + t * 2.05), 2)
+    );
+    c.fillStyle = gold > cool ? (warm > 0.2 ? '#ffbe75' : '#def7ff') : '#81cdfa';
+    c.fillRect(x, y, (2 + random(i + 75) * w * 0.031) * z, 0.41 + z * 0.92);
+  }
+  for (let i = 0; i < 10; i++) {
+    const u = (t * 0.32 + random(i + 11)) % 1;
+    c.strokeStyle = '#a0dbff';
+    c.globalAlpha = 0.14 * Math.sin(Math.PI * u);
+    c.beginPath();
+    c.ellipse(foot, shore + 3, w * 0.078 * u, h * 0.012 * u, 0, 0.1, 3.02);
+    c.stroke();
+  }
+  c.restore();
+}
+/** Local falling blossom trajectories share a gust; the trunk stays rooted.
+ * @param {Brush} c @param {number} t @param {number} w @param {number} h @param {boolean} garden */
+function petals(c, t, w, h, garden) {
+  const tall = w < h * 0.94,
+    wind = Math.sin(0.87 * t) + 0.44 * Math.sin(1.45 * t);
+  const prefs = document.documentElement.dataset;
+  const count = prefs.particles === 'off' ? 0 : prefs.particles === 'soft' ? 12 : 34;
+  for (let i = 0; i < count; i++) {
+    const n = random(i + 52),
+      u = (random(i + 83) + t * (0.031 + n * 0.038)) % 1;
+    const x =
+      w *
+      ((garden ? 0.46 : 0.014) +
+        random(i + 107) * 0.19 +
+        0.21 * u +
+        wind * 0.021 +
+        Math.sin(12 * u + i) * 0.027);
+    const y = h * ((tall ? 0.58 : 0.105) + u * (tall ? 0.196 : 0.65));
+    const scale = (0.6 + n * n * 2.9) * Math.min(1.25, w / 700 + 0.3);
+    c.save();
+    c.translate(x, y);
+    c.rotate(7 * u + wind * 0.4 + 4 * n);
+    c.globalAlpha = Math.sin(Math.PI * u) * 0.86;
+    c.scale(scale, scale * (0.15 + 0.85 * Math.abs(Math.cos(t * 1.8 + i))));
+    c.beginPath();
+    c.moveTo(-1, 0);
+    c.quadraticCurveTo(0.1, -0.96, 1, 0.1);
+    c.quadraticCurveTo(0.28, 1, -1, 0);
+    c.fillStyle = i % 2 ? '#ffbbd1' : '#fff5e8';
+    c.fill();
+    c.restore();
+  }
 }

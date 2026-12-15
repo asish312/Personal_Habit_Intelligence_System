@@ -121,3 +121,10 @@ assert.equal(localDraft('Read 20', [{ ...reading, type: 'TEXT' }]), null);
 for (const name of ['Horizon', 'Canopy', 'Orbit', 'Weave']) assert.equal(validWorld(name), name);
 assert.equal(validWorld('invalid'), 'Horizon');
 console.log('Local capture bounds, ambiguity and world selection passed');
+
+const morning = sky('2026-03-20T09:00:00Z', 24);
+const afternoon = sky('2026-03-20T15:00:00Z', 24);
+assert.ok(morning.sun.x < 0.5 && afternoon.sun.x > 0.5);
+assert.ok(morning.sun.up > 0 && sky('2026-03-20T00:00:00Z', 24).sun.up < 0);
+assert.ok(Math.abs(morning.local(1, 0).up - sky('2026-09-20T09:00:00Z', 24).local(1, 0).up) > 0.1);
+assert.equal(sky('2026-03-20T00:00:00Z', 24).illustrative, false);

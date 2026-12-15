@@ -1,4 +1,5 @@
-import { heavens } from './celestial.mjs';
+import { skyDome } from './firmament.mjs';
+import { heavens, random } from './celestial.mjs';
 import { habitat } from './habitat.mjs';
 import { groveState } from '../entities/day/index.mjs';
 import { validWorld } from '../widgets/evidence-journey/index.mjs';
@@ -71,11 +72,11 @@ export function space() {
     if (ctx) refresh();
   };
   if (!ctx) return update;
-  const stars = Array.from({ length: 1450 }, () => [
-    Math.random() - 0.5,
-    Math.random() - 0.5,
-    Math.random(),
-    Math.random()
+  const stars = Array.from({ length: 1450 }, (_, i) => [
+    random(i) - 0.5,
+    random(i + 1500) - 0.5,
+    random(i + 3000),
+    random(i + 4500)
   ]);
   let x = 0,
     y = 0,
@@ -93,7 +94,10 @@ export function space() {
     frame = 0;
     if (!ctx || document.hidden) return;
     const still = media.matches || document.documentElement.dataset.motion === 'false';
-    if (!still && time - last < 33) {
+    const prefs = document.documentElement.dataset;
+    const economy = prefs.quality === 'economy' || (prefs.quality === 'auto' && innerWidth < 600);
+    const particles = prefs.particles === 'off' ? 0 : prefs.particles === 'soft' ? 0.36 : 1;
+    if (!still && time - last < (economy ? 48 : 32)) {
       refresh();
       return;
     }
@@ -134,37 +138,28 @@ export function space() {
     glow.addColorStop(0.55, 'hsla(' + (hue + 20) + ',52%,24%,.17)');
     glow.addColorStop(1, 'transparent');
     ctx.fillStyle = glow;
-    ctx.globalAlpha = night ? 0.18 : 1;
+    ctx.globalAlpha = route === 'today' && prefs.sky === 'natural' ? 0.07 : night ? 0.18 : 1;
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
     const scene = document.documentElement.dataset.world;
     const timeSec = still ? 0 : time / 1000;
-    if (route === 'today' && scene === 'Horizon' && scroll < 1) {
-      const strength = clock.daylight * (night ? 0.095 : 0.255);
-      const air = ctx.createLinearGradient(0, 0, 0, h * 0.76);
-      air.addColorStop(0, '#234d8f');
-      air.addColorStop(0.64, '#4585c3');
-      air.addColorStop(0.85, '#ffa882');
-      air.addColorStop(1, 'transparent');
-      ctx.globalAlpha = strength * (1 - scroll);
-      ctx.globalCompositeOperation = 'screen';
-      ctx.fillStyle = air;
-      ctx.fillRect(0, 0, w, h * 0.76);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
+    const natural = prefs.sky !== 'cinematic';
+    const horizonView = route === 'today' && scene === 'Horizon';
+    const illustrated = !natural || (route === 'today' && (scene === 'Orbit' || scene === 'Weave'));
+    if (route === 'journal' || (route === 'today' && scene === 'Canopy' && scroll < 1))
+      canopy.paint(timeSec, data, clock);
+    if (horizonView && scroll < 1) horizon.paint(timeSec, data, clock);
+    if (illustrated) heavens(ctx, w, h, timeSec, route || 'today', clock);
+    else if (!horizonView && route !== 'settings' && route !== 'journal' && route !== 'today') {
+      ctx.save();
+      ctx.globalAlpha = 0.36;
+      skyDome(ctx, clock, w, h, timeSec);
+      ctx.restore();
     }
-    if (data) {
-      if (route === 'journal') canopy.paint(timeSec, data);
-      if (route === 'today' && scroll < 1) {
-        if (scene === 'Canopy') canopy.paint(timeSec, data);
-        if (scene === 'Horizon') horizon.paint(timeSec, data);
-      }
-    }
-    heavens(ctx, w, h, timeSec, route || 'today', clock);
     // Draw a slow current in the space between the lake and the dated journey.
     // Its velocity is independent of the camera and of observation counts.
-    if (route === 'today' && scroll > 0.15) {
-      const fade = Math.min(1, (scroll - 0.15) * 1.5);
+    if (particles && route === 'today' && scroll > 0.15) {
+      const fade = particles * Math.min(1, (scroll - 0.15) * 1.5);
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < (w < 700 ? 430 : 1250); i++) {
         const [a, b, c, d] = stars[i];
@@ -189,7 +184,7 @@ export function space() {
       route === 'today' && scroll > 0.55 && !still
         ? document.querySelector('.passage-stage')
         : null;
-    if (passage instanceof HTMLElement) {
+    if (particles && passage instanceof HTMLElement) {
       const bounds = passage.getBoundingClientRect();
       const fade = Math.max(0, 1 - Math.abs(bounds.top) / h);
       if (fade > 0) {
@@ -213,7 +208,7 @@ export function space() {
         ctx.globalAlpha = 1;
       }
     }
-    if (route === 'journal') {
+    if (route === 'journal' && !natural) {
       const wave = still ? 0 : time * 0.00016;
       for (let j = 0; j < 2; j++) {
         const curtain = ctx.createLinearGradient(0, 0, 0, h * 0.72);
@@ -239,8 +234,13 @@ export function space() {
         }
       }
     }
+    if (!particles) {
+      if (!still) refresh();
+      return;
+    }
+    const density = particles * (illustrated ? 1 : horizonView ? 0.13 : 0.29);
     ctx.fillStyle = '#eeeaff';
-    for (let i = 0; i < (w < 700 ? 460 : stars.length); i++) {
+    for (let i = 0; i < density * (w < 700 ? 460 : stars.length); i++) {
       const [a, b, c, d] = stars[i];
       const z = (c + depth * 0.28 + timeSec * 0.009 * d) % 1;
       const k = 0.65 + z * 1.8;
@@ -259,10 +259,7 @@ export function space() {
       py -= rx * weight * 0.52;
       const twinkle = 0.56 + 0.44 * Math.sin(timeSec * (1.25 + d * 2) + i * 11);
       ctx.globalAlpha =
-        (0.28 + d * 0.71) *
-        Math.sin(z * Math.PI) *
-        twinkle *
-        (route === 'journal' || route === 'rhythm' ? 1 : 0.83);
+        (0.28 + d * 0.71) * Math.sin(z * Math.PI) * twinkle * (illustrated ? 0.85 : 0.5);
       if (route === 'rhythm' && i % 11 === 0) ctx.fillRect(px, py, 0.7, 4 + 6 * d);
       if (d > 0.964 && twinkle > 0.64) {
         ctx.fillStyle = '#a5d7ff';
@@ -296,7 +293,7 @@ export function space() {
   const observer = new ResizeObserver(resize);
   observer.observe(lake);
   observer.observe(grove);
-  for (const id of ['art-earth', 'art-guardians'])
+  for (const id of ['art-earth', 'art-day', 'art-day-tall'])
     document.getElementById(id)?.addEventListener('load', refresh);
   new MutationObserver(resize).observe(document.documentElement, {
     attributes: true,
@@ -306,7 +303,17 @@ export function space() {
   document.addEventListener('visibilitychange', refresh);
   new MutationObserver(refresh).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-motion', 'data-route', 'data-world', 'data-theme']
+    attributeFilter: [
+      'data-motion',
+      'data-route',
+      'data-world',
+      'data-theme',
+      'data-sky',
+      'data-quality',
+      'data-particles',
+      'data-organic',
+      'data-water'
+    ]
   });
   new MutationObserver(refresh).observe(sky, { attributes: true, attributeFilter: ['data-hue'] });
   refresh();

@@ -1732,3 +1732,42 @@ main,
     }
   }
 }
+
+/* Discoverable highlights leave the landscape open. */
+:root[data-route='today'] .opening button.knot {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+:root[data-route='today'] .opening button.knot::before {
+  bottom: calc(50% - 4px);
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 5px 2px #fff,
+    0 0 11px 6px var(--light),
+    0 0 25px 10px var(--light),
+    0 0 32px #02041a;
+}
+:root[data-route='today'] .opening button.knot::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 12%;
+  background:
+    linear-gradient(90deg, transparent, white, transparent) center/100% 1px no-repeat,
+    linear-gradient(transparent, white, transparent) center/1px 100% no-repeat;
+}
+:root[data-sky='natural'][data-route='today'] .backdrop {
+  filter: none;
+}
+:root[data-sky='natural'][data-route='today'] .backdrop::after {
+  background: linear-gradient(#01061263, transparent 22%, transparent 71%, #010410ad);
+}
+:root[data-route='settings'] details[open] > button {
+  margin-block: 8px;
+}

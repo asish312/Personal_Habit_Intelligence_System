@@ -72,6 +72,11 @@ export function mount(transport, launchView = async () => '') {
           : 'obsidian'
         : prefs.theme;
     root.style.setProperty('--daylight', String(now.daylight));
+    root.dataset.sky = prefs.sky;
+    root.dataset.particles = prefs.particles;
+    root.dataset.quality = prefs.quality;
+    root.dataset.water = String(prefs.water);
+    root.dataset.organic = String(prefs.organic);
     updateWorld.setSky(now);
     clock.title =
       (now.illustrative ? 'Illustrative sky' : 'Approximate sky') +
@@ -82,7 +87,9 @@ export function mount(transport, launchView = async () => '') {
     document.documentElement.dataset.phase = now.phase;
   }
   tick();
-  window.setInterval(tick, 30000);
+  window.setInterval(() => {
+    if (!document.hidden) tick();
+  }, 5000);
   lightUI.addEventListener('change', tick);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) tick();

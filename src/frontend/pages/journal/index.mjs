@@ -12,11 +12,7 @@ export function journalPage(snapshot, capture, client, ask) {
   );
   const guide = el('details', '', 'tree-guide');
   const grove = groveState(snapshot);
-  guide.append(
-    el('summary', grove.guardian + ' · Tree guide'),
-    el('p', grove.message, 'sub'),
-    el('p', grove.prompt)
-  );
+  guide.append(el('summary', 'Tree guide'), el('p', grove.message, 'sub'), el('p', grove.prompt));
   if (snapshot.ai && snapshot.writesEnabled && snapshot.day <= snapshot.today)
     guide.append(
       button('Describe my day with AI', ask),

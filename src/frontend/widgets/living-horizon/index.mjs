@@ -16,7 +16,21 @@ export function horizonClock(now, location = null) {
     const angle = sidereal - Math.atan2(y, x);
     const elevation =
       Math.asin(Math.sin(lat) * z + Math.cos(lat) * Math.hypot(x, y) * Math.cos(angle)) / rad;
-    return { elevation, west: Math.sin(angle) };
+    return { elevation, west: Math.sin(angle), ...local(Math.atan2(y, x), Math.asin(z)) };
+  }
+  // Observer tangent frame, looking toward the equator. RA and declination in radians.
+  /** @param {number} ra @param {number} dec */
+  function local(ra, dec) {
+    const angle = sidereal - ra,
+      along = Math.cos(dec) * Math.cos(angle),
+      pole = Math.sin(dec);
+    const up = Math.sin(lat) * pole + Math.cos(lat) * along;
+    const west = Math.cos(dec) * Math.sin(angle);
+    const south = Math.sin(lat) * along - Math.cos(lat) * pole;
+    const sign = lat < 0 ? -1 : 1;
+    // An inclined, wide-angle projection keeps the horizon level.
+    const scale = 1 / Math.max(0.25, 1 + 0.7 * up + 0.64 * south * sign);
+    return { x: 0.5 + sign * 0.45 * west * scale, y: 0.75 - 1.09 * up * scale, up };
   }
   const anomaly = (357.529 + 0.98560028 * days) * rad;
   const sunLon =
@@ -32,6 +46,10 @@ export function horizonClock(now, location = null) {
     phase:
       sun.elevation < -9 ? 'night' : sun.elevation > 7 ? 'day' : sun.west > 0 ? 'dusk' : 'dawn',
     daylight: daylight * daylight * (3 - 2 * daylight),
+    local,
+    position,
+    days,
+    sunLon,
     sun,
     moon,
     elongation,

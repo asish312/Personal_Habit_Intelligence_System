@@ -198,19 +198,19 @@ try {
       await page.getByRole('button', { name: 'Describe my day with AI' }).click();
       assert.equal(await page.locator('dialog textarea').inputValue(), '');
       await page.keyboard.press('Escape');
-      for (const [choice, guardian] of [
-        ['MISSED_CONFIRMED', 'Wolf'],
-        ['COMPLETED', 'Tiger']
+      for (const [choice, prompt] of [
+        ['MISSED_CONFIRMED', 'What would make'],
+        ['COMPLETED', 'Which moment']
       ]) {
         await page.getByRole('button', { name: 'Quick Add' }).click();
         await page.locator('dialog input[type=search]').fill('Evening walk');
         await page.locator('dialog .result').first().click();
         await page.locator('dialog select').selectOption(choice);
         await page.getByRole('button', { name: 'Save observation' }).click();
-        await page.locator('.tree-guide summary').filter({ hasText: guardian }).waitFor();
+        await page.locator('.tree-guide').filter({ hasText: prompt }).waitFor();
         assert.equal(
           await page.getByText(/Evening walk was marked missed/).count(),
-          guardian === 'Wolf' ? 1 : 0
+          choice === 'MISSED_CONFIRMED' ? 1 : 0
         );
       }
     }
@@ -264,7 +264,10 @@ try {
     await waiting.getByRole('button', { name: world, exact: true }).click();
     for (let i = 0; i < 3; i++) {
       if (i > 0) await waiting.locator('.leave-light').click();
-      await waiting.locator('.knot').nth(i).click();
+      if (i === 2) {
+        await waiting.locator('.explore').click();
+        await waiting.locator('.domain-choice').nth(i).click();
+      } else await waiting.locator('.knot').nth(i).click();
       assert.equal(
         await waiting.locator('.domain-choice').nth(i).getAttribute('aria-pressed'),
         'true'

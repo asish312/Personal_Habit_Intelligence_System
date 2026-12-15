@@ -2,6 +2,10 @@
 
 2026-12-13 · Architecture 2.0 · owner-only staging pilot.
 
+## Natural Living Continuum
+
+Natural Sky opens over a mountain lake. The new foreground and sky use the existing canvas lifecycle and build. Sunlight, sidereal motion, Moon phase, water and drifting petals operate independently of logs. The original ring projection is available in cinematic views. Journal no longer assigns animals to outcomes. See [current scope and open checks](TODO.md).
+
 ## Living Continuum · Stage 1
 
 The opening view now keeps navigation and records folded away. The same orbit geometry places the visible lights and interactive controls. Explore gives a stationary route into the same data. The shared sky follows device time independently of the selected day. The Journal river continues through confirmed misses. The [change log and open checks](TODO.md) track this phase. [View the actual screen captures](docs/UI_EXPERIENCE.md).

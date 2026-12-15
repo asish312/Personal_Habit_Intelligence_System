@@ -6,8 +6,8 @@ Today opens over a lake. Use the lower-left perspective control to move between 
 
 ## Follow a light
 
-1. Hover over a moving light or focus it with the keyboard to reveal its name and hold its position. Choose it or use **Explore** for a stationary list. The artwork shows up to six domains at once. Scroll the list sideways for the rest.
-2. A filled point means at least one accepted observation in that configured domain. A hollow point means the day has no record there. The trails show motion. Their particle counts have no numerical meaning.
+1. Hover over a moving light or focus it with the keyboard to reveal its name and hold its position. Choose it or use **Explore** for a stationary list. The artwork shows up to two domains at once. Scroll the list sideways for the rest.
+2. A light means at least one accepted observation in that configured domain. The trails show motion. Their particle counts have no numerical meaning.
 3. Select an activity for capture, its chart for the week, or its book for Journal. **View recent records** opens the domain’s entries in the selected day’s available history. The gateway returns at most 80 recent records. Close the selected light with Escape, the close control or a tap on open sky.
 4. Scroll through the week in either direction. Select a date to revisit its records or open Life Patterns for 7, 30 or 90 days. A comparison needs four recorded days in each of two adjacent weeks. Missing values stay absent and recorded zero stays visible.
 5. Choose **Plan a next step** to edit a proposed title and date before saving.
@@ -26,7 +26,9 @@ Appearance defaults to Auto, which uses the device appearance preference and sol
 
 ## Rendering and limits
 
-Both HTML builds embed the scenery, planet texture and guardian artwork. The renderer uses Canvas 2D with a cached spherical projection and separate front and back ring layers. The waterfall, mist, ripples and fireflies move over still artwork. Trees and animal illustrations retain their poses. Stars, light paths, particles and water glints are drawn in the browser. The domain lights, Journal branches and guardian respond to accepted records. The sky and planetary motion are illustrative. Life Desk compresses distances, sizes and orbital periods for readability. The local world preference stores a scene name. A session flag limits the entrance to the first visit. Date and refresh operations retain the scene when the domain count is unchanged.
+Natural Sky uses local sidereal time and a wide view toward the equator. It approximates the Sun, Moon and the five bright planets. Circular orbits, a synthetic background star field, selected real star groups and the projected galactic plane are an artistic approximation. Moon size and the lighting of the landscape are illustrative. Cloud motion is local and does not represent weather reports. **Settings → Appearance → Horizon** switches to Cinematic Universe. Orbit and Weave are also artistic views.
+
+The landscape renderer separates terrain and sky on a cached canvas. Daylight changes the terrain, clouds, shadows and water highlights. Tapping the open lake makes ripples. Petals drift independently around anchored trees. The tree and rock shapes remain still. Wildlife is omitted. Journal lights branches for recorded text activities. Nothing about a missed activity controls the environment.
 
 The renderer honors reduced motion, limits particle counts on small screens and suspends animation in hidden tabs. No data calls occur per animation frame. The weekly view reads history on demand. The private app uses the same Sheets contract and deployment process.
 

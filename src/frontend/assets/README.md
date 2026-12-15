@@ -2,7 +2,7 @@
 
 `horizon.webp` and `canopy.webp` are original AI-generated fantasy landscapes created for YUTORI. The lake has a separate portrait composition in `portrait.webp`. The gas giant is rendered from the original AI-generated cloud map `storms.webp`. Its surface, ring particles and domain markers move separately from the lake. The Canopy artwork depicts a luminous tree beside a waterfall. The build embeds these WebP files into the private and preview HTML. The artwork contains no user records, interface text or live evidence marks. The frontend adds interactive controls and ambient motion at runtime.
 
-The four original AI-generated animal illustrations in `guardians.webp` share a transparent atlas. The app selects one guardian at a time from the accepted daily records.
+The daytime landscapes in `day.webp` and `day-tall.webp` are original AI-generated variations of the lake. The renderer separates the terrain and relights it locally. The historical guardian atlas stays in source only. No animal is included in the builds.
 
 ## Earth texture
 
