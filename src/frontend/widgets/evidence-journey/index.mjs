@@ -66,8 +66,9 @@ function tint(hue, alpha, light = 68) {
  * A bounded, read-only optical field. Its background filaments are decorative;
  * the foreground knots are the only data marks. All controls are ordinary DOM.
  * @param {HTMLCanvasElement} canvas @param {Moment[]} moments @param {()=>number} selection
+ * @param {boolean} historical
  */
-function renderField(canvas, moments, selection) {
+function renderField(canvas, moments, selection, historical) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -83,12 +84,12 @@ function renderField(canvas, moments, selection) {
     width = 1,
     height = 1;
   const count = Math.max(1, moments.length);
-  const particles = Array.from({ length: 960 }, (_, i) => ({
+  const particles = Array.from({ length: 1600 }, (_, i) => ({
     u: noise(i * 7 + 1),
-    v: noise(i * 7 + 2) - 0.5,
+    v: (noise(i * 7 + 2) + noise(i * 7 + 6) - 1) * 0.68,
     size: 0.3 + noise(i * 7 + 3) * 1.25,
     phase: noise(i * 7 + 4) * Math.PI * 2,
-    alpha: 0.12 + noise(i * 7 + 5) * 0.48
+    alpha: 0.22 + noise(i * 7 + 5) * 0.65
   }));
   const motion = () => !media.matches && document.documentElement.dataset.motion !== 'false';
 
@@ -103,15 +104,15 @@ function renderField(canvas, moments, selection) {
     const hue = palette;
     const t = moving ? time * 0.00013 : 0;
     camera += (selection() - camera) * (moving ? 0.085 : 1);
-    const focus = count === 1 ? 0.5 : camera / (count - 1);
-    const zoom = 1.08 + focus * 0.85;
+    const focus = !historical || count === 1 ? 0.5 : camera / (count - 1);
+    const zoom = historical ? 1.08 + focus * 0.85 : 0.7;
     const cx = width * 0.5;
     const cy = height * 0.49;
     ctx.fillStyle = '#070a10';
     ctx.fillRect(0, 0, width, height);
     const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.65);
-    glow.addColorStop(0, tint(hue, 0.16, 42));
-    glow.addColorStop(0.48, tint(hue + 40, 0.07, 35));
+    glow.addColorStop(0, tint(hue, 0.28, 43));
+    glow.addColorStop(0.48, tint(hue + 40, 0.13, 35));
     glow.addColorStop(1, 'rgba(7,10,16,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
@@ -128,26 +129,31 @@ function renderField(canvas, moments, selection) {
           pointerX * depth * 9,
         y:
           cy +
-          Math.sin(angle * 1.25 + t) * height * 0.12 +
+          Math.sin(angle * 1.25 + t) * height * 0.19 +
           v * height * depth * zoom * 0.78 +
           pointerY * depth * 6,
         depth
       };
     }
 
-    // Thin continuous optical filaments, not a chart or synthetic observations.
+    // Layered spectral filaments remain ambient rather than synthetic observations.
     ctx.globalCompositeOperation = 'screen';
-    for (let band = 0; band < 19; band++) {
+    const spectrum = ctx.createLinearGradient(0, height, width, 0);
+    spectrum.addColorStop(0, tint(hue + 50, 0.12, 62));
+    spectrum.addColorStop(0.43, tint(hue, 0.58, 72));
+    spectrum.addColorStop(0.75, tint(hue - 45, 0.36, 69));
+    spectrum.addColorStop(1, tint(hue + 20, 0.04, 65));
+    for (let band = 0; band < 33; band++) {
       ctx.beginPath();
       for (let step = 0; step <= 56; step++) {
         const u = step / 56;
-        const v = (band - 9) * 0.027 + Math.sin(u * 9 + band * 0.36 + t) * 0.07;
+        const v = (band - 16) * 0.018 + Math.sin(u * 9 + band * 0.24 + t) * 0.13;
         const p = position(u, v);
         if (step === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       }
-      ctx.strokeStyle = tint(hue + band * 3 - 25, band % 4 === 0 ? 0.18 : 0.055);
-      ctx.lineWidth = band % 4 === 0 ? 0.85 : 0.5;
+      ctx.strokeStyle = band % 6 === 0 ? spectrum : tint(hue + band * 3 - 45, 0.13);
+      ctx.lineWidth = band % 6 === 0 ? 1.15 : 0.65;
       ctx.stroke();
     }
     for (const particle of particles) {
@@ -389,7 +395,7 @@ function scene(moments, title, historical, open, onSelect = () => {}) {
     });
   }
   select(selected);
-  renderField(canvas, moments, () => selected);
+  renderField(canvas, moments, () => selected, historical);
   return root;
 }
 

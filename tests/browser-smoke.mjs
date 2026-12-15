@@ -66,6 +66,12 @@ try {
     await page.getByRole('button', { name: 'Scroll through time' }).click();
     assert.equal(await page.locator('.journey-track').getAttribute('data-travel'), 'true');
     await page.getByRole('button', { name: 'Exit scroll journey' }).click();
+    if (width === 390 || width === 1024) {
+      const shot = await page.locator('.journey').screenshot({ type: 'jpeg', quality: 70 });
+      console.log('VISUAL_BEGIN ' + width + ' journey');
+      for (const chunk of shot.toString('base64').match(/.{1,6000}/g) || []) console.log(chunk);
+      console.log('VISUAL_END ' + width);
+    }
     assert.equal(await noOverflow(), true, 'Observatory overflow at ' + width);
     await page.locator('.evidence-day').last().click();
     await page.locator('.coverage-orbit').waitFor();

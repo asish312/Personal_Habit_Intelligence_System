@@ -1614,3 +1614,32 @@ section.daily-detail {
     min-height: 250px;
   }
 }
+
+/* Give the visual evidence and immediate action equal space on wide screens. */
+@media (min-width: 1024px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+    align-items: stretch;
+  }
+  .today-grid > .brief {
+    grid-column: auto;
+    align-content: space-between;
+  }
+  .today-grid > .journey .journey-stage {
+    min-height: 280px;
+  }
+  .today-grid > .realm-map {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 650px) {
+  .brief-evidence {
+    gap: 8px;
+  }
+  .brief-evidence .coverage-orbit {
+    min-width: 96px;
+  }
+  .journey-stage {
+    min-height: 260px;
+  }
+}
