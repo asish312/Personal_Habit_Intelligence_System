@@ -216,8 +216,16 @@ function surfaceMaps(art) {
   }
   return { earth, hot, dust, cloud, city, air, width, height };
 }
-// Project the rotating spherical maps through cached surface normals.
-// The canvas compositor moves the bodies independently of texture refreshes.
+function lunarLight(angle, phase) {
+  const radial = Math.abs(sin(phase));
+  return [cos(angle) * radial, sin(angle) * radial, -cos(phase)];
+}
+function nightLights(city, d, clouds) {
+  // Suppress the dark ocean floor in the night map. Bring city clusters
+  // through the twilight gradually, with no emission on the sunlit side.
+  return 190 * sqrt(clamp((city - 23) / 215)) * ease(-d * 4.2) * (1 - clouds * 0.52);
+}
+// Project rotating spherical maps through cached surface normals.
 function sphere(size, kind, maps) {
   const buf = buffer(size),
     ctx = buf.getContext('2d'),
@@ -249,7 +257,7 @@ function sphere(size, kind, maps) {
     if (t - stamp < (low ? 0.092 : 0.049) && Math.abs(angle - lastAngle) < 0.05) return buf;
     stamp = t;
     lastAngle = angle;
-    const daylight = kind === 1 ? -0.81 * cos((hour * TAU) / 24) : 0.42;
+    const daylight = kind === 1 ? -0.81 * cos((hour * TAU) / 24) : finoraLight;
     const radial = sqrt(1 - daylight * daylight),
       lx = cos(angle) * radial,
       ly = sin(angle) * radial;
@@ -280,7 +288,7 @@ function sphere(size, kind, maps) {
         const k = at * 4,
           c = cloud[v + ((u + clouds) % W)] / 255,
           f = lit * (1 - c * 0.77);
-        const a = city[at] * (1 - ease(4 * d + 0.72)) * (1 - c * 0.74);
+        const a = nightLights(city[at], d, c);
         const edge = rim * (0.32 + 1.5 * clamp(d + 0.15)),
           ocean = earth[k + 2] > earth[k + 1];
         out[p] = earth[k] * f + c * lit * 242 + edge * 153 + a;
@@ -288,15 +296,28 @@ function sphere(size, kind, maps) {
         out[p + 2] = (earth[k + 2] + (ocean ? 52 : 5)) * f + c * lit * 249 + edge * 298 + a * 0.27;
       } else {
         const light = 0.105 + 0.88 * sqrt(Math.max(0, d));
-        const k = at * 3;
-        out[p] = maps.air[k] * light + rim * 62;
-        out[p + 1] = maps.air[k + 1] * light + rim * 52;
-        out[p + 2] = maps.air[k + 2] * light + rim * 46 + 8 * (1 - light);
+        const k = at * 3,
+          edge = rim * ease(d * 2.2);
+        out[p] = maps.air[k] * light + edge * 62;
+        out[p + 1] = maps.air[k + 1] * light + edge * 52;
+        out[p + 2] = maps.air[k + 2] * light + edge * 46 + 8 * (1 - light);
       }
     }
     ctx.putImageData(pixels, 0, 0);
     return buf;
   };
+}
+// Project a ray from the inclined ring plane toward the same light as the
+// sphere. A soft penumbra joins the geometric shadow to the dim outer ice.
+const ringSlope = 0.285,
+  ringDepth = sqrt(1 - ringSlope ** 2),
+  finoraLight = 0.42;
+function ringShadow(x, y, lx, ly) {
+  const z = (y * ringDepth) / ringSlope;
+  const projected = x * lx + y * ly;
+  const along = Math.min(0, projected + z * finoraLight);
+  const distance2 = x * x + y * y + z * z - along * along;
+  return ease(-projected * 3) * (0.27 + 0.61 * ease((1.24 - distance2) / 0.5));
 }
 function ice(front) {
   const buf = buffer(800, 260),
@@ -315,7 +336,7 @@ function ice(front) {
     c.strokeStyle = j % 4 ? '#ffdaa0' : '#bd844a';
     c.lineWidth = 0.006;
     c.beginPath();
-    c.ellipse(0, 0, r, 0.285 * r, 0, begin, begin + Math.PI);
+    c.ellipse(0, 0, r, ringSlope * r, 0, begin, begin + Math.PI);
     c.stroke();
   }
   for (let j = 0; j < 3300; j++) {
@@ -323,7 +344,7 @@ function ice(front) {
       r = 1.24 + rand() * 1.04;
     c.globalAlpha = rand() * 0.8;
     c.fillStyle = '#fff5d6';
-    c.fillRect(r * cos(a), r * 0.285 * sin(a), 0.007, 0.007);
+    c.fillRect(r * cos(a), r * ringSlope * sin(a), 0.007, 0.007);
   }
   return buf;
 }

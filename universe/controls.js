@@ -85,7 +85,7 @@ let t = 0,
   low = false,
   slow = 0,
   spin = 0,
-  lunar = 0,
+  elapsed = 0,
   drag = null,
   hover = -1;
 let opened = false,
@@ -99,6 +99,7 @@ let opened = false,
   sound;
 let revealUntil = 0;
 let sizes = [],
+  ui,
   current,
   token = 0;
 const pan = { x: 0, y: 0 },
@@ -226,6 +227,11 @@ function resize() {
   h = dialog.clientHeight;
   if (!w || !h) return;
   sizes = anchors.map((a) => a.lastElementChild.offsetWidth);
+  const measure = (el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2, w: width, h: height };
+  };
+  ui = { footer: measure(get('footer')), header: measure(get('header')) };
   scene?.size(w, h, low);
 }
 function refresh() {
@@ -258,8 +264,7 @@ function render(ms) {
   if (!quiet) {
     t += dt;
     if (!drag && ms > held && !flight && !panel) {
-      spin -= dt * 0.033;
-      lunar += dt * 0.163;
+      elapsed += dt;
     }
     pan.x += (pointer.x - pan.x) * dt * 3;
     pan.y += (pointer.y - pan.y) * dt * 3;
@@ -279,10 +284,10 @@ function render(ms) {
   }
   sky.style.opacity = 0.045 + 0.955 * ease((intro - 0.15) / 0.52);
   sky.style.transform = 'translate(' + pan.x * 7 + 'px,' + pan.y * 6 + 'px) scale(1.03)';
-  const angle = (h > w * 1.08 ? -1.24 : -0.078) + spin;
-  current = layout(w, h, angle, 3.18 + lunar + spin * 0.48);
+  current = layout(w, h, ...phases(elapsed, spin, h > w * 1.08), ui.footer.y - ui.footer.h / 2);
   const points = current.bodies,
-    labels = captions(w, h, points, sizes, current.moon);
+    labels = captions(w, h, points, sizes, current.moon, ui);
+  current.labels = zen ? [] : labels;
   const moonButton = get('#moon');
   moonButton.style.left = current.moon.x + 'px';
   moonButton.style.top = current.moon.y + 'px';
@@ -564,7 +569,7 @@ async function enter() {
   last = 0;
   held = 0;
   spin = 0;
-  lunar = 0;
+  elapsed = 0;
   intro = still() || read('arrived', false) ? 1 : 0;
   if (!intro) write('arrived', true);
   space.style.transform = '';

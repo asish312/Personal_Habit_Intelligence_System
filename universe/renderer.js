@@ -6,10 +6,31 @@ function universeRenderer(art, scene, sky) {
   const moonImage = buffer(84),
     moonCtx = moonImage.getContext('2d');
   let phaseCache = null,
+    moonAngle = -100,
     lineFade = 0,
     lastSceneTime = 0;
   const rings = [ice(false), ice(true)],
     dust = Array.from({ length: 2600 }, () => [rand(), rand(), rand(), rand()]);
+  // Cache the soft shadow independently of ring detail. The same map
+  // shades the two layers, including ice passing in front of the globe.
+  const iceLayer = buffer(800, 260),
+    iceCtx = iceLayer.getContext('2d');
+  const mask = buffer(240, 78),
+    maskCtx = mask.getContext('2d');
+  const tint = maskCtx.createImageData(240, 78);
+  let maskAngle = -100;
+  function shadeRings(angle, lx, ly) {
+    if (Math.abs(angle - maskAngle) < 0.008) return;
+    maskAngle = angle;
+    for (let i = 0; i < 240 * 78; i++) {
+      const x = ((i % 240) - 119.5) / 49.5,
+        y = (Math.floor(i / 240) - 38.5) / 49.5;
+      tint.data[4 * i + 3] = 255 * ringShadow(x, y, lx, ly);
+    }
+    maskCtx.putImageData(tint, 0, 0);
+  }
+  const vapor = buffer(64);
+  halo(vapor.getContext('2d'), 32, 32, 32, '143,203,255');
   const motes = buffer(32);
   halo(motes.getContext('2d'), 16, 16, 16, '247,223,181');
   let w, h, q, spheres;
@@ -125,74 +146,77 @@ function universeRenderer(art, scene, sky) {
     c.translate(x, y);
     c.rotate(tilt);
     c.globalCompositeOperation = 'lighter';
-    halo(c, 0, 0, 2.07 * r, i === 1 ? '41,145,255' : '255,158,50', 0.64 + shine * 0.36);
-    c.globalCompositeOperation = 'source-over';
-    function band(front) {
-      c.drawImage(
-        rings[front],
-        (-r * 400) / 165,
-        (-r * 130) / 165,
-        (r * 800) / 165,
-        (r * 260) / 165
+    if (i === 1) halo(c, 0, 0, 2.07 * r, '41,145,255', 0.64 + shine * 0.36);
+    else
+      halo(
+        c,
+        0.64 * r * cos(angle),
+        0.64 * r * sin(angle),
+        1.55 * r,
+        '255,158,50',
+        0.45 + shine * 0.38
       );
+    c.globalCompositeOperation = 'source-over';
+    const radial = sqrt(1 - finoraLight ** 2),
+      lx = cos(angle) * radial,
+      ly = sin(angle) * radial;
+    function band(front) {
+      iceCtx.clearRect(0, 0, 800, 260);
+      iceCtx.drawImage(rings[front], 0, 0);
+      iceCtx.globalCompositeOperation = 'source-atop';
+      iceCtx.drawImage(mask, 0, 0, 800, 260);
+      iceCtx.globalCompositeOperation = 'source-over';
+      c.drawImage(iceLayer, (-r * 400) / 165, (-r * 130) / 165, (r * 800) / 165, (r * 260) / 165);
       c.globalCompositeOperation = 'lighter';
       for (let j = 0; j < 130; j++) {
         const [a, v, k] = dust[j],
           d = 1.27 + v;
         const phase = a * TAU - (t * 0.56) / d ** 1.5;
         if (sin(phase) > 0 !== Boolean(front)) continue;
-        c.globalAlpha = 0.28 + 0.6 * k;
+        const shadow = ringShadow(d * cos(phase), d * ringSlope * sin(phase), lx, ly);
+        c.globalAlpha = (0.28 + 0.6 * k) * (1 - 0.92 * shadow);
         if (j < 4)
-          halo(c, r * d * cos(phase), r * 0.285 * d * sin(phase), 4 + shine * 5, '255,222,146');
+          halo(c, r * d * cos(phase), r * ringSlope * d * sin(phase), 4 + shine * 5, '255,222,146');
         else {
           c.fillStyle = '#ffedc9';
-          c.fillRect(r * d * cos(phase), r * 0.285 * d * sin(phase), 1, 1);
+          c.fillRect(r * d * cos(phase), r * ringSlope * d * sin(phase), 1, 1);
         }
       }
       c.globalAlpha = 1;
       c.globalCompositeOperation = 'source-over';
     }
     if (i === 2) {
+      shadeRings(angle, lx, ly);
       band(0);
-      // Project the sphere's shadow onto the far half of the ring plane.
-      // source-atop restricts the penumbra to the illuminated ice.
-      c.save();
-      c.beginPath();
-      c.rect(-2.35 * r, -r, 4.7 * r, r);
-      c.clip();
-      c.rotate(angle + Math.PI);
-      const shade = c.createLinearGradient(0, -r, 0, r);
-      for (const [pos, a] of [
-        [0, 0],
-        [0.15, 0.55],
-        [0.36, 0.76],
-        [0.68, 0.76],
-        [0.88, 0.58],
-        [1, 0]
-      ])
-        shade.addColorStop(pos, 'rgba(13,8,15,' + a + ')');
-      c.globalCompositeOperation = 'source-atop';
-      c.fillStyle = shade;
-      c.fillRect(0, -r, 2.28 * r, 2 * r);
-      c.restore();
     }
     c.drawImage(spheres[i](t, angle, hour, low), -r, -r, r * 2, r * 2);
+    if (i === 1) {
+      c.beginPath();
+      c.arc(0, 0, r, 0, TAU);
+      c.strokeStyle = '#75c5ffc4';
+      c.lineWidth = 1;
+      c.stroke();
+    }
+    // The limb fades to transparent before reaching the terminator.
+    const rim = c.createLinearGradient(0, 0, r * cos(angle), r * sin(angle));
+    rim.addColorStop(0, 'rgba(255,239,209,0)');
+    rim.addColorStop(1, i === 1 ? '#def6ff' : '#ffe4ae');
     c.beginPath();
-    c.arc(0, 0, r, 0, TAU);
-    c.strokeStyle = i === 1 ? '#75c5ffc4' : '#ffe4a4b0';
-    c.lineWidth = 1;
-    c.stroke();
-    c.beginPath();
-    c.arc(0, 0, r, angle - 1.12, angle + 1.12);
-    c.strokeStyle = i === 1 ? '#def6ff' : '#ffe4ae';
+    c.arc(0, 0, r, angle - Math.PI / 2, angle + Math.PI / 2);
+    c.strokeStyle = rim;
     c.lineWidth = 1.55;
     c.stroke();
     if (i === 2) band(1);
     c.restore();
   }
-  function silver(p, phase) {
+  function silver(p, sun, phase) {
     const { x, y, r } = p;
-    if (phaseCache !== phase) {
+    const angle = Math.atan2(sun.y - y, sun.x - x);
+    if (phaseCache !== phase || Math.abs(moonAngle - angle) > 0.009) {
+      // The date controls illuminated fraction. The projected Sun controls
+      // the orientation, including the change from waxing to waning.
+      const [lx, ly, lz] = lunarLight(angle, phase);
+      moonAngle = angle;
       const image = moonCtx.createImageData(84, 84);
       for (let i = 0; i < 84 * 84; i++) {
         const a = ((i % 84) - 41.5) / 42,
@@ -202,9 +226,8 @@ function universeRenderer(art, scene, sky) {
         const k =
           Math.floor((0.5 + Math.asin(b) / Math.PI) * maps.height) * maps.width +
           Math.floor((0.5 + Math.atan2(a, z) / TAU) * maps.width);
-        const v =
-          (maps.dust[k] + 50) * (0.19 + 1.13 * sqrt(Math.max(0, a * sin(phase) - z * cos(phase)))) +
-          42 * (1 - z) ** 3;
+        const lit = Math.max(0, a * lx + b * ly + z * lz);
+        const v = (maps.dust[k] + 50) * (0.15 + 1.16 * sqrt(lit)) + 36 * (1 - z) ** 3 * lit;
         image.data.set([v * 0.96, v, v * 1.06, 255], i * 4);
       }
       moonCtx.putImageData(image, 0, 0);
@@ -240,18 +263,24 @@ function universeRenderer(art, scene, sky) {
     c.translate(x, y);
     c.rotate(Math.atan2(y - h / 2, x - w / 2));
     c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = sin(Math.PI * progress) ** 0.6;
-    const l = u * 0.165,
-      g = c.createLinearGradient(0, 0, l, 0);
-    g.addColorStop(0, '#d8f4ffbd');
-    g.addColorStop(0.25, '#a2d9ff40');
-    g.addColorStop(1, '#538fff00');
-    c.fillStyle = g;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(l, -l * 0.105);
-    c.lineTo(l, l * 0.105);
-    c.fill();
+    const fade = sin(Math.PI * progress) ** 0.6;
+    const length = u * 0.165;
+    // Overlapping radial wisps fade across the plume and along its length.
+    for (let j = 0; j < 48; j++) {
+      const f = j / 48,
+        width = 1.8 + length * f * 0.105;
+      c.globalAlpha = fade * 0.19 * (1 - f) ** 2;
+      c.drawImage(vapor, f * length - length * 0.12, -width, length * 0.24, width * 2);
+    }
+    for (let j = 0; j < (low ? 36 : 90); j++) {
+      const [a, b, k, v] = dust[j];
+      const f = (a + t * (0.28 + 0.15 * k)) % 1;
+      const spread = (b + v - 1) * (f * 0.14 + 0.012) * length;
+      c.globalAlpha = fade * (1 - f) ** 2 * (0.28 + 0.6 * k);
+      const size = 1.5 + 2 * k;
+      c.drawImage(vapor, f * length - size / 2, spread - size / 2, size, size);
+    }
+    c.globalAlpha = fade;
     halo(c, 0, 0, u * 0.032, '120,192,255');
     disc(c, 0, 0, 1.7, '#ffffff');
     c.restore();
@@ -267,7 +296,7 @@ function universeRenderer(art, scene, sky) {
     c.scale(1, 0.59);
     c.rotate(t * 0.012);
     const d = u * (portal ? 0.49 : 0.355);
-    c.globalAlpha = 0.64;
+    c.globalAlpha = 0.448;
     c.drawImage(galaxy, -d / 2, -d / 2, d, d);
     c.restore();
     c.save();
@@ -308,28 +337,20 @@ function universeRenderer(art, scene, sky) {
     if (shown) {
       track(s.x, s.y, ax, ay, tilt, t, false, low, history.habit);
       track(s.x, s.y, outerX, outerY, tilt, t, true, low, 0);
-      // Pass light between the solar tracks.
-      c.save();
-      c.globalCompositeOperation = 'lighter';
-      for (let j = 0; j < 125; j++) {
-        const f = (j / 125 + t * 0.087) % 1;
-        const x = s.x + (e.x - s.x) * f + (e.y - s.y) * sin(f * Math.PI) * 0.16;
-        const y = s.y + (e.y - s.y) * f - (e.x - s.x) * sin(f * Math.PI) * 0.16;
-        c.globalAlpha = 0.25 + 0.65 * cos(f * 5 - t * 0.8) ** 8;
-        c.drawImage(motes, x - 3, y - 3, 6, 6);
+      // Feather orbit trails behind the caption text only.
+      for (const label of model.labels) {
+        c.save();
+        c.translate(label.x, label.y);
+        c.scale(label.w * 0.72, 24);
+        c.globalCompositeOperation = 'destination-out';
+        const mask = c.createRadialGradient(0, 0, 0.65, 0, 0, 1);
+        mask.addColorStop(0, 'black');
+        mask.addColorStop(1, 'transparent');
+        c.fillStyle = mask;
+        c.fillRect(-1, -1, 2, 2);
+        c.restore();
       }
-      c.restore();
-      const light = (t * 0.083) % 1;
-      for (let i = 0; i < 56; i++) {
-        const f = light - i * 0.003;
-        if (f <= 0) break;
-        const x = m.x + (e.x - m.x) * f,
-          y = m.y + (e.y - m.y) * f + u * 0.23 * sin(f * Math.PI);
-        c.globalAlpha = 0.7 * (1 - i / 56);
-        c.drawImage(motes, x - 3, y - 3, 7, 7);
-      }
-      c.globalAlpha = 1;
-      silver(moon, history.phase);
+      silver(moon, s, history.phase);
       body(1, e, bodies, t, hour, low, hover === 1 ? 1 : 0);
       body(2, m, bodies, t, hour, low, hover === 2 ? 1 : history.win);
     }
