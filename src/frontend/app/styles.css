@@ -2507,3 +2507,33 @@ main[aria-busy='true']::before {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* Stay black from first paint until a modal sky or a usable desk is ready. */
+html[data-boot],
+html[data-boot] body {
+  background: #000;
+}
+html[data-boot] body > :is(#app, .space, .backdrop) {
+  visibility: hidden;
+}
+html[data-boot]:not([data-universe-open]) body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 7vw 1px, #ffd59875, transparent), #000;
+  animation: ignition 1.7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes ignition {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-boot] body::after {
+    animation: none !important;
+  }
+}

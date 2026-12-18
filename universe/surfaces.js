@@ -57,9 +57,9 @@ function skyArt(canvas, w, h, q, art) {
     d = pixels.data;
   for (let i = 0; i < d.length; i += 4) {
     const g = Math.min(1.22, 0.12 + (d[i] + d[i + 1] + d[i + 2]) / 430);
-    d[i] = Math.max(0, d[i] - 10) * g;
-    d[i + 1] = Math.max(0, d[i + 1] - 9) * g;
-    d[i + 2] = Math.max(0, d[i + 2] - 10) * g * 1.25 + 3;
+    d[i] = Math.max(0, d[i] - 10) * g * 0.55;
+    d[i + 1] = Math.max(0, d[i + 1] - 9) * g * 0.55;
+    d[i + 2] = Math.max(0, d[i + 2] - 10) * g * 0.69 + 1;
   }
   c.putImageData(pixels, 0, 0);
   c.save();
@@ -75,7 +75,7 @@ function skyArt(canvas, w, h, q, art) {
       y,
       u * (0.05 + rand() * 0.22),
       j % 4 ? '68,108,192' : '250,143,95',
-      0.015 + rand() * 0.07
+      0.008 + rand() * 0.038
     );
   }
   c.restore();
@@ -93,30 +93,6 @@ function skyArt(canvas, w, h, q, art) {
     }
   }
   c.globalAlpha = 1;
-}
-function spiral() {
-  const buf = buffer(620),
-    c = buf.getContext('2d'),
-    rand = random(528);
-  c.translate(310, 310);
-  c.globalCompositeOperation = 'lighter';
-  halo(c, 0, 0, 292, '65,110,247', 0.42);
-  for (let i = 0; i < 15500; i++) {
-    const f = rand() ** 0.92,
-      r = f * 265;
-    const a =
-      ((i % 3) * TAU) / 3 + 4.8 * sqrt(f) + (rand() + rand() - 1) * (0.41 + 1.18 * rand() ** 4);
-    const x = r * cos(a),
-      y = r * sin(a);
-    c.globalAlpha = (1 - f * f) * rand();
-    if (i % 20 === 0) halo(c, x, y, 15 + 24 * rand(), i % 7 ? '85,129,217' : '236,117,89', 0.24);
-    c.fillStyle = i % 4 ? '#cee1ff' : '#ffc691';
-    c.fillRect(x, y, 0.5 + rand() * 2, 0.7 + rand() * 2);
-  }
-  c.globalAlpha = 1;
-  halo(c, 0, 0, 122, '255,153,72');
-  halo(c, 0, 0, 60, '255,241,185');
-  return buf;
 }
 function surfaceMaps(art) {
   const image = art.earth;
@@ -262,7 +238,8 @@ function sphere(size, kind, maps) {
       lx = cos(angle) * radial,
       ly = sin(angle) * radial;
     const offset = Math.floor((t * [0.013, 0.021, 0.016][kind] + [0, 0.76, 0.3][kind]) * W);
-    const clouds = Math.floor(t * 2),
+    const halfScale = 1 / sqrt(2 + 2 * daylight);
+    const clouds = Math.floor(t * 5.3),
       plasma = Math.floor(t * 7);
     for (let j = 0; j < count; j += 7) {
       const p = data[j],
@@ -277,9 +254,9 @@ function sphere(size, kind, maps) {
         const f = hot[at] * 0.7 + hot[((v * 3) % (W * H)) + ((u * 3 + plasma) % W)] * 0.3;
         const s = clamp((f - 70) / 144),
           flame = s * s;
-        out[p] = 215 + 80 * s + rim * 90;
-        out[p + 1] = 45 + 208 * s + rim * 155;
-        out[p + 2] = 5 + 195 * flame + rim * 108;
+        out[p] = 198 + 56 * s + rim * 14;
+        out[p + 1] = 50 + 166 * s + rim * 84;
+        out[p + 2] = 6 + 109 * flame + rim * 84;
         continue;
       }
       const d = x * lx + y * ly + z * daylight;
@@ -289,13 +266,25 @@ function sphere(size, kind, maps) {
           c = cloud[v + ((u + clouds) % W)] / 255,
           f = lit * (1 - c * 0.77);
         const a = nightLights(city[at], d, c);
-        const edge = rim * (0.32 + 1.5 * clamp(d + 0.15)),
+        const edge = rim * (0.14 + 2.3 * ease((d + 0.08) * 1.65)),
           ocean = earth[k + 2] > earth[k + 1];
-        out[p] = earth[k] * f + c * lit * 242 + edge * 153 + a;
-        out[p + 1] = (earth[k + 1] + (ocean ? 26 : 5)) * f + c * lit * 244 + edge * 212 + a * 0.69;
-        out[p + 2] = (earth[k + 2] + (ocean ? 52 : 5)) * f + c * lit * 249 + edge * 298 + a * 0.27;
+        const glint = ocean && d > 0 ? 98 * (1 - c) * Math.pow(clamp((d + z) * halfScale), 68) : 0;
+        out[p] = glint + earth[k] * f + c * lit * 242 + edge * 153 + a;
+        out[p + 1] =
+          glint * 0.91 +
+          (earth[k + 1] + (ocean ? 26 : 5)) * f +
+          c * lit * 244 +
+          edge * 212 +
+          a * 0.69;
+        out[p + 2] =
+          glint * 0.67 +
+          (earth[k + 2] + (ocean ? 52 : 5)) * f +
+          c * lit * 249 +
+          edge * 298 +
+          a * 0.27;
       } else {
-        const light = 0.105 + 0.88 * sqrt(Math.max(0, d));
+        const shade = d > 0 ? cloudShadow(x, y, z, lx, ly) : 0;
+        const light = 0.092 + 0.9 * sqrt(Math.max(0, d)) * (1 - shade);
         const k = at * 3,
           edge = rim * ease(d * 2.2);
         out[p] = maps.air[k] * light + edge * 62;
@@ -312,12 +301,25 @@ function sphere(size, kind, maps) {
 const ringSlope = 0.285,
   ringDepth = sqrt(1 - ringSlope ** 2),
   finoraLight = 0.42;
+// Intersect a ray from the visible cloud deck with the actual ice plane.
+function cloudShadow(x, y, z, lx, ly) {
+  const slope = ringDepth * ly - ringSlope * finoraLight;
+  if (Math.abs(slope) < 0.0001) return 0;
+  const k = (ringSlope * z - ringDepth * y) / slope;
+  if (k <= 0 || k > 3) return 0;
+  const r = sqrt((x + k * lx) ** 2 + ((y + k * ly) / ringSlope) ** 2);
+  if (r < 1.18 || r > 2.28) return 0;
+  const gap = ease((r - 1.89) / 0.022) * ease((1.98 - r) / 0.022);
+  return (
+    (0.36 + 0.05 * sin(112 * r)) * ease((r - 1.18) * 10) * ease((2.28 - r) * 7) * (1 - gap * 0.83)
+  );
+}
 function ringShadow(x, y, lx, ly) {
   const z = (y * ringDepth) / ringSlope;
   const projected = x * lx + y * ly;
   const along = Math.min(0, projected + z * finoraLight);
   const distance2 = x * x + y * y + z * z - along * along;
-  return ease(-projected * 3) * (0.27 + 0.61 * ease((1.24 - distance2) / 0.5));
+  return ease(-projected * 3) * (0.32 + 0.68 * ease((1.24 - distance2) / 0.5));
 }
 function ice(front) {
   const buf = buffer(800, 260),

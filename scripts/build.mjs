@@ -42,7 +42,7 @@ const sprites = ['day', 'day-tall', 'earth', 'storms']
   .join('');
 const shell = readFileSync('src/frontend/app/shell.html', 'utf8').replace(
     '<body>',
-    () => '<body>' + sprites + fragment
+    () => '<body>' + fragment + sprites
   ),
   css =
     ['styles', 'world']

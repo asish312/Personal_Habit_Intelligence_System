@@ -63,12 +63,7 @@ function moonPhase(ms) {
 
 function captions(w, h, bodies, widths, moon, { header, footer }) {
   const placed = [];
-  const controls = [
-    header,
-    footer,
-    { x: w * 0.12, y: h * 0.16, w: 44, h: 44 },
-    { ...moon, w: 36, h: 36 }
-  ];
+  const controls = [header, footer, { ...moon, w: 36, h: 36 }];
   const f = bodies[2];
   // Sample the silhouette of the tilted rings as a row of overlapping discs.
   const ice = Array.from({ length: 9 }, (_, j) => {
@@ -95,6 +90,12 @@ function captions(w, h, bodies, widths, moon, { header, footer }) {
       const gap = (b) =>
         Math.hypot(Math.max(0, Math.abs(x - b.x) - width / 2), Math.max(0, Math.abs(y - b.y) - 22));
       let cost = Math.hypot(x - p.x, y - p.y) + Math.abs(x - p.x) * 0.24 + (y < p.y ? 5 : 0);
+      if (index !== 0) {
+        const radial =
+          ((x - p.x) * (p.x - w / 2) + (y - p.y) * (p.y - h / 2)) /
+          Math.max(1, Math.hypot(x - p.x, y - p.y) * Math.hypot(p.x - w / 2, p.y - h / 2));
+        cost += (1 - radial) * 11;
+      }
       if (cost >= score) return;
       for (const b of controls) {
         const ox = (width + b.w) / 2 - Math.abs(x - b.x),
@@ -113,9 +114,14 @@ function captions(w, h, bodies, widths, moon, { header, footer }) {
         best = { x, y, w: width, h: 44 };
       }
     }
+    if (index !== 0) {
+      const a = Math.atan2(p.y - h / 2, p.x - w / 2);
+      const d = p.r + Math.min((width / 2 + 10) / Math.abs(cos(a)), 34 / Math.abs(sin(a)));
+      consider(p.x + cos(a) * d, p.y + sin(a) * d);
+    }
     consider(p.x, p.y + dy);
     consider(p.x, p.y - dy);
-    if (score > dy + 6) {
+    if (score > dy + 26) {
       // Slide the caption along the limb before resorting to lateral placement.
       for (const sign of [-1, 1]) {
         for (const offset of [0.28, 0.55, 0.82, 1]) {

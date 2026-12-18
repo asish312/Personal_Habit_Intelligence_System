@@ -44,29 +44,37 @@ form button,#album button{border:1px solid #ffe4af5e;border-radius:24px;padding:
 form button[type=submit]{background:#ffe4af;color:#191105}
 .buttons{display:flex;gap:8px;flex-wrap:wrap}
 small,output{display:block;color:#c0c9d9;margin:10px 0}
-#poem{position:absolute;bottom:10%;text-align:center;width:100%;pointer-events:none;font:italic clamp(19px,3vw,42px) Georgia,serif;color:#ffe9bb;text-shadow:0 1px 12px black;opacity:0}
-#poem small{font:normal clamp(12px,1.3vw,20px) system-ui;color:#eee1ca}
-#portal{z-index:0;position:absolute;left:12%;top:16%;transform:translate(-50%,-50%);width:max(44px,9vmin);height:max(44px,9vmin);border-radius:50%;pointer-events:auto}
-#portal:hover{box-shadow:0 0 32px #8daeff44}
-#legend{position:absolute;top:23%;left:5%;font:italic clamp(18px,2vw,26px) Georgia,serif;pointer-events:none;text-shadow:0 2px 6px black}
-#legend small{letter-spacing:.17em;font:12px system-ui}
-@media(max-width:550px){#worlds span{font-size:12px}#poem{bottom:13%}}
 @media(max-height:499px){footer{left:3%;transform:none}}
 #moon{position:absolute;width:36px;height:36px;border-radius:50%;transform:translate(-50%,-50%)}
 #moon:hover{box-shadow:0 0 16px #a5d3ff40}
+#lens{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 47%,rgba(0,0,0,.34) 100%)}
+#space{background:black}
+#light,#scene,#sky,#eclipse{opacity:0}
+#eclipse{z-index:1}
+#lens{z-index:1}
+#lens::after{content:'';position:absolute;inset:0;opacity:.02;background-image:var(--grain)}
+#worlds span{font-size:clamp(10px,.9vw,15px);text-transform:uppercase;letter-spacing:.15em;font-weight:500;opacity:0;pointer-events:none;transition:opacity .34s,letter-spacing .55s}
+#worlds span small{display:block;margin:0;position:absolute;top:calc(50% + .85em);font:9px/1.1 system-ui;letter-spacing:.11em;color:#b0bccb}
+#worlds a[data-lit] span,#worlds a:focus-visible span{opacity:1;pointer-events:auto;letter-spacing:.12em}
+header,footer{opacity:0;transition:opacity .4s}
+dialog[data-ready] :is(header,footer){opacity:.38}
+dialog[data-ready] :is(header,footer):is(:hover,:focus-within){opacity:1}
+dialog[data-ready] :is(header,footer) button{opacity:1}
+@media(max-width:550px),(max-height:499px){#worlds span{font-size:10px;letter-spacing:.12em}#worlds span small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){#worlds span,header,footer{transition:none}}
 </style>
 <dialog aria-label="YUTORI universe" autofocus>
  <div id="space">
   <canvas id="sky" aria-hidden="true"></canvas><canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="light" aria-hidden="true"></canvas>
+  <canvas id="eclipse" aria-hidden="true"></canvas>
+  <div id="lens"></div>
   <button id="moon" aria-label="Moon · Rewind your memories" title="Rewind your memories"></button>
-  <button id="portal" aria-label="Explore the distant galaxy"></button>
   <nav id="worlds" aria-label="Explore worlds">
    <a data-id="yutori" aria-label="YUTORI"><i></i><span>YUTORI</span></a>
-   <a data-id="family" aria-label="GrowingTogether"><i></i><span>GrowingTogether</span></a>
+   <a data-id="family" aria-label="GrowingTogether"><i></i><span>Growing Together</span></a>
    <a data-id="finora" aria-label="FINORA"><i></i><span>FINORA</span></a>
   </nav>
-  <div id="legend" hidden>The horizon of future exploration<small>WISDOM · FUTURE · LEGACY</small></div>
-  <div id="poem">A universe that grows with you.<small>Every story begins with a little light.</small></div>
  </div>
  <header>
   <button id="zen" aria-label="Zen mode" title="Zen mode"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="2"/></svg></button>

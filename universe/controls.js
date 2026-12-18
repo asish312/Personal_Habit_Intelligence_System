@@ -12,8 +12,7 @@ const form = get('form'),
   rewind = get('#rewind');
 const canvas = get('#scene'),
   sky = get('#sky'),
-  date = get('#date'),
-  poem = get('#poem');
+  date = get('#date');
 const anchors = [...nav.children],
   standalone = document.documentElement.dataset.runtime === 'universe';
 const keys = anchors.map((a) => a.dataset.id);
@@ -76,6 +75,17 @@ const saved = read('options', {});
 let options = { ...defaults, sound: false, touch: false, still: false };
 for (const k of keys) options[k] = valid(saved[k]) || defaults[k];
 for (const k of ['sound', 'touch', 'still']) options[k] = saved[k] === true;
+let repeat = false,
+  speed = 1,
+  peekUntil = 0,
+  peekTimer,
+  wakeTimer;
+function peek() {
+  peekUntil = performance.now() + 2400;
+  clearTimeout(peekTimer);
+  peekTimer = setTimeout(refresh, 2450);
+  refresh();
+}
 let t = 0,
   last = 0,
   w = 0,
@@ -90,7 +100,7 @@ let t = 0,
   hover = -1;
 let opened = false,
   intro = 1,
-  start = null,
+  start = 0,
   zen = false,
   panel = null,
   held = 0,
@@ -160,7 +170,10 @@ function selectDay() {
     date: epoch + day * 86400000 + 43200000,
     points: stars.map((e, i) => e.day * 7 + i),
     habit: Math.min(1, items.filter((e) => e.kind === 'habit').length / 7),
-    win: items.some((e) => e.kind === 'win') ? 1 : 0
+    win: items.some((e) => e.kind === 'win') ? 1 : 0,
+    activity: ['habit', 'memory', 'win'].map((kind) =>
+      Math.min(1, items.filter((e) => e.kind === kind && day - e.day < 30).length / 5)
+    )
   };
   const formatted = new Date(epoch + 86400000 * day).toLocaleDateString(undefined, {
     timeZone: 'UTC',
@@ -241,12 +254,28 @@ function skip() {
   intro = 1;
   space.style.opacity = '1';
   nav.style.opacity = '1';
-  poem.style.opacity = '0';
+  repeat = false;
+  get('#eclipse').style.opacity = '0';
+  dialog.setAttribute('data-ready', '');
   refresh();
 }
 function render(ms) {
   frame = 0;
-  if (!opened || document.hidden || !scene) return;
+  if (!opened || document.hidden) return;
+  // Draw the occultation while the texture maps decode. Loading and camera
+  // motion use one clock so a slow device never queues a second intro.
+  if (!scene) {
+    if (intro < 1 && !still()) {
+      const eclipse = get('#eclipse');
+      const phase = clamp((ms - start) / 2700, 0, 0.25);
+      space.style.opacity = '1';
+      space.style.transform = 'rotate(-5deg) scale(2.55)';
+      eclipse.style.opacity = '1';
+      revealSun(eclipse, w, h, phase);
+      if (phase < 0.25) refresh();
+    }
+    return;
+  }
   const gap = last ? ms - last : 0;
   if (gap > 0 && gap < (low ? 30 : 14) && !still()) {
     refresh();
@@ -255,7 +284,7 @@ function render(ms) {
   last = ms;
   const dt = Math.min(0.12, gap / 1000),
     quiet = still();
-  if (!quiet && gap > 43 && gap < 400) slow++;
+  if (!quiet && gap > 43 && !panel) slow += gap > 115 ? 5 : 1;
   else slow = Math.max(0, slow - 1);
   if (!low && slow > 12) {
     low = true;
@@ -264,10 +293,11 @@ function render(ms) {
   if (!quiet) {
     t += dt;
     if (!drag && ms > held && !flight && !panel) {
-      elapsed += dt;
+      speed += ((hover < 0 ? 1 : 0.08) - speed) * (1 - Math.exp(-dt * 5));
+      elapsed += dt * speed;
     }
-    pan.x += (pointer.x - pan.x) * dt * 3;
-    pan.y += (pointer.y - pan.y) * dt * 3;
+    pan.x += (pointer.x - pan.x) * dt * 1.65;
+    pan.y += (pointer.y - pan.y) * dt * 1.65;
   }
   if (playing) {
     const f = clamp((ms - playing) / 9000);
@@ -275,19 +305,50 @@ function render(ms) {
     if (f === 1) playing = 0;
     selectDay();
   }
-  if (quiet) skipIntro();
-  if (intro < 1) {
-    if (start === null) start = ms;
-    intro = clamp((ms - start) / 3800);
-    nav.style.opacity = ease((intro - 0.73) / 0.23);
-    poem.style.opacity = ease((intro - 0.44) / 0.17) * (1 - ease((intro - 0.82) / 0.18));
+  if (quiet) intro = 1;
+  if (intro < 1) intro = clamp((ms - start) / 2700);
+  const shown = ease((intro - 0.255) / 0.43);
+  dialog.toggleAttribute('data-ready', intro >= 0.9);
+  nav.style.opacity = ease((intro - 0.71) / 0.25);
+  if (!flight) space.style.opacity = repeat && !quiet ? ease((ms - start) / 600) : 1;
+  sky.style.opacity = shown;
+  sky.style.transform = 'translate(' + pan.x * 6 + 'px,' + pan.y * 5 + 'px) scale(1.04)';
+  const pull = (1 - clamp((intro - 0.255) / 0.46)) ** 3;
+  const scale = 1 + pull * 1.55 + (quiet ? 0 : 0.005 * (1 + sin(t * 0.24)));
+  if (!flight) {
+    space.style.transformOrigin = '50% 50%';
+    space.style.transform =
+      'translate(' +
+      pan.x * 7 +
+      'px,' +
+      pan.y * 6 +
+      'px) rotate(' +
+      -5 * pull +
+      'deg) scale(' +
+      scale +
+      ')';
   }
-  sky.style.opacity = 0.045 + 0.955 * ease((intro - 0.15) / 0.52);
-  sky.style.transform = 'translate(' + pan.x * 7 + 'px,' + pan.y * 6 + 'px) scale(1.03)';
+  const sf = ease((intro - 0.22) / 0.28);
+  const clock = new Date();
+  const hour = clock.getHours() + clock.getMinutes() / 60;
+  const noon = 0.5 - 0.5 * cos((TAU * hour) / 24);
+  const twilight = sin((TAU * hour) / 24);
+  const hue = 222 - 24 * noon + 41 * twilight;
+  sky.style.filter = 'hue-rotate(' + (hue - 222) + 'deg) brightness(' + (0.62 + 0.48 * noon) + ')';
+  sky.style.background = 'black';
+  canvas.style.opacity = sf;
+  get('#light').style.opacity = sf;
+  const eclipse = get('#eclipse');
+  eclipse.style.opacity = intro < 0.55 ? 1 : 0;
+  if (intro < 0.55) revealSun(eclipse, w, h, intro);
   current = layout(w, h, ...phases(elapsed, spin, h > w * 1.08), ui.footer.y - ui.footer.h / 2);
   const points = current.bodies,
     labels = captions(w, h, points, sizes, current.moon, ui);
-  current.labels = zen ? [] : labels;
+  const reveal = !zen && !panel && !flight && intro > 0.71 && (ms < peekUntil || intro < 1);
+  current.labels = [];
+
+  current.motion = quiet ? 0 : 1;
+  current.phases = phases(elapsed, spin, h > w * 1.08);
   const moonButton = get('#moon');
   moonButton.style.left = current.moon.x + 'px';
   moonButton.style.top = current.moon.y + 'px';
@@ -308,22 +369,14 @@ function render(ms) {
     a.style.left = x + 'px';
     a.style.top = y + 'px';
     a.style.width = a.style.height = hit + 'px';
+    const lit = !zen && !panel && !flight && (reveal || hover === i || a.matches(':focus-visible'));
+    a.toggleAttribute('data-lit', lit);
+    if (lit) current.labels.push({ ...b, index: i });
     const label = a.lastElementChild;
     label.style.left = b.x - x + hit / 2 + 'px';
     label.style.top = b.y - y + hit / 2 + 'px';
   }
-  const clock = new Date();
-  scene?.paint(
-    current,
-    t,
-    intro,
-    low,
-    clock.getHours() + clock.getMinutes() / 60,
-    hover,
-    pan,
-    history,
-    !get('#legend').hidden
-  );
+  scene?.paint(current, t, intro, low, hour, hover, pan, history);
   if (flight) {
     const f = ease((ms - flight.start) / 790),
       p = points[flight.index];
@@ -332,18 +385,31 @@ function render(ms) {
     space.style.opacity = 1 - ease((f - 0.72) / 0.28);
     if (f >= 1) {
       const url = flight.url;
-      leave();
-      if (url) location.assign(url);
+      arrive(url);
       return;
     }
   }
   if ((!quiet && !panel) || playing || flight) refresh();
+  else if (quiet && !panel) {
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(refresh, 60000);
+  }
 }
-function skipIntro() {
-  intro = 1;
-  nav.style.opacity = 1;
-  poem.style.opacity = 0;
+function arrive(url) {
+  if (!url) {
+    leave();
+    return;
+  }
+  // Keep the modal covering the dashboard until the browser switches pages.
+  flight = null;
+  location.assign(url);
 }
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && opened) {
+    flight = null;
+    skip();
+  }
+});
 function show(next) {
   if (flight) return;
   playing = 0;
@@ -357,7 +423,7 @@ function show(next) {
   get('#moon').inert = !!next;
   quick.setAttribute('aria-expanded', String(next === routes));
   rewind.setAttribute('aria-expanded', String(next === album));
-  get('#legend').hidden = true;
+
   if (next === form) {
     for (const k of keys) form.elements[k].value = options[k];
     for (const k of ['still', 'touch', 'sound']) form.elements[k].checked = options[k];
@@ -369,7 +435,7 @@ function show(next) {
 function setZen(value) {
   show(null);
   zen = value;
-  for (const el of [get('header'), get('footer'), nav, get('#portal'), get('#moon')])
+  for (const el of [get('header'), get('footer'), nav, get('#moon')])
     el.style.visibility = value ? 'hidden' : '';
   if (value) dialog.focus({ preventScroll: true });
   refresh();
@@ -377,6 +443,8 @@ function setZen(value) {
 function leave() {
   flight = null;
   opened = false;
+  clearTimeout(wakeTimer);
+  clearTimeout(peekTimer);
   token++;
   cancelAnimationFrame(frame);
   frame = 0;
@@ -395,12 +463,13 @@ function choose(i, event) {
   chime(i);
   const currentWorld = keys[i] === here && !standalone;
   const url = currentWorld ? '' : anchors[i].getAttribute('href');
-  if (!currentWorld && (!(preview || publicDemo) || url !== previewRoutes[keys[i]])) return;
+  // Apps Script embeds the app in a sandbox. Use the original trusted
+  // anchor activation for top-level navigation while it still has a gesture.
+  if (url && anchors[i].target === '_top') return;
   event.preventDefault();
   show(null);
   if (still()) {
-    leave();
-    if (url) location.assign(url);
+    arrive(url);
     return;
   }
   flight = { index: i, url, start: performance.now() };
@@ -416,7 +485,17 @@ function updateLinks() {
         (preview || publicDemo) && options[key] === defaults[key]
           ? previewRoutes[key]
           : options[key];
-      item.target = '_blank';
+      if (
+        key === 'yutori' &&
+        (key !== here || standalone) &&
+        !(preview || publicDemo) &&
+        options[key] === defaults[key]
+      ) {
+        const dest = new URL(item.href);
+        if (!dest.searchParams.has('view')) dest.searchParams.set('view', 'today');
+        item.href = dest.href;
+      }
+      item.target = !demo && !standalone && window.top !== window.self ? '_top' : '_self';
       item.rel = 'noopener noreferrer';
       item.onclick = (e) => choose(i, e);
     }
@@ -426,10 +505,14 @@ for (const [i, a] of anchors.entries()) {
   const alt = document.createElement('a');
   alt.textContent = a.textContent;
   routes.append(alt);
+  const detail = document.createElement('small');
+  detail.setAttribute('aria-hidden', 'true');
+  detail.textContent = ['Personal growth', 'Family life', 'Financial life'][i];
+  a.lastElementChild.append(detail);
   a.onpointerenter = (e) => {
     if (e.pointerType !== 'touch') {
       hover = i;
-      held = performance.now() + 850;
+      held = 0;
       refresh();
     }
   };
@@ -479,12 +562,6 @@ form.onsubmit = (e) => {
   show(null);
 };
 get('#zen').onclick = () => setZen(true);
-get('#portal').onclick = () => {
-  const l = get('#legend');
-  l.hidden = !l.hidden;
-  chime(1);
-  refresh();
-};
 quick.onclick = () => show(panel === routes ? null : routes);
 get('#moon').onclick = rewind.onclick = () => show(panel === album ? null : album);
 dialog.oncancel = (e) => {
@@ -495,7 +572,11 @@ dialog.oncancel = (e) => {
 };
 dialog.addEventListener('keydown', (e) => {
   e.stopPropagation();
-  if (intro < 1) skip();
+  if (intro < 1) {
+    e.preventDefault();
+    skip();
+    return;
+  }
   if (zen) {
     e.preventDefault();
     setZen(false);
@@ -536,6 +617,7 @@ dialog.addEventListener(
 );
 space.onpointerdown = (e) => {
   if (e.target !== space || flight) return;
+  peek();
   drag = { x: e.clientX, y: e.clientY, spin };
   space.setPointerCapture(e.pointerId);
 };
@@ -565,16 +647,24 @@ async function enter() {
   if (opened) return;
   const id = ++token;
   opened = true;
-  start = null;
+  start = performance.now();
   last = 0;
   held = 0;
   spin = 0;
   elapsed = 0;
-  intro = still() || read('arrived', false) ? 1 : 0;
-  if (!intro) write('arrived', true);
+  repeat = true;
+  try {
+    repeat = sessionStorage.getItem(prefix + 'eclipse') === '1';
+    sessionStorage.setItem(prefix + 'eclipse', '1');
+  } catch {}
+  speed = 1;
+  peekUntil = 0;
+  intro = still() || repeat || document.documentElement.hasAttribute('data-skip-opening') ? 1 : 0;
+  document.documentElement.removeAttribute('data-skip-opening');
+  dialog.removeAttribute('data-ready');
   space.style.transform = '';
-  space.style.opacity = '1';
-  nav.style.opacity = intro;
+  space.style.opacity = '0';
+  nav.style.opacity = 0;
   document.documentElement.setAttribute('data-universe-open', '');
   document.dispatchEvent(new Event('universechange'));
   dialog.showModal();
@@ -593,7 +683,17 @@ async function enter() {
       })
     );
     if (!opened || id !== token) return;
-    scene = universeRenderer(art, canvas, sky);
+    const grain = buffer(128),
+      ctx = grain.getContext('2d'),
+      noise = ctx.createImageData(128, 128);
+    const sample = random(148);
+    for (let i = 0; i < noise.data.length; i += 4) {
+      const v = sample() * 255;
+      noise.data.set([v, v, v, 255], i);
+    }
+    ctx.putImageData(noise, 0, 0);
+    get('#lens').style.setProperty('--grain', 'url(' + grain.toDataURL() + ')');
+    scene = universeRenderer(art, canvas, sky, get('#light'));
     resize();
     refresh();
   }
@@ -601,7 +701,7 @@ async function enter() {
 document.addEventListener('universeopen', enter);
 const trigger = document.querySelector('[data-worlds]');
 if (trigger) {
-  trigger.title = 'Universe home · YUTORI';
+  trigger.title = 'Return to the universe';
   trigger.setAttribute('aria-label', 'YUTORI universe home');
   const icon = get('#settings svg').cloneNode(true);
   icon.setAttribute('width', '21');
@@ -630,4 +730,5 @@ document.addEventListener('click', (e) => {
   }
 });
 
-if (standalone) enter();
+const entry = new URLSearchParams(location.search).get('view');
+if (standalone || (here === 'yutori' && demo && (!entry || entry === 'universe'))) enter();

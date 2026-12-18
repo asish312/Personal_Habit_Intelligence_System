@@ -1,8 +1,65 @@
-function universeRenderer(art, scene, sky) {
+// An occulting foreground disc retreats as the camera clears the limb.
+function revealSun(canvas, w, h, intro) {
+  const q = Math.min(devicePixelRatio || 1, 1.5);
+  if (canvas.width !== Math.ceil(w * q) || canvas.height !== Math.ceil(h * q)) {
+    canvas.width = Math.ceil(w * q);
+    canvas.height = Math.ceil(h * q);
+  }
+  const c = canvas.getContext('2d');
+  const ignite = ease(intro / 0.24),
+    exit = ease((intro - 0.25) / 0.28);
+  const u = Math.min(w, h),
+    r = u * 0.134;
+  c.setTransform(q, 0, 0, q, (w * q) / 2, (h * q) / 2);
+  c.clearRect(-w / 2, -h / 2, w, h);
+  const dx = -r * (0.015 + 0.1 * ignite + 2.55 * exit),
+    dy = r * 0.06;
+  const sx = r * 0.88,
+    sy = -r * 0.43;
+  c.globalAlpha = ignite * (1 - exit);
+  halo(c, 0, 0, r * 2.2, '255,114,23', 0.52);
+  c.save();
+  c.beginPath();
+  c.arc(0, 0, r, 0, TAU);
+  c.clip();
+  halo(c, sx, sy, 1.7 * r, '255,171,64');
+  c.restore();
+  c.globalAlpha = 1 - ease((exit - 0.74) / 0.26);
+  disc(c, dx, dy, r * 1.07, '#000');
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = ignite * (1 - exit);
+  halo(c, sx, sy, r * 0.34, '255,149,55');
+  halo(c, sx, sy, r * 0.079, '255,250,211');
+  c.save();
+  c.translate(sx, sy);
+  c.scale(1, 0.012);
+  halo(c, 0, 0, u * 0.52, '255,201,134', 0.94);
+  c.restore();
+  const seed = random(224);
+  for (let i = 0; i < 145; i++) {
+    const a = seed() * TAU,
+      d = r * (1.02 + (0.85 + 0.17 * seed()) * ease((intro - 0.15) / 0.32));
+    c.globalAlpha = seed() * ignite * (1 - exit) * 0.52;
+    c.fillStyle = '#ffd9a0';
+    c.fillRect(cos(a) * d, sin(a) * d, 0.65, 0.65);
+  }
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+}
+function universeRenderer(art, scene, sky, light) {
   const c = scene.getContext('2d'),
     rand = random(5405),
-    galaxy = spiral(),
     maps = surfaceMaps(art);
+  let gpu,
+    accelerated = false,
+    trace = 1;
+  const focus = [0, 0, 0];
+  try {
+    gpu = lightPass(light, art);
+  } catch (error) {
+    console.warn('Using canvas lighting', error);
+    light.hidden = true;
+  }
   const moonImage = buffer(84),
     moonCtx = moonImage.getContext('2d');
   let phaseCache = null,
@@ -52,23 +109,30 @@ function universeRenderer(art, scene, sky) {
     c.translate(x, y);
     c.rotate(tilt);
     c.globalCompositeOperation = 'lighter';
-    for (const factor of small ? [1] : [0.76, 1]) {
-      c.beginPath();
-      c.ellipse(0, 0, rx * factor, ry * factor, 0, 0, TAU);
-      c.strokeStyle = '#ffcc7a';
-      c.lineWidth = factor === 1 ? 0.9 : 0.64;
-      c.globalAlpha = factor === 1 ? 0.28 + bright * 0.15 : 0.13;
-      c.stroke();
-    }
+    const depth = c.createLinearGradient(0, -ry, 0, ry);
+    depth.addColorStop(0, '#ffda9f36');
+    depth.addColorStop(0.58, '#ffd99ebd');
+    depth.addColorStop(1, '#ffcc7a');
+    c.beginPath();
+    c.ellipse(0, 0, rx, ry, 0, -Math.PI, TAU * trace - Math.PI);
+    c.strokeStyle = depth;
+    c.lineWidth = 0.9;
+    c.globalAlpha = 0.28 + bright * 0.15;
+    c.stroke();
     for (let i = 0; i < (small ? 740 : low ? 680 : 1650); i++) {
       const [p, v, k, m] = dust[i],
         ang = TAU * p + t * (small ? 0.057 : 0.017) * (0.8 + 0.2 * m);
+      if ((ang / TAU + 0.5) % 1 > trace) continue;
       const spread = 1 + (v - 0.5) * (0.012 + k ** 4 * 0.1);
       const px = rx * cos(ang) * spread,
         py = ry * sin(ang) * spread;
-      c.globalAlpha = (0.2 + 0.7 * m) * (0.6 + 0.35 * sin(t + ang * 4));
+      c.globalAlpha = (0.6 + 0.39 * sin(ang)) * (0.2 + 0.7 * m) * (0.6 + 0.35 * sin(t + ang * 4));
       c.fillStyle = i % 4 ? '#ffcc7e' : '#fff3be';
       c.fillRect(px, py, 0.43 + k, 0.43 + k);
+    }
+    if (trace < 1) {
+      c.restore();
+      return;
     }
     const a = -t * (small ? 0.4 : 0.135) + 1;
     for (let j = 0; j < 60; j++) {
@@ -81,23 +145,38 @@ function universeRenderer(art, scene, sky) {
     halo(c, rx * cos(a), ry * sin(a), small ? 8 : 16, '255,207,138');
     c.restore();
   }
-  function sun(p, t, r, low, heat) {
+  function sun(p, t, r, low, heat, earth) {
     const { x, y } = p;
     c.save();
     c.translate(x, y);
     c.globalCompositeOperation = 'lighter';
-    halo(c, 0, 0, r * 4.7, '255,82,7', 0.59 + heat * 0.16);
+    halo(c, 0, 0, r * 4.1, '255,82,7', 0.42 + heat * 0.16);
+    c.save();
+    c.scale(1, 0.014);
+    halo(c, 0, 0, r * 4.6, '255,189,99', 0.31 + 0.07 * sin(t * 0.43));
+    c.restore();
     halo(c, 0, 0, r * 2.2, '255,143,20', 0.98);
-    for (let j = 0; j < 6; j++) {
-      c.rotate(TAU / 6);
-      for (let k = 0; k < 38; k++) {
-        const f = (dust[j * 38 + k][0] + t * 0.061) % 1;
-        const a = -f * 1.65 + t * 0.06 + 0.1 * dust[j * 38 + k][1],
-          rr = r * (1 + f * 2.9);
-        c.globalAlpha = 0.47 * (1 - f) ** 2;
-        c.drawImage(motes, rr * cos(a) - 3, rr * sin(a) - 3, 7, 7);
+    if (!accelerated)
+      for (let j = 0; j < 6; j++) {
+        for (let k = 0; k < 38; k++) {
+          const f = (dust[j * 38 + k][0] + t * 0.061) % 1;
+          const a = (j * TAU) / 6 + f * 0.25 + t * 0.06 + dust[j * 38 + k][1],
+            rr = r * (1 + f * 2.9);
+          c.globalAlpha = 0.47 * (1 - f) ** 2;
+          const angle = Math.atan2(earth.y - y, earth.x - x);
+          const across = (rr * sin(a - angle)) / earth.r;
+          const along = (rr * cos(a - angle) - Math.hypot(earth.y - y, earth.x - x)) / earth.r;
+          const bend =
+            earth.r * 1.5 * Math.sign(across) * Math.exp(-0.55 * along ** 2 - 0.45 * across ** 2);
+          c.drawImage(
+            motes,
+            rr * cos(a) - sin(angle) * bend - 3,
+            rr * sin(a) + cos(angle) * bend - 3,
+            6,
+            6
+          );
+        }
       }
-    }
     // A slowly expanding scattering layer at the limb. Only three regions
     // emit plumes. Their offset peaks and lifetimes break up the silhouette.
     const breath = 0.5 + 0.5 * sin(t * 0.71);
@@ -130,7 +209,7 @@ function universeRenderer(art, scene, sky) {
     }
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
-    c.drawImage(spheres[0](t, 0, 0, low), -r, -r, r * 2, r * 2);
+    if (!accelerated) c.drawImage(spheres[0](t, 0, 0, low), -r, -r, r * 2, r * 2);
     c.strokeStyle = '#ffeabc6b';
     c.lineWidth = 0.94;
     c.beginPath();
@@ -146,8 +225,17 @@ function universeRenderer(art, scene, sky) {
     c.translate(x, y);
     c.rotate(tilt);
     c.globalCompositeOperation = 'lighter';
-    if (i === 1) halo(c, 0, 0, 2.07 * r, '41,145,255', 0.64 + shine * 0.36);
-    else
+    if (i === 1) {
+      halo(
+        c,
+        0.6 * r * cos(angle),
+        0.6 * r * sin(angle),
+        1.5 * r,
+        '50,152,255',
+        0.92 + shine * 0.08
+      );
+      halo(c, 0, 0, 1.75 * r, '33,114,255', 0.31);
+    } else
       halo(
         c,
         0.64 * r * cos(angle),
@@ -185,7 +273,7 @@ function universeRenderer(art, scene, sky) {
       c.globalAlpha = 1;
       c.globalCompositeOperation = 'source-over';
     }
-    if (i === 2) {
+    if (i === 2 && !accelerated) {
       shadeRings(angle, lx, ly);
       band(0);
     }
@@ -204,9 +292,9 @@ function universeRenderer(art, scene, sky) {
     c.beginPath();
     c.arc(0, 0, r, angle - Math.PI / 2, angle + Math.PI / 2);
     c.strokeStyle = rim;
-    c.lineWidth = 1.55;
+    c.lineWidth = (i === 1 ? 2.35 : 1.35) + shine * 1.1;
     c.stroke();
-    if (i === 2) band(1);
+    if (i === 2 && !accelerated) band(1);
     c.restore();
   }
   function silver(p, sun, phase) {
@@ -285,31 +373,77 @@ function universeRenderer(art, scene, sky) {
     disc(c, 0, 0, 1.7, '#ffffff');
     c.restore();
   }
-  function paint(model, t, intro, low, hour, hover, pan, history, portal) {
+  function paint(model, t, intro, low, hour, hover, pan, history) {
     const { bodies, ax, ay, tilt, u, moon, outerX, outerY } = model;
     const [s, e, m] = bodies;
     c.clearRect(0, 0, w, h);
+    trace = ease((intro - 0.26) / 0.45);
+    const dt = clamp(t - lastSceneTime, 0, 0.12);
+    for (let i = 0; i < 3; i++)
+      focus[i] += ((hover === i ? 1 : 0) - focus[i]) * (model.motion ? 1 - Math.exp(-dt * 5) : 1);
+    // A saturated software driver can take seconds per frame. Fall back
+    // without a blank frame or a reload when the frame budget collapses.
+    if (low && dt >= 0.11 && gpu && model.motion) {
+      light.hidden = true;
+      gpu = null;
+    }
+    accelerated = gpu && gpu(model, t, pan, history, low, focus, trace, q, w, h);
     c.save();
     c.globalCompositeOperation = 'lighter';
-    c.translate(w * 0.12, h * 0.16);
-    c.rotate(-0.51);
-    c.scale(1, 0.59);
-    c.rotate(t * 0.012);
-    const d = u * (portal ? 0.49 : 0.355);
-    c.globalAlpha = 0.448;
-    c.drawImage(galaxy, -d / 2, -d / 2, d, d);
-    c.restore();
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < (low ? 195 : 500); i++) {
-      const [a, b, f, k] = dust[i],
-        x = ((a + t * 0.0012 * f) % 1) * (w + 80) - 40 + f * pan.x * 30;
-      const y = ((b + t * 0.0006 * f) % 1) * (h + 80) - 40 + f * pan.y * 24;
-      c.globalAlpha = 0.24 + 0.6 * sin(a * 11 + t * k) ** 2;
-      if (i % 14 === 0) c.drawImage(motes, x, y, 7 + f * 12, 7 + f * 12);
-      else {
-        c.fillStyle = i % 2 ? '#c7dcfa' : '#ffeacb';
-        c.fillRect(x, y, 0.6 + k, 0.6 + k);
+    if (!accelerated) {
+      // Sparse equivalent for phones and browsers without hardware GL.
+      for (let i = 0; i < 84; i++) {
+        const [a, b, z, k] = dust[560 + i],
+          size = 16 + z * 56;
+        c.globalAlpha = 0.018 + k * 0.035;
+        c.drawImage(
+          motes,
+          a * w + pan.x * 80 - size / 2,
+          b * h + pan.y * 80 - size / 2,
+          size,
+          size
+        );
+      }
+      for (let i = 1; i <= 2; i++) {
+        const amount = history.activity[i];
+        const rx = i === 1 ? ax : outerX,
+          ry = i === 1 ? ay : outerY;
+        c.save();
+        c.translate(s.x, s.y);
+        c.rotate(tilt);
+        for (let j = 0; j < 110; j++) {
+          const [a, b, k] = dust[500 + j];
+          const life = (a + t * (0.04 + 0.05 * amount)) % 1,
+            ang = model.phases[i - 1] + life * 0.5;
+          c.globalAlpha = trace * (0.24 + amount * 0.68) * (1 - life) ** 2;
+          c.drawImage(
+            i === 1 ? vapor : motes,
+            rx * cos(ang) - 1.5,
+            ry * sin(ang) + (b - 0.5) * u * 0.025,
+            3 + k,
+            3 + k
+          );
+        }
+        c.restore();
+      }
+      for (let i = 0; i < (low ? 195 : 500); i++) {
+        const [a, b, f, k] = dust[i];
+        let x = ((a + t * 0.0012 * f) % 1) * (w + 80) - 40 + f * pan.x * 30;
+        let y = ((b + t * 0.0006 * f) % 1) * (h + 80) - 40 + f * pan.y * 24;
+        if (hover >= 0) {
+          const target = bodies[hover];
+          const d = Math.hypot(x - target.x, y - target.y) / target.r;
+          const swirl = focus[hover] * ease((3 - d) / 2);
+          const angle = Math.atan2(y - target.y, x - target.x) + t * 0.35;
+          x += (target.x + target.r * 1.28 * cos(angle) - x) * swirl;
+          y += (target.y + target.r * 1.28 * sin(angle) - y) * swirl;
+        }
+        c.globalAlpha = 0.24 + 0.6 * sin(a * 11 + t * k) ** 2;
+        if (i % 14 === 0) c.drawImage(motes, x, y, 7 + f * 12, 7 + f * 12);
+        else {
+          c.fillStyle = i % 2 ? '#c7dcfa' : '#ffeacb';
+          c.fillRect(x, y, 0.6 + k, 0.6 + k);
+        }
       }
     }
     const ray = (t + 2) % 11;
@@ -329,12 +463,8 @@ function universeRenderer(art, scene, sky) {
     }
     c.restore();
     outerSky(t, model, pan, low);
-    const shown = ease((intro - 0.33) / 0.49);
     c.save();
-    c.translate(s.x, s.y);
-    c.scale(1 + 0.53 * (1 - shown), 1 + 0.53 * (1 - shown));
-    c.translate(-s.x, -s.y);
-    if (shown) {
+    if (trace > 0) {
       track(s.x, s.y, ax, ay, tilt, t, false, low, history.habit);
       track(s.x, s.y, outerX, outerY, tilt, t, true, low, 0);
       // Feather orbit trails behind the caption text only.
@@ -350,12 +480,13 @@ function universeRenderer(art, scene, sky) {
         c.fillRect(-1, -1, 2, 2);
         c.restore();
       }
-      silver(moon, s, history.phase);
-      body(1, e, bodies, t, hour, low, hover === 1 ? 1 : 0);
-      body(2, m, bodies, t, hour, low, hover === 2 ? 1 : history.win);
     }
-    const r = s.r * (0.012 + 0.988 * ease((intro - 0.08) / 0.34));
-    sun(s, t, r, low, hover === 0 ? 1 : history.habit);
+    sun(s, t, s.r, low, Math.max(focus[0], history.habit), e);
+    if (trace > 0) {
+      silver(moon, s, history.phase);
+      body(1, e, bodies, t, hour, low, focus[1]);
+      body(2, m, bodies, t, hour, low, Math.max(focus[2], history.win * 0.36));
+    }
     c.restore();
     c.save();
     lineFade = history.reveal
@@ -382,6 +513,25 @@ function universeRenderer(art, scene, sky) {
       last = [px, py];
     }
     c.restore();
+    for (const b of model.labels) {
+      const p = bodies[b.index],
+        dx = b.x - p.x,
+        dy = b.y - p.y,
+        d = Math.hypot(dx, dy);
+      const end = d - Math.min((b.w * 0.5) / Math.abs(dx / d), 16 / Math.abs(dy / d));
+      const begin = p.r + 3;
+      if (end <= begin) continue;
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(Math.atan2(dy, dx));
+      c.strokeStyle = 'rgba(253,235,196,.5)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(begin, 0);
+      c.lineTo(begin + (end - begin) * ease((intro - 0.7) / 0.23), 0);
+      c.stroke();
+      c.restore();
+    }
   }
   return { size, paint };
 }

@@ -24,12 +24,21 @@ try {
   await tour.goto(url);
   const galaxy = tour.locator('#living-universe dialog');
   await galaxy.waitFor();
+  assert.equal(await tour.locator('html').getAttribute('data-universe-open'), '');
+  assert.equal(await tour.getByText('Opening your space…').count(), 0);
+  assert.equal(await galaxy.locator('#portal').count(), 0);
+  assert.equal(await galaxy.locator('#worlds [data-lit]').count(), 0);
+  await tour.touchscreen.tap(40, 400);
+  await galaxy.locator('#worlds [data-lit]').first().waitFor();
+  assert.equal(await galaxy.locator('#worlds [data-lit]').count(), 3);
   await galaxy.locator('#zen').tap();
   assert.equal(await galaxy.locator('#worlds').isVisible(), false);
   await tour.touchscreen.tap(40, 400);
   await galaxy.locator('#quick').tap();
   const links = galaxy.locator('#routes a');
   assert.equal(await links.count(), 3);
+  assert.equal(await galaxy.locator('a[target="_blank"]').count(), 0);
+  assert.equal(await links.nth(2).getAttribute('target'), '_self');
   assert.equal(
     await links.nth(2).getAttribute('href'),
     'https://finora-living-world.hello-ishavipanda.workers.dev/'

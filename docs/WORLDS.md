@@ -1,8 +1,8 @@
 # One YUTORI universe
 
-Use the ringed planet in any app's top bar to open the galaxy. Select the Sun for YUTORI, Earth for GrowingTogether or the golden ringed world for FINORA. The three dots offer stationary shortcuts. Your current world resumes in place. The public demos use the same tab. Private Apps Script opens external destinations in new tabs to preserve work in progress.
+Use the ringed planet in any app's top bar to open the galaxy. Select the Sun for YUTORI, Earth for GrowingTogether or the golden ringed world for FINORA. The three dots offer stationary shortcuts. Your current world resumes in place. Selecting another world uses the same tab. Save any unfinished edits before switching. The sandboxed private app uses a top-level link activated directly by your tap.
 
-On a normal launch YUTORI shows the galaxy once the app is ready. Use `?view=today` to go straight to the desk. Direct app views take precedence. Tap, scroll or press a key to skip the 3.8-second opening. Drag the sky to move the planets. Choose the framed circle for Zen mode and tap anywhere to come back. System reduced motion is respected.
+YUTORI begins on black and opens the galaxy. Private access checks still run before entry. Use `?view=today` to go straight to the desk. Direct app views take precedence. Tap, scroll or press a key to skip the 2.7-second eclipse opening. Repeat visits in this tab fade in over 600 ms. Hover, focus, or tap empty space to reveal world names. Drag the sky to move the planets. Choose the framed circle for Zen mode and tap anywhere to come back. System reduced motion is respected.
 
 The silver Moon opens Rewind. Pick a date to add a manual memory, habit or financial win. The clock offers the same shortcut. Replay runs from January through today. Only dates and categories enter the sky. Each private app stores manual entries in that browser origin, where another person using the profile could see them. The demos use tab storage. The Cloud review also includes ten example moments.
 

@@ -45,7 +45,7 @@ export function mount(transport, launchView = async () => '') {
   const updateWorld = space();
   const top = el('header', '', 'top'),
     brand = el('div', '', 'brand'),
-    mode = el('small', 'Connecting…'),
+    mode = el('small'),
     main = el('main'),
     nav = el('nav'),
     feedback = el('p', '', 'feedback'),
@@ -180,7 +180,7 @@ export function mount(transport, launchView = async () => '') {
   worlds.append(glyph('orbit'));
   worlds.setAttribute('aria-label', 'YUTORI universe');
   worlds.setAttribute('aria-haspopup', 'dialog');
-  worlds.title = 'YUTORI universe';
+  worlds.title = 'Return to the universe';
   actions.append(clock, find, worlds, refresh, settings, sidebar);
   top.append(brand, actions);
   const scopebar = el('div', '', 'scopebar'),
@@ -471,9 +471,10 @@ export function mount(transport, launchView = async () => '') {
     if (!s) {
       main.inert = false;
       main.removeAttribute('aria-busy');
-      mode.textContent = state.phase === 'error' ? 'Connection issue' : 'Waiting for data';
+      scopebar.hidden = true;
+      mode.textContent = state.phase === 'error' ? 'Connection issue' : '';
       const panel = el('section', '', 'panel');
-      panel.append(el('p', state.error || 'Opening your space…'));
+      if (state.error) panel.append(el('p', state.error));
       if (state.phase === 'error') {
         panel.append(
           button('Retry connection', () => {
@@ -614,21 +615,21 @@ export function mount(transport, launchView = async () => '') {
   }
   store.subscribe(render);
   render();
-  void store.load(null).then(async (ready) => {
-    if (!ready) return;
-    let view = '';
-    try {
-      view = await launchView();
-    } catch (_) {}
-    if (sheet.dialog.open || mutating) return;
-    if (view === 'quick-add') quickAdd();
-    else if (view === 'observatory') navigate('rhythm');
-    else {
-      const demo = document.documentElement.dataset.runtime === 'demo';
-      const target = demo ? new URLSearchParams(location.search).get('view') : view;
-      if (!target || target === 'universe') universe();
-    }
-  });
+  const demo = document.documentElement.dataset.runtime === 'demo';
+  const intent = demo
+    ? Promise.resolve(new URLSearchParams(location.search).get('view') || '')
+    : launchView().catch(() => '');
+  // Resolve private launch intent in parallel with data. The public sky
+  // starts in the shell before the dashboard has been constructed.
+  void Promise.all([store.load(null), intent])
+    .then(([ready, view]) => {
+      if (ready && !sheet.dialog.open && !mutating) {
+        if (view === 'quick-add') quickAdd();
+        else if (view === 'observatory') navigate('rhythm');
+        else if (!demo && (!view || view === 'universe')) universe();
+      }
+    })
+    .finally(() => document.documentElement.removeAttribute('data-boot'));
   document.addEventListener('keydown', (e) => {
     if (
       (e.ctrlKey || e.metaKey) &&
