@@ -77,25 +77,41 @@ function universeRenderer(art, scene, sky) {
         c.drawImage(motes, rr * cos(a) - 3, rr * sin(a) - 3, 7, 7);
       }
     }
-    for (let i = 0; i < 62; i++) {
-      const [a, k, v] = dust[i];
+    // A slowly expanding scattering layer at the limb. Only three regions
+    // emit plumes. Their offset peaks and lifetimes break up the silhouette.
+    const breath = 0.5 + 0.5 * sin(t * 0.71);
+    const edge = r * (1.46 + 0.081 * breath);
+    const corona = c.createRadialGradient(0, 0, r * 0.96, 0, 0, edge);
+    corona.addColorStop(0, 'rgba(255,196,78,.83)');
+    corona.addColorStop(0.12, 'rgba(255,138,44,.53)');
+    corona.addColorStop(0.36, 'rgba(249,100,23,.19)');
+    corona.addColorStop(1, 'rgba(229,74,16,0)');
+    c.globalAlpha = 0.83 + 0.17 * breath;
+    c.fillStyle = corona;
+    c.fillRect(-edge, -edge, edge * 2, edge * 2);
+    for (let i = 0; i < 3; i++) {
+      const strength = 0.49 + 0.43 * sin(t * (0.57 + i * 0.17) + i * 4.15);
+      const length = r * (0.037 + 0.09 * strength);
       c.save();
-      c.rotate(a * TAU + t * 0.04);
-      const d = r * (0.026 + 0.115 * k) * (0.82 + 0.18 * sin(t + a * 10));
-      c.beginPath();
-      c.moveTo(r * 0.96, -d);
-      c.bezierCurveTo(r + 2 * d, -d * 1.6, r + d, d * 1.4, r * 0.97, d);
-      c.strokeStyle = '#ff9e33';
-      c.globalAlpha = 0.15 + 0.52 * v;
-      c.lineWidth = 0.7 + v;
-      c.stroke();
+      c.rotate([0.43, 2.45, 4.42][i] + t * (0.025 + i * 0.005));
+      c.globalAlpha = strength;
+      halo(c, r, 0, length * 2.3, '255,141,42', 0.52);
+      for (let j = 0; j < 22; j++) {
+        const f = j / 21,
+          falloff = sin(Math.PI * f);
+        const px = r * 0.96 + length * (1.46 * falloff - 0.18 * f);
+        const py = length * (-1.1 + f * 1.85 + 0.38 * sin(f * 5 + t * 0.39));
+        c.globalAlpha = strength * falloff * 0.47;
+        const size = length * (0.47 + 0.29 * cos(3 * f));
+        c.drawImage(motes, px - size, py - size, size * 2, size * 2);
+      }
       c.restore();
     }
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
     c.drawImage(spheres[0](t, 0, 0, low), -r, -r, r * 2, r * 2);
-    c.strokeStyle = '#ffcf80';
-    c.lineWidth = 1.45;
+    c.strokeStyle = '#ffeabc6b';
+    c.lineWidth = 0.94;
     c.beginPath();
     c.arc(0, 0, r, 0, TAU);
     c.stroke();
@@ -251,6 +267,7 @@ function universeRenderer(art, scene, sky) {
     c.scale(1, 0.59);
     c.rotate(t * 0.012);
     const d = u * (portal ? 0.49 : 0.355);
+    c.globalAlpha = 0.64;
     c.drawImage(galaxy, -d / 2, -d / 2, d, d);
     c.restore();
     c.save();

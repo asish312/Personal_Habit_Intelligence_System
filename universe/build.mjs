@@ -6,7 +6,7 @@ export function universeFiles(id = 'yutori') {
     .map((id) => read(id + '.js'))
     .join('\n');
   new Function(script);
-  const media = ['earth', 'clouds', 'night', 'sun', 'moon', 'milkyway', 'orion']
+  const media = ['earth', 'clouds', 'night', 'sun', 'moon', 'saturn', 'milkyway', 'orion']
     .map(
       (name) =>
         '<img hidden alt="" id="universe-' +

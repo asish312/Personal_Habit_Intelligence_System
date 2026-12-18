@@ -193,7 +193,28 @@ function surfaceMaps(art) {
     const source = ctx.getImageData(0, 0, width, height).data;
     for (let i = 0; i < dst.length; i++) dst[i] = clamp(source[4 * i + channel] * gain, 0, 255);
   }
-  return { earth, hot, dust, cloud, city, width, height };
+  // Prepare soft, wind-swept latitude bands once, independent of the Moon's relief.
+  let gas;
+  if (art.saturn) {
+    ctx.drawImage(art.saturn, 0, 0, width, height);
+    gas = ctx.getImageData(0, 0, width, height).data;
+  }
+  const air = new Uint8ClampedArray(width * height * 3);
+  for (let i = 0; i < width * height; i++) {
+    const y = Math.floor(i / width),
+      x = i % width;
+    const warp =
+      2.6 * (noise(x * 0.018, y * 0.09) - 0.5) + 1.15 * (noise(x * 0.041, y * 0.29) - 0.5);
+    const v = y + warp;
+    const flow =
+      1 + 0.029 * sin(v * 0.43) + 0.017 * sin(v * 1.08) + 0.04 * (noise(x * 0.034, y * 0.5) - 0.5);
+    const src = (clamp(Math.round(v), 0, height - 1) * width + x) * 4;
+    const tone = (gas ? gas[src + 1] : 191) - 192;
+    air[i * 3] = (194 + tone * 1.05) * flow;
+    air[i * 3 + 1] = (149 + tone * 1.28) * flow;
+    air[i * 3 + 2] = (92 + tone * 1.11) * flow;
+  }
+  return { earth, hot, dust, cloud, city, air, width, height };
 }
 // Project the rotating spherical maps through cached surface normals.
 // The canvas compositor moves the bodies independently of texture refreshes.
@@ -212,7 +233,11 @@ function sphere(size, kind, maps) {
       y = ((Math.floor(i / size) + 0.5) * 2) / size - 1;
     const z = sqrt(1 - x * x - y * y);
     if (!Number.isFinite(z)) continue;
-    const row = Math.min(H - 1, Math.floor((0.5 + Math.asin(y) / Math.PI) * H));
+    const latitude = kind === 2 ? y * 0.9585 - z * 0.285 : y;
+    const row = Math.min(
+      H - 1,
+      Math.floor((0.5 + Math.asin(clamp(latitude, -1, 1)) / Math.PI) * H)
+    );
     data.set(
       [i * 4, x, y, z, Math.floor((0.5 + Math.atan2(x, z) / TAU) * W), row * W, (1 - z) ** 3],
       count
@@ -262,10 +287,11 @@ function sphere(size, kind, maps) {
         out[p + 1] = (earth[k + 1] + (ocean ? 26 : 5)) * f + c * lit * 244 + edge * 212 + a * 0.69;
         out[p + 2] = (earth[k + 2] + (ocean ? 52 : 5)) * f + c * lit * 249 + edge * 298 + a * 0.27;
       } else {
-        const amber = (dust[at] + 53) * (0.17 + lit) + rim * 99;
-        out[p] = amber * 1.42;
-        out[p + 1] = amber * 1.04;
-        out[p + 2] = amber * 0.56;
+        const light = 0.105 + 0.88 * sqrt(Math.max(0, d));
+        const k = at * 3;
+        out[p] = maps.air[k] * light + rim * 62;
+        out[p + 1] = maps.air[k + 1] * light + rim * 52;
+        out[p + 2] = maps.air[k + 2] * light + rim * 46 + 8 * (1 - light);
       }
     }
     ctx.putImageData(pixels, 0, 0);

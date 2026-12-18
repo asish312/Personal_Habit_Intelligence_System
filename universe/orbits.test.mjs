@@ -7,7 +7,7 @@ const sample = new Function(
 let poses=0;
 for(const [w,h] of [[1440,810],[390,844],[1024,1024],[320,568],[820,390],[720,800],[2560,900],[360,740],[768,1024],[1920,1080],[480,320]]){
  let edge=1e5,gap=1e5,over=0,collision=0,buttons=0;
- const widths=w>1100?[101,172,96]:[80,125,80];
+ const widths=w>1100?[107,198,102]:[82,139,82];
  for(let i=0;i<52;i++)for(let j=0;j<44;j++){
    poses++;
    const {bodies:p,moon}=layout(w,h,i*TAU/52,j*TAU/44);
