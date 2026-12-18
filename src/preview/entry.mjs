@@ -216,8 +216,28 @@ export function previewTransport(today = localDay()) {
     today: {
       readDay(day) {
         const selected = day || today;
+        const read = events.some(
+          (e) => e.activity === 'READING' && e.date === today && !voided.has(e.id)
+        );
         return {
           mode: 'demo',
+          guide:
+            selected === today
+              ? {
+                  goal: 'Use what I read',
+                  activity: 'READING',
+                  why: read ? 'Reading logged today' : 'Today’s reading practice',
+                  action: read
+                    ? 'Pick one idea from today’s reading. Try it on a real task and keep a short example.'
+                    : 'Set aside ten quiet minutes. Read one page and choose an idea to try.',
+                  ai: false,
+                  principles: [
+                    'Protect one small block of focus.',
+                    'Put one idea into practice.',
+                    'Review the week against your own starting point.'
+                  ]
+                }
+              : null,
           day: selected,
           today,
           intention: 'Make room for what matters.',

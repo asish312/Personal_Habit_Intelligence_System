@@ -95,7 +95,16 @@ function list(value) {
 function normalizeSnapshot(value) {
   const row = record(value);
   return {
-    ...pick(row, ['mode', 'day', 'today', 'intention', 'writesEnabled', 'tasksEnabled', 'ai']),
+    ...pick(row, [
+      'mode',
+      'day',
+      'today',
+      'intention',
+      'guide',
+      'writesEnabled',
+      'tasksEnabled',
+      'ai'
+    ]),
     activities: list(row.activities).map((a) =>
       pick(a, [
         'id',
@@ -603,6 +612,16 @@ const snapshot = object({
   day: date,
   today: date,
   intention: text(0, 500),
+  guide: nullable(
+    object({
+      goal: text(0, 240),
+      activity: text(0, 64),
+      why: text(1, 320),
+      action: text(1, 600),
+      ai: boolean,
+      principles: array(text(1, 240), 12)
+    })
+  ),
   writesEnabled: boolean,
   tasksEnabled: boolean,
   ai: boolean,

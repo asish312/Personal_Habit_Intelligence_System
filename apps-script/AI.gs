@@ -26,40 +26,6 @@ function proposeCapture(text, day) {
       options,
       aliases
     }));
-  locked_(() => {
-    const prop = 'YUTORI_AI_USAGE',
-      raw = props.getProperty(prop);
-    let usage = null;
-    if (raw) {
-      try {
-        usage = JSON.parse(raw);
-      } catch (_) {
-        throw Error('AI quota unavailable.');
-      }
-      if (
-        !usage ||
-        typeof usage.day !== 'string' ||
-        !Number.isInteger(usage.count) ||
-        usage.count < 0
-      )
-        throw Error('AI quota unavailable.');
-    }
-    const legacy = Number(props.getProperty('AI_USAGE_' + c.today) || 0),
-      count = Math.max(usage && usage.day >= c.today ? usage.count : 0, legacy),
-      limit = Number(c.cfg.GEMINI_MAX_DAILY_CALLS);
-    if (
-      !Number.isInteger(limit) ||
-      limit < 1 ||
-      !Number.isInteger(count) ||
-      count < 0 ||
-      count >= limit
-    )
-      throw Error('Daily AI limit reached or invalid.');
-    props.setProperty(
-      prop,
-      JSON.stringify({ day: usage && usage.day > c.today ? usage.day : c.today, count: count + 1 })
-    );
-  });
   const instruction =
     String(c.cfg.AI_CAPTURE_PROMPT || '') +
     '\nInterpret only explicit user requests. Return JSON {"message":"short summary","operations":[{"action":"log","activity":"ID","date":"YYYY-MM-DD","value":number or string,"notes":""} or {"action":"task","title":"text","date":"YYYY-MM-DD or empty"}]}. Max 8. Today ' +
@@ -68,34 +34,7 @@ function proposeCapture(text, day) {
     day +
     '. No deletion or arbitrary commands. Allowed activities: ' +
     JSON.stringify(allowed);
-  const res = UrlFetchApp.fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
-    {
-      method: 'post',
-      contentType: 'application/json',
-      headers: { 'x-goog-api-key': key },
-      payload: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction }] },
-        contents: [{ role: 'user', parts: [{ text }] }],
-        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048 }
-      }),
-      muteHttpExceptions: true
-    }
-  );
-  if (res.getResponseCode() !== 200)
-    throw Error('AI provider returned ' + res.getResponseCode() + '. Manual capture still works.');
-  let p;
-  try {
-    const j = JSON.parse(res.getContentText());
-    p = JSON.parse(
-      j.candidates[0].content.parts
-        .filter((x) => x.text && !x.thought)
-        .map((x) => x.text)
-        .join('')
-    );
-  } catch (e) {
-    throw Error('AI did not return a valid proposal.');
-  }
+  const p = requestGuidanceJson_(c, props, model, key, instruction, text);
   if (!Array.isArray(p.operations) || p.operations.length > 8)
     throw Error('Invalid AI operations.');
   const operations = p.operations.map((op) => {
@@ -171,4 +110,104 @@ function confirmOperations(ids) {
     },
     ids.length
   );
+}
+
+function requestGuidanceJson_(c, props, model, key, instruction, text) {
+  locked_(() => {
+    const prop = 'YUTORI_AI_USAGE',
+      raw = props.getProperty(prop);
+    let usage = null;
+    if (raw) {
+      try {
+        usage = JSON.parse(raw);
+      } catch (_) {
+        throw Error('AI quota unavailable.');
+      }
+      if (
+        !usage ||
+        typeof usage.day !== 'string' ||
+        !Number.isInteger(usage.count) ||
+        usage.count < 0
+      )
+        throw Error('AI quota unavailable.');
+    }
+    const legacy = Number(props.getProperty('AI_USAGE_' + c.today) || 0),
+      count = Math.max(usage && usage.day >= c.today ? usage.count : 0, legacy),
+      limit = Number(c.cfg.GEMINI_MAX_DAILY_CALLS);
+    if (
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      !Number.isInteger(count) ||
+      count < 0 ||
+      count >= limit
+    )
+      throw Error('Daily AI limit reached or invalid.');
+    props.setProperty(
+      prop,
+      JSON.stringify({ day: usage && usage.day > c.today ? usage.day : c.today, count: count + 1 })
+    );
+  });
+  const res = UrlFetchApp.fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
+    {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({
+        systemInstruction: { parts: [{ text: instruction }] },
+        contents: [{ role: 'user', parts: [{ text }] }],
+        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048 }
+      }),
+      muteHttpExceptions: true
+    }
+  );
+  if (res.getResponseCode() !== 200)
+    throw Error('AI provider returned ' + res.getResponseCode() + '. Manual capture still works.');
+  let p;
+  try {
+    const j = JSON.parse(res.getContentText());
+    p = JSON.parse(
+      j.candidates[0].content.parts
+        .filter((x) => x.text && !x.thought)
+        .map((x) => x.text)
+        .join('')
+    );
+  } catch (e) {
+    throw Error('AI did not return a valid proposal.');
+  }
+  return p;
+}
+
+// A distinct opt-in from capture. Only categorical signals go to Gemini.
+function personalAdvice_(c, signals, rules) {
+  try {
+    const props = owner_();
+    if (!yBool_(c.cfg.GEMINI_ENABLED) || props.getProperty('DAILY_GUIDANCE_CONSENT') !== 'TRUE')
+      return '';
+    const model = String(c.cfg.GEMINI_MODEL || ''),
+      key = props.getProperty('GEMINI_API_KEY');
+    if (!key || !/^[a-zA-Z0-9_.-]+$/.test(model)) return '';
+    const cache = 'YUTORI_DAILY_PRACTICE',
+      text = JSON.stringify(signals);
+    const prior = locked_(() => {
+      const old = JSON.parse(props.getProperty(cache) || 'null');
+      if (old && old.day === c.today) return old;
+      props.setProperty(cache, JSON.stringify({ day: c.today }));
+      return null;
+    });
+    if (prior) return prior.context === text ? prior.action : '';
+    const instruction =
+      'You guide an adult. Return JSON {"action":"one optional, concrete step and how to try it in 35 words or less"}. Apply the selected principle. A log is an observation, never proof of success or failure. Do not invent goals, family facts or diagnoses. No scores, commands, pressure or medical or financial advice. If familyMemoryToday is true allow time to reconnect. Principles: ' +
+      JSON.stringify(rules);
+    const answer = requestGuidanceJson_(c, props, model, key, instruction, text);
+    if (typeof answer.action !== 'string' || !answer.action.trim() || answer.action.length > 300)
+      return '';
+    props.setProperty(
+      cache,
+      JSON.stringify({ day: c.today, context: text, action: answer.action })
+    );
+    return answer.action;
+  } catch (_) {
+    return '';
+  }
 }

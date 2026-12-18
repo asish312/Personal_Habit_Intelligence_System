@@ -69,7 +69,22 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   const overview = el('details', '', 'daily-detail panel overview');
   overview.append(el('summary', 'Your focus'), brief);
   if (summary) overview.append(summary);
-  review.append(intro, overview);
+  review.append(intro);
+  const guide = snapshot.guide;
+  if (guide) {
+    const card = el('section', '', 'practice');
+    card.append(el('span', (guide.ai ? 'Gemini · ' : '') + guide.why, 'eyebrow'));
+    if (guide.goal) card.append(el('h2', guide.goal));
+    card.append(el('p', guide.action));
+    const rules = el('details');
+    rules.append(el('summary', 'Guiding principles'));
+    for (const rule of guide.principles) rules.append(el('p', rule, 'sub'));
+    if (guide.activity && snapshot.writesEnabled)
+      card.append(button('Log this activity', () => capture(guide.activity)));
+    card.append(rules);
+    review.append(card);
+  }
+  review.append(overview);
   page.append(opening, review);
 
   const section = el('details', '', 'panel daily-detail');

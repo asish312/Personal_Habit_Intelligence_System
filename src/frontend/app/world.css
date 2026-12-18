@@ -1771,3 +1771,22 @@ main,
 :root[data-route='settings'] details[open] > button {
   margin-block: 8px;
 }
+.review .practice {
+  border-left: 1px solid #daa955;
+  padding: 8px 22px;
+  margin: 0 0 30px;
+  overflow-wrap: anywhere;
+  background: linear-gradient(90deg, #d8a4510f, transparent);
+}
+.practice h2 {
+  font: normal clamp(24px, 3vw, 36px) Georgia;
+  margin: 10px 0;
+}
+.practice p {
+  line-height: 1.55;
+  max-width: 62ch;
+}
+.practice summary {
+  cursor: pointer;
+  padding: 12px 0;
+}

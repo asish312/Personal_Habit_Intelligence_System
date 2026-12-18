@@ -1,5 +1,7 @@
 # YUTORI
 
+[Set up personal goals and daily guidance](docs/PERSONAL_GUIDE.md)
+
 [Progress and TODO](TODO.md)
 
 **A universe that grows with you.**

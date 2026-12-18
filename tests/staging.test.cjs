@@ -31,6 +31,7 @@ const H = {
   Manual_Entry:
     'entry_id local_date occurred_at event_type domain activity_id metric_code value_number value_text unit source notes validation_status validation_message submission_status linked_event_id updated_at'
 };
+H.Personal_Guide = 'active goal next_step activity_id principle practice';
 const sheets = {};
 for (const [name, header] of Object.entries(H)) {
   const data = [header.split(' ')],
@@ -107,7 +108,22 @@ const props = { OWNER_EMAIL: 'owner@example.test', WORKBOOK_ID: 'synthetic', STA
 let id = 0,
   active = 'owner@example.test';
 const cache = new Map();
+const calls = [];
 const api = {
+  UrlFetchApp: {
+    fetch: (_, o) => {
+      calls.push(o.payload);
+      return {
+        getResponseCode: () => 200,
+        getContentText: () =>
+          JSON.stringify({
+            candidates: [
+              { content: { parts: [{ text: JSON.stringify({ action: 'Try one idea today.' }) }] } }
+            ]
+          })
+      };
+    }
+  },
   CacheService: { getUserCache: () => ({ get: (k) => cache.get(k) ?? null }) },
   PropertiesService: {
     getScriptProperties: () => ({
@@ -305,6 +321,31 @@ manual.push(
 );
 assert.equal(rpc('inbox.reconcile', {}).data.accepted, 0);
 assert.equal(rpc('__proto__', {}).error.code, 'INVALID');
+config.push(['GEMINI_MODEL', 'test-model'], ['GEMINI_MAX_DAILY_CALLS', 2]);
+sheets.Personal_Guide.data.push([
+  true,
+  'SECRET_GOAL',
+  'SECRET_STEP',
+  'READING',
+  'practice',
+  'SECRET_INSTRUCTION'
+]);
+const guidance = () => rpc('today.get', { day: null }).data.guide;
+assert.equal(guidance().goal, 'SECRET_GOAL');
+assert.match(guidance().why, /logged on 1 of/);
+assert.equal(guidance().ai, false);
+assert.equal(app.getState('2026-12-12').guide, null);
+assert.equal(calls.length, 0);
+props.DAILY_GUIDANCE_CONSENT = 'TRUE';
+assert.equal(guidance().ai, true);
+assert.equal(guidance().action, 'Try one idea today.');
+assert.equal(calls.length, 1);
+assert.doesNotMatch(calls[0], /SECRET_|READING|example.test/);
+assert.match(calls[0], /daysLogged/);
+sheets.Personal_Guide.data[1][4] = 'rest';
+assert.equal(guidance().ai, false);
+assert.equal(calls.length, 1);
+delete props.DAILY_GUIDANCE_CONSENT;
 active = 'other@example.test';
 assert.equal(rpc('today.get', { day: null }).error.code, 'UNAUTHORIZED');
 assert.throws(() => app.getState());

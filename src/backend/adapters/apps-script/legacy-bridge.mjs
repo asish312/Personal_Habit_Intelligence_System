@@ -14,7 +14,16 @@ function list(value) {
 export function normalizeSnapshot(value) {
   const row = record(value);
   return {
-    ...pick(row, ['mode', 'day', 'today', 'intention', 'writesEnabled', 'tasksEnabled', 'ai']),
+    ...pick(row, [
+      'mode',
+      'day',
+      'today',
+      'intention',
+      'guide',
+      'writesEnabled',
+      'tasksEnabled',
+      'ai'
+    ]),
     activities: list(row.activities).map((a) =>
       pick(a, [
         'id',
