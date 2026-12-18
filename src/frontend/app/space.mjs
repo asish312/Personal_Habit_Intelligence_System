@@ -92,7 +92,8 @@ export function space() {
   /** @param {number} time */
   function draw(time) {
     frame = 0;
-    if (!ctx || document.hidden) return;
+    if (!ctx || document.hidden || document.documentElement.hasAttribute('data-universe-open'))
+      return;
     const still = media.matches || document.documentElement.dataset.motion === 'false';
     const prefs = document.documentElement.dataset;
     const economy = prefs.quality === 'economy' || (prefs.quality === 'auto' && innerWidth < 600);
@@ -301,6 +302,7 @@ export function space() {
   });
   media.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('universechange', refresh);
   new MutationObserver(refresh).observe(document.documentElement, {
     attributes: true,
     attributeFilter: [

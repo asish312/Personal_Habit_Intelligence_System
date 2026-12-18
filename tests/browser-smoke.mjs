@@ -14,11 +14,40 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const url = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ headless: true });
 try {
+  const tour = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+    hasTouch: true
+  });
+  const errors = [];
+  tour.on('pageerror', (e) => errors.push(e.message));
+  await tour.goto(url);
+  const galaxy = tour.locator('#living-universe dialog');
+  await galaxy.waitFor();
+  await galaxy.locator('#zen').tap();
+  assert.equal(await galaxy.locator('#worlds').isVisible(), false);
+  await tour.touchscreen.tap(40, 400);
+  await galaxy.locator('#quick').tap();
+  const links = galaxy.locator('#routes a');
+  assert.equal(await links.count(), 3);
+  assert.equal(
+    await links.nth(2).getAttribute('href'),
+    'https://finora-living-world.hello-ishavipanda.workers.dev/'
+  );
+  await links.first().tap();
+  await galaxy.waitFor({ state: 'hidden' });
+  await tour.getByRole('button', { name: 'YUTORI universe home' }).tap();
+  await galaxy.locator('#rewind').tap();
+  await galaxy.locator('#star').tap();
+  assert.match(await galaxy.locator('#day').innerText(), /1 moments?/);
+  assert.deepEqual(errors, []);
+  await tour.close();
+
   for (const width of [320, 390, 768, 1024, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(url);
+    await page.goto(url + '?view=today');
     await page.locator('.coverage-orbit').waitFor({ state: 'attached' });
     assert.equal(await page.locator('.living-sky, .living-horizon, .universe-stage').count(), 0);
     assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
@@ -235,7 +264,7 @@ try {
     console.log('Browser smoke passed at ' + width + 'px');
   }
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await phone.goto(url);
+  await phone.goto(url + '?view=today');
   const firstLight = phone.locator('.knot').first();
   await firstLight.waitFor();
   const target = await firstLight.boundingBox();
@@ -258,7 +287,7 @@ try {
       disconnect() {}
     };
   });
-  await waiting.goto(url);
+  await waiting.goto(url + '?view=today');
   for (const world of ['Horizon', 'Canopy', 'Orbit', 'Weave']) {
     await waiting.locator('.view-picker summary').click();
     await waiting.getByRole('button', { name: world, exact: true }).click();

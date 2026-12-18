@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { part, server, browser, page } from './module-bundle.mjs';
+import { universeFiles } from '../universe/build.mjs';
+const { fragment, standalone } = universeFiles();
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true })
     .flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : join(dir, e.name)))
@@ -38,7 +40,7 @@ const sprites = ['day', 'day-tall', 'earth', 'storms']
   .join('');
 const shell = readFileSync('src/frontend/app/shell.html', 'utf8').replace(
     '<body>',
-    () => '<body>' + sprites
+    () => '<body>' + sprites + fragment
   ),
   css =
     ['styles', 'world']
@@ -61,6 +63,7 @@ new Function(privateScript);
 new Function(publicScript);
 new Function(gateway);
 const outputs = {
+  'docs/universe.html': standalone,
   'apps-script/Gateway.gs': gateway,
   'apps-script/Index.html': page(shell, css, privateScript, 'private'),
   'docs/index.html': page(shell, css, publicScript, 'demo')

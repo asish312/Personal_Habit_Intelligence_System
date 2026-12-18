@@ -1,0 +1,97 @@
+<div id="living-universe"></div>
+<template id="living-ui">
+<style>
+:host{color-scheme:dark;font:14px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+dialog{color:#fff4d9;background:#000;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;overscroll-behavior:contain;border:0;padding:0;margin:0;isolation:isolate}
+dialog::backdrop{background:#000}
+canvas,#space,#worlds{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#space{isolation:isolate;overflow:hidden;cursor:grab}
+#space:active{cursor:grabbing}
+canvas{pointer-events:none}
+button,a,input{font:inherit;color:inherit}
+button,a{background:none;border:0;padding:0;text-decoration:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #ffda99;outline-offset:3px}
+#worlds{pointer-events:none;z-index:1}
+#worlds a{position:absolute;left:0;top:0;display:block;border-radius:50%;transform:translate(-50%,-50%);color:#ffe4a7;pointer-events:none}
+#worlds a:nth-child(2){color:#daf4ff}
+#worlds i,#worlds span{pointer-events:auto;position:absolute;display:grid;place-items:center;inset:0;border-radius:50%}
+#worlds i{min-width:44px;min-height:44px;top:50%;left:50%;width:100%;height:100%;transform:translate(-50%,-50%)}
+#worlds span{inset:auto;min-height:44px;transform:translate(-50%,-50%);padding:0 8px;white-space:nowrap;font-size:clamp(12px,1.1vw,18px);letter-spacing:.17em;text-shadow:0 1px 4px black,0 2px 8px black,0 0 18px #000;transition:opacity .32s}
+#worlds a:nth-child(2) span{letter-spacing:.025em;font-weight:500}
+#worlds a:is(:focus-visible,:hover) span{color:white;text-shadow:0 0 12px currentColor,0 0 4px #000}
+#worlds a:is(:focus-visible,:hover) i{box-shadow:0 0 30px #ffe09450}
+#worlds a:nth-child(3) i{border-radius:45%;transform:translate(-50%,-50%) rotate(-20deg);width:164%;height:72%}
+header,footer{display:flex;position:absolute;align-items:center;justify-content:center;gap:3px}
+header{right:3%;top:max(9px,env(safe-area-inset-top))}
+footer{bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+header button,footer button{display:grid;place-items:center;width:44px;height:44px;color:#dce9ff;opacity:.77;border-radius:50%;transition:background .3s,opacity .3s}
+button:hover,a:hover{opacity:1;background:#abceff14}
+#worlds a:hover{background:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#quick svg{width:30px;height:22px;color:#ffeac0}
+#album,#routes{max-height:calc(100% - 128px);overflow:auto;position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:18px 22px;width:min(92%,370px);border:1px solid #ffffff24;border-radius:22px;background:#060a14ee;box-shadow:0 15px 50px #0009}
+#routes{padding:8px;width:min(90%,260px)}
+#routes a{display:flex;align-items:center;gap:16px;border-radius:14px;padding:14px}
+#routes a:before{content:'';background:currentColor;box-shadow:0 0 12px;border-radius:50%;width:7px;height:7px}
+#routes a:nth-child(2){color:#c2eaff}
+#routes a:last-child{color:#f3c578}
+form{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#080d18f7;border:1px solid #ffe3a32e;border-radius:24px;padding:24px;width:min(94%,470px);max-height:92%;overflow:auto}
+h2{font:normal 28px/1.1 Georgia,serif;margin:0 0 14px}
+input:not([type=checkbox]){display:block;width:100%;background:#01050e;color:#eee;padding:11px;border:1px solid #566078;border-radius:10px;margin-top:5px;accent-color:#f8ca82}
+label{display:block;margin:13px 0}
+form button,#album button{border:1px solid #ffe4af5e;border-radius:24px;padding:10px 15px}
+form button[type=submit]{background:#ffe4af;color:#191105}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}
+small,output{display:block;color:#c0c9d9;margin:10px 0}
+#poem{position:absolute;bottom:10%;text-align:center;width:100%;pointer-events:none;font:italic clamp(19px,3vw,42px) Georgia,serif;color:#ffe9bb;text-shadow:0 1px 12px black;opacity:0}
+#poem small{font:normal clamp(12px,1.3vw,20px) system-ui;color:#eee1ca}
+#portal{z-index:0;position:absolute;left:12%;top:16%;transform:translate(-50%,-50%);width:max(44px,9vmin);height:max(44px,9vmin);border-radius:50%;pointer-events:auto}
+#portal:hover{box-shadow:0 0 32px #8daeff44}
+#legend{position:absolute;top:23%;left:5%;font:italic clamp(18px,2vw,26px) Georgia,serif;pointer-events:none;text-shadow:0 2px 6px black}
+#legend small{letter-spacing:.17em;font:12px system-ui}
+@media(max-width:550px){#worlds span{font-size:12px}#poem{bottom:13%}}
+@media(max-height:499px){footer{left:3%;transform:none}}
+</style>
+<dialog aria-label="YUTORI universe" autofocus>
+ <div id="space">
+  <canvas id="sky" aria-hidden="true"></canvas><canvas id="scene" aria-hidden="true"></canvas>
+  <button id="portal" aria-label="Explore the distant galaxy"></button>
+  <nav id="worlds" aria-label="Explore worlds">
+   <a data-id="yutori" aria-label="YUTORI"><i></i><span>YUTORI</span></a>
+   <a data-id="family" aria-label="GrowingTogether"><i></i><span>GrowingTogether</span></a>
+   <a data-id="finora" aria-label="FINORA"><i></i><span>FINORA</span></a>
+  </nav>
+  <div id="legend" hidden>The horizon of future exploration<small>WISDOM · FUTURE · LEGACY</small></div>
+  <div id="poem">A universe that grows with you.<small>Every story begins with a little light.</small></div>
+ </div>
+ <header>
+  <button id="zen" aria-label="Zen mode" title="Zen mode"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="2"/></svg></button>
+  <button id="settings" aria-label="Universe settings" title="Universe settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11.4" ry="3" transform="rotate(-35 12 12)"/><circle cx="18" cy="4" r="1.3"/></svg></button>
+ </header>
+ <footer>
+  <button id="rewind" title="Rewind your year" aria-label="Rewind your year" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6m2-3v5l3 2"/></svg></button>
+  <button id="quick" aria-label="Switch worlds" aria-expanded="false" title="Switch worlds"><svg viewBox="0 0 32 20" fill="currentColor"><circle cx="5" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><circle cx="27" cy="10" r="2"/></svg></button>
+ </footer>
+ <nav id="routes" aria-label="Quick destinations" hidden></nav>
+ <section id="album" hidden><h2>Rewind your year</h2>
+  <input type="range" id="date" min="0" aria-label="Day of year"><output id="day"></output>
+  <div class="buttons"><button id="play">Replay</button><button id="star">Add a memory</button><button id="habit">Habit</button><button id="win">Financial win</button><button id="undo">Undo</button></div>
+  <small id="privacy"></small>
+ </section>
+ <form hidden>
+   <h2>Universe settings</h2>
+   <small>Trusted HTTPS destinations for this browser</small>
+   <label>YUTORI<input type="url" required name="yutori"></label>
+   <label>GrowingTogether<input type="url" required name="family"></label>
+   <label>FINORA<input type="url" required name="finora"></label>
+   <label><input type="checkbox" name="sound"> Sound</label>
+   <label><input type="checkbox" name="touch"> Haptics where supported</label>
+   <label><input type="checkbox" name="still"> Reduce motion</label>
+   <div class="buttons"><button type="button" id="reset">Defaults</button><button type="button" id="cancel">Cancel</button><button type="submit">Save</button></div>
+   <output id="status" role="status"></output>
+   <small>Earth imagery by NASA Goddard Space Flight Center. Sunrise and dusk follow your device clock.</small>
+ </form>
+</dialog>
+</template>

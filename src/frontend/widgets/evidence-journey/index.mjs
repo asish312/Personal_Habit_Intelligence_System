@@ -222,7 +222,13 @@ function renderField(canvas, moments, selection, historical) {
   /** @param {number} time */
   function tick(time) {
     frame = 0;
-    if (!visible || document.hidden || disposed) return;
+    if (
+      !visible ||
+      document.hidden ||
+      disposed ||
+      document.documentElement.hasAttribute('data-universe-open')
+    )
+      return;
     if (time - last >= 32) {
       last = time;
       paint(time);
@@ -263,6 +269,7 @@ function renderField(canvas, moments, selection, historical) {
       intersection.disconnect();
       removal.disconnect();
       document.removeEventListener('visibilitychange', refresh);
+      document.removeEventListener('universechange', refresh);
       media.removeEventListener('change', refresh);
     }
   });
@@ -280,6 +287,7 @@ function renderField(canvas, moments, selection, historical) {
   });
   canvas.addEventListener('journey-change', refresh);
   document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('universechange', refresh);
   media.addEventListener('change', refresh);
   resizeObserver.observe(canvas);
   intersection.observe(canvas);
@@ -291,6 +299,7 @@ function renderField(canvas, moments, selection, historical) {
       resizeObserver.disconnect();
       intersection.disconnect();
       document.removeEventListener('visibilitychange', refresh);
+      document.removeEventListener('universechange', refresh);
       media.removeEventListener('change', refresh);
       return;
     }
@@ -832,7 +841,8 @@ function orbitField(canvas, moments, selection) {
   /** @param {number} time */
   function draw(time) {
     frame = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || document.documentElement.hasAttribute('data-universe-open'))
+      return;
     const still = media.matches || document.documentElement.dataset.motion === 'false';
     if (still || time - last >= 33) {
       last = time;
@@ -871,6 +881,7 @@ function orbitField(canvas, moments, selection) {
     image?.removeEventListener('load', refresh);
     media.removeEventListener('change', refresh);
     document.removeEventListener('visibilitychange', refresh);
+    document.removeEventListener('universechange', refresh);
   });
   queueMicrotask(() => {
     if (!host.isConnected) return;
@@ -880,6 +891,7 @@ function orbitField(canvas, moments, selection) {
     removal.observe(document.body, { childList: true, subtree: true });
     media.addEventListener('change', refresh);
     document.addEventListener('visibilitychange', refresh);
+    document.addEventListener('universechange', refresh);
     image?.addEventListener('load', refresh);
   });
 }

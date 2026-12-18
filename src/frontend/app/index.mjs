@@ -60,6 +60,19 @@ export function mount(transport, launchView = async () => '') {
   emblem.append(glyph('orbit'));
   identity.append(mode);
   brand.append(emblem, identity);
+  const universe = () => document.dispatchEvent(new Event('universeopen'));
+  brand.tabIndex = 0;
+  brand.style.cursor = 'pointer';
+  brand.setAttribute('role', 'button');
+  brand.setAttribute('aria-label', 'YUTORI universe home');
+  brand.title = 'YUTORI universe home';
+  brand.onclick = universe;
+  brand.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      universe();
+    }
+  };
   const clock = el('span', '', 'local-time');
   const lightUI = matchMedia('(prefers-color-scheme: light)');
   function tick() {
@@ -608,6 +621,11 @@ export function mount(transport, launchView = async () => '') {
     if (sheet.dialog.open || mutating) return;
     if (view === 'quick-add') quickAdd();
     else if (view === 'observatory') navigate('rhythm');
+    else {
+      const demo = document.documentElement.dataset.runtime === 'demo';
+      const target = demo ? new URLSearchParams(location.search).get('view') : view;
+      if (!target || target === 'universe') universe();
+    }
   });
   document.addEventListener('keydown', (e) => {
     if (
