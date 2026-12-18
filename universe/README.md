@@ -1,21 +1,21 @@
 # YUTORI living universe
 
-Open **docs/universe.html** from a downloaded checkout for a standalone visit. The image and renderer are embedded. The three destinations open in separate tabs. No external requests are needed to see the scene.
+Open **docs/universe.html** from a downloaded checkout for a standalone visit. The textures and renderer are embedded. The three destinations open in separate tabs. No external requests are needed to see the scene.
 
-Open **docs/index.html** for the integrated demo. The sun returns to the YUTORI app in the same tab. Click the YUTORI brand in the app to come back to the galaxy. In Apps Script the galaxy appears only after a successful load. Explicit deep links such as `?view=quick-add` take precedence. `?view=today` goes straight to the app.
+Open **docs/index.html** for the integrated demo. The sun returns to the YUTORI app in the same tab. Click the ringed planet or YUTORI brand in the app to come back to the galaxy. In Apps Script the galaxy appears only after a successful load. Explicit deep links such as `?view=quick-add` take precedence. `?view=today` goes straight to the app.
 
 - Tap, scroll or press a key to skip the 3.8-second introduction. A local preference remembers the first visit where storage is available.
 - Select a world or its name. The three dots open fixed destinations. Drag empty space to turn the orbits.
 - The framed circle enters Zen. Tap or press a key to return. The ringed icon opens settings for HTTPS addresses, reduced motion, sound and haptics. Sound and haptics start off.
 - The spiral galaxy reveals a hint of a future destination. It has no live application attached.
-- Use the clock to revisit this calendar year. Select a date before adding a memory, habit or financial win. Replay moves through the year. Undo removes the latest addition. There is no connection to any personal record store.
-- In the standalone and private pages, local storage holds the year, date offsets and categories on this browser origin. Anyone using the same browser profile can see them. No free text, identity, health records or amounts are read or stored by this feature. The integrated demo keeps moments and link changes in memory. The intro preference is stored separately.
+- Use the clock to revisit this calendar year. Select a date before adding a memory, habit or financial win. Replay moves through the year. Undo removes the latest addition. Automatic dates appear only when the optional owner library is configured.
+- In the standalone and private pages, local storage holds the year, date offsets and categories on this browser origin. Anyone using the same browser profile can see them. No free text, identity, health records or amounts are read or stored by this feature. The demo keeps moments and link changes in tab storage.
 
 ## Integration
 
 The shared scene is assembled by `universe/build.mjs`. Edit the source in this directory and run `npm run build` from the repository root. The command produces the standalone file and both existing HTML bundles. Do not edit those generated files by hand. The app signals `universeopen` after startup or when the brand is activated. A modal dialog keeps keyboard focus in the universe. The existing app animation loops yield while it is open.
 
-This branch is based on YUTORI main. The previous three-project local integration was unavailable, so this branch does not change either destination's code or any permissions. Cross-site navigation uses native new-tab links to preserve the originating galaxy. Each destination still authenticates independently. Settings here apply to this browser. To combine this with the earlier branch, retain its server access helpers and use this scene in place of its previous map. Do not insert both templates into the same document.
+The single component also powers GrowingTogether and FINORA. Use [the setup and release guide](../docs/WORLDS.md) for server configuration, access controls, optional date sync, and regenerating the embedded copies. The review server and GitHub Pages navigate to fictional demos. Private apps use the configured HTTPS destinations.
 
 ## Checks
 
@@ -23,6 +23,7 @@ This branch is based on YUTORI main. The previous three-project local integratio
 npm ci
 npm run validate
 node universe/orbits.test.mjs
+node universe/bridge.test.mjs
 node tests/browser-smoke.mjs
 ```
 
@@ -30,4 +31,6 @@ The geometry check samples 25,168 positions and approximates label sizes. The sm
 
 ## Rendering
 
-The day and night shading follows device time. Longitude turns faster than real time for visibility. The terminator is illustrative and uses no geolocation. [NASA Goddard Blue Marble](../src/frontend/assets/README.md) is the Earth texture. Cloud cover, lights, solar relief, crater relief and dust are procedural. Distant stars, maps, projection coordinates and both halves of the rings are cached. Slow frames lower the pixel budget and particle count. Distances, orbital speeds and sizes are composed for navigation.
+Earth lighting uses the local clock without geolocation. Rotations and orbital speeds are accelerated. The Moon phase is an approximation based on the mean synodic month. Its phase follows the selected day during replay. FINORA moves along a wider solar orbit. A comet crosses every 47 seconds, and the tail points away from the Sun. Nearby stars connect when the pointer approaches or a moment is recorded.
+
+[Image credits](textures/README.md) cover Earth, clouds, city lights, surface relief and the sky. Distant stars, textures, sphere coordinates and ring layers are cached. Slow frames reduce pixel and particle counts. This is an artistic illustration designed for navigation.

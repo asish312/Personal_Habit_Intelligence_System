@@ -1,19 +1,36 @@
 import { readFileSync } from 'node:fs';
 
-export function universeFiles() {
+export function universeFiles(id = 'yutori') {
   const read = (file) => readFileSync('universe/' + file, 'utf8');
   const script = ['surfaces', 'orbits', 'renderer', 'controls']
     .map((id) => read(id + '.js'))
     .join('\n');
   new Function(script);
+  const media = ['earth', 'clouds', 'night', 'sun', 'moon', 'milkyway', 'orion']
+    .map(
+      (name) =>
+        '<img hidden alt="" id="universe-' +
+        name +
+        '" src="data:image/webp;base64,' +
+        readFileSync('universe/textures/' + name + '.webp').toString('base64') +
+        '">'
+    )
+    .join('');
+  const attrs =
+    'data-current="' + id + '" data-links="' + (id === 'yutori' ? '' : '<?= worldLinks ?>') + '"';
   const fragment =
-    read('scene.html') + '<script>\n(function(){\n' + script + '\n})();\n</script>\n';
-  const earth = readFileSync('src/frontend/assets/earth.webp').toString('base64');
+    '<style>html[data-universe-open]{overflow:hidden!important}</style>' +
+    read('scene.html')
+      .replace('id="living-universe"', 'id="living-universe" ' + attrs)
+      .replace('<template id="living-ui">', '<template id="living-ui">' + media) +
+    '<script>\n(function(){\n' +
+    script +
+    '\n})();\n</script>\n';
   const standalone =
     '<!doctype html><html lang="en" data-runtime="universe"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
     '<title>YUTORI · A universe that grows with you</title></head><body style="background:black">' +
-    '<img id="art-earth" hidden alt="" src="data:image/webp;base64,' + earth + '">' +
-    fragment + '</body></html>\n';
+    fragment +
+    '</body></html>\n';
   return { fragment, standalone };
 }

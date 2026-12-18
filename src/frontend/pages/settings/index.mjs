@@ -23,6 +23,12 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
       row.append(text, el('span', '›'));
       categories.append(row);
     }
+    const links = el('button', '', 'settings-category');
+    links.dataset.worldSettings = '';
+    const label = el('span');
+    label.append(el('strong', 'World links'), el('small', 'YUTORI, GrowingTogether and FINORA'));
+    links.append(label, el('span', '›'));
+    categories.append(links);
     page.append(categories);
     return page;
   }

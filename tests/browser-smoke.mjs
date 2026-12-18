@@ -54,7 +54,7 @@ try {
     await page.locator('.journey-canvas').waitFor();
     await page.locator('.knot').first().waitFor();
     assert.equal(await page.locator('.light-lens').isVisible(), false);
-    assert.equal(await page.locator('nav').isVisible(), false);
+    assert.equal(await page.locator('#primary-navigation').isVisible(), false);
     assert.equal(await page.locator('.review details[open]').count(), 0);
     const chooseWorld = async (name) => {
       await page.locator('.view-picker summary').click();
@@ -138,7 +138,10 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('.leave-light').click();
     assert.equal(await page.locator('.scopebar').isVisible(), false);
-    assert.equal(await page.locator('nav').getByRole('button', { name: 'Settings' }).count(), 0);
+    assert.equal(
+      await page.locator('#primary-navigation').getByRole('button', { name: 'Settings' }).count(),
+      0
+    );
     const noOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.equal(await noOverflow(), true, 'Today overflow at ' + width);
@@ -173,7 +176,7 @@ try {
     await page.locator('dialog .result').first().click();
     await page.locator('dialog input[type=number]').fill('12');
     await page.getByRole('button', { name: 'Save observation' }).click();
-    await page.locator('dialog').waitFor({ state: 'hidden' });
+    await page.locator(':light(dialog)').waitFor({ state: 'hidden' });
     await page.getByText('Saved.', { exact: true }).waitFor();
     if (width === 390) {
       await page.keyboard.press('Control+k');
@@ -189,7 +192,10 @@ try {
       );
     } else {
       await page.locator('.nav-toggle').click();
-      await page.locator('nav').getByRole('button', { name: 'Life Patterns' }).click();
+      await page
+        .locator('#primary-navigation')
+        .getByRole('button', { name: 'Life Patterns' })
+        .click();
     }
     await page.locator('.evidence-map').waitFor();
     const timeline = page.getByLabel('Travel through recorded dates');
@@ -210,15 +216,15 @@ try {
     }
     assert.equal(await noOverflow(), true, 'Life Patterns overflow at ' + width);
     await page.getByRole('button', { name: 'Plan one adjustment' }).click();
-    await page.locator('dialog').waitFor();
+    await page.locator(':light(dialog)').waitFor();
     await page.keyboard.press('Escape');
-    await page.locator('dialog').waitFor({ state: 'hidden' });
+    await page.locator(':light(dialog)').waitFor({ state: 'hidden' });
     await page.locator('.evidence-day').last().click();
     await page.locator('.coverage-orbit').waitFor({ state: 'attached' });
     await page.locator('.nav-toggle').click();
-    await page.locator('nav').getByRole('button', { name: 'Life Desk' }).click();
+    await page.locator('#primary-navigation').getByRole('button', { name: 'Life Desk' }).click();
     await page.getByRole('heading', { name: 'Make room for what matters.' }).waitFor();
-    await page.locator('nav').getByRole('button', { name: 'Journal' }).click();
+    await page.locator('#primary-navigation').getByRole('button', { name: 'Journal' }).click();
     await page.getByRole('heading', { name: 'A quiet space for reflection.' }).waitFor();
     await page.getByRole('button', { name: 'One week earlier' }).click();
     await page.locator('.memory .eyebrow').waitFor();

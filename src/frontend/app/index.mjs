@@ -55,7 +55,7 @@ export function mount(transport, launchView = async () => '') {
   scope.type = 'date';
   scope.setAttribute('aria-label', 'Selected date');
   const identity = el('div', '', 'brand-identity');
-  identity.append(el('strong', 'YUTORI'), el('span', 'Make room for life.', 'tagline'));
+  identity.append(el('strong', 'YUTORI'), el('span', 'A universe that grows with you.', 'tagline'));
   const emblem = el('span', '', 'brand-orbit');
   emblem.append(glyph('orbit'));
   identity.append(mode);
@@ -175,7 +175,13 @@ export function mount(transport, launchView = async () => '') {
   sidebar.setAttribute('aria-label', 'Toggle navigation');
   sidebar.setAttribute('aria-controls', 'primary-navigation');
   nav.id = 'primary-navigation';
-  actions.append(clock, find, refresh, settings, sidebar);
+  const worlds = el('button', '', 'icon-action');
+  worlds.dataset.worlds = '';
+  worlds.append(glyph('orbit'));
+  worlds.setAttribute('aria-label', 'YUTORI universe');
+  worlds.setAttribute('aria-haspopup', 'dialog');
+  worlds.title = 'YUTORI universe';
+  actions.append(clock, find, worlds, refresh, settings, sidebar);
   top.append(brand, actions);
   const scopebar = el('div', '', 'scopebar'),
     dateCaption = el('div', '', 'scope-label'),
@@ -451,19 +457,15 @@ export function mount(transport, launchView = async () => '') {
     renderNav(nav, route, mutating, navigate);
     if (route === 'today') {
       menu();
-      for (const b of [refresh, settings]) {
-        b.classList.add('nav-link');
-        b.querySelector('span')?.remove();
-        b.append(el('span', b.getAttribute('aria-label') || ''));
-        nav.append(b);
-      }
+      refresh.classList.add('nav-link');
+      refresh.querySelector('span')?.remove();
+      refresh.append(el('span', 'Refresh'));
+      nav.append(refresh);
     } else {
       nav.hidden = false;
-      for (const b of [refresh, settings]) {
-        b.classList.remove('nav-link');
-        b.querySelector('span')?.remove();
-        actions.insertBefore(b, sidebar);
-      }
+      refresh.classList.remove('nav-link');
+      refresh.querySelector('span')?.remove();
+      actions.insertBefore(refresh, settings);
     }
     reset.disabled = !ready;
     if (!s) {

@@ -2,7 +2,18 @@
 function getState(day) {
   const c = context_();
   day = yDate_(day || c.today);
-  const events = acceptedActivityEvents_(c).filter((row) => row.local_date === day);
+  const accepted = acceptedActivityEvents_(c);
+  const events = accepted.filter((row) => row.local_date === day);
+  if (
+    c.cfg.YUTORI_CONTRACT === '0.2-staging' &&
+    yBool_(c.cfg.SYSTEM_ENABLED) &&
+    !yBool_(c.cfg.DRY_RUN_MODE)
+  )
+    worldSync_('habit', () =>
+      accepted
+        .filter((row) => row.event_type === 'ACTIVITY_COMPLETION' && row.local_date <= c.today)
+        .map((row) => row.local_date)
+    );
   return {
     mode: 'live',
     day,

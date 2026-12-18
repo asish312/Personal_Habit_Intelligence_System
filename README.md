@@ -29,6 +29,10 @@ One home, one useful next action, a clear way back to life. A transparent contex
 
 [Experience design](docs/UI_EXPERIENCE.md) · [Progress](PROGRESS.md)
 
+## Connected worlds
+
+[Open the galaxy](https://asish312.github.io/YUTORI/) or read the [navigation, privacy and deployment guide](docs/WORLDS.md). Select Earth for GrowingTogether, the golden ringed world for FINORA, or the Moon for Rewind.
+
 ## Deploy privately
 
 Copy everything inside [apps-script/](apps-script/) to your Apps Script project, including generated Index.html and Gateway.gs. Use your existing Google Sheets workbook; there is no second deployment folder or required schema redesign. Optional Gemini uses Manual_Entry. Private deployment remains an owner-only staging pilot; validate access and compatibility before enabling writes or AI.

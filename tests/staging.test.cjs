@@ -141,7 +141,14 @@ const set = (k, v) => {
   config.find((r) => r[0] === k)[1] = v;
 };
 app.prepareStagingWorkbook();
+props.WORLD_ALLOWED_USERS = 'guest@example.test';
+assert.throws(() => app.validateStagingWorkbook(), /Access restricted/);
+props.WORLD_ALLOWED_USERS = 'guest@example.test, Owner@example.test ';
+active = 'guest@example.test';
+assert.throws(() => app.validateStagingWorkbook(), /Owner-only/);
+active = 'owner@example.test';
 let report = app.validateStagingWorkbook();
+delete props.WORLD_ALLOWED_USERS;
 assert.equal(report.ok, true);
 assert.equal(report.writesEnabled, false);
 assert.equal(report.aiEnabled, false);

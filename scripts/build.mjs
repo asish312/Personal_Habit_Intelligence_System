@@ -2,6 +2,8 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { part, server, browser, page } from './module-bundle.mjs';
 import { universeFiles } from '../universe/build.mjs';
+import { syncAccess } from './universe.mjs';
+syncAccess('apps-script/Repository.gs');
 const { fragment, standalone } = universeFiles();
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true })
