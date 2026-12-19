@@ -4,6 +4,16 @@
 
 Continue on `main`. Keep the public demo session-only and the private app connected to the existing workbook. Update this list when a change ships. Leave an item open until its check has actually run.
 
+## Current handoff · start here
+
+- [x] Shipped in `3e96dea`. Removed the repeated Today measurements, demo reading goal and visible Cinematic labels. Added view-specific shortcuts and compact capture with presets, exact values and same-request retry. Tap near the bottom of the quiet scene or press C.
+- [ ] Verify capture on physical phones and a private staging workbook. Check discoverability, outdoor contrast, keyboard access, reduced motion, and a dropped response followed by retry. Confirm one saved row.
+- [ ] Document ownership across apps. Keep personal goals in YUTORI, child and parent moments in GrowingTogether, and transactions in FINORA. Decide where shared household routines belong before moving records.
+- [ ] Prototype a daylight list, habit undo and sleep entry. Compare current Apps Script hosting with a static client using authenticated access. Test offline replay, conflicts and privacy before changing hosting.
+- [ ] Compare a layered Horizon with a goal-based Orbit on mobile. Measure first interaction, bytes, frame time and heat. Build one first. Tie motion to real events and keep the resting scene wordless.
+- [ ] Make Weave show paired counts and uncertainty, hide weak associations, and give Canopy a dedicated memory timeline.
+- [ ] Recheck child access restrictions and parent-only guidance in GrowingTogether. Keep financial evidence one tap away in FINORA. Defer recap films until enough history exists.
+
 ## Natural Living Continuum
 
 - [x] Natural Sky is the default. Use a local observer clock, transparent terrain, changing sunlight, twilight, Moon, seasonal star groups, moving clouds and approximate planetary positions.
