@@ -1,13 +1,28 @@
-import { el, field, submitButton } from '../../shared/ui/index.mjs';
+import { formatDay, formatValue, unitLabel } from '../../shared/presentation/index.mjs';
+import { button, el, field, submitButton } from '../../shared/ui/index.mjs';
 /** @typedef {import('../../../contracts/api.mjs').Snapshot['activities'][number]} Activity */
 /** @typedef {import('../../../contracts/api.mjs').Input<'capture.log'>} CaptureDraft */
 /** @param {import('../../shared/api/index.mjs').Client} client @param {CaptureDraft} draft */
 export function logActivity(client, draft) {
   return client.call('capture.log', draft);
 }
-/** @param {Activity} activity @param {string} date @param {string} today @param {(draft:CaptureDraft,submit:HTMLButtonElement)=>Promise<void>} onSave @param {number} [initial] */
+/** @param {Activity} a */
+export function presets(a) {
+  const values =
+    a.unit === 'MINUTES'
+      ? [5, 10, 15, 30, 60]
+      : a.unit === 'HOURS'
+        ? [0.5, 1, 2, 4, 8]
+        : a.unit === 'LITRES'
+          ? [0.2, 0.25, 0.5, 0.75, 1]
+          : a.unit === 'STEPS'
+            ? [1000, 2500, 5000, 7500, 10000]
+            : [];
+  return values.filter((n) => n >= a.minimum && n <= a.maximum);
+}
+/** @param {Activity} activity @param {string} date @param {string} today @param {(draft:CaptureDraft)=>Promise<'saved'|'edit'|'retry'>} onSave @param {number} [initial] */
 export function captureForm(activity, date, today, onSave, initial) {
-  const form = el('form'),
+  const form = el('form', '', 'entry-form'),
     day = el('input'),
     notes = el('textarea');
   day.type = 'date';
@@ -15,88 +30,168 @@ export function captureForm(activity, date, today, onSave, initial) {
   day.value = date;
   day.max = today;
   notes.maxLength = 1000;
-  notes.rows = 3;
-  /** @type {HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement} */ let value;
-  if (activity.type === 'NUMBER') {
-    const input = el('input');
-    input.type = 'number';
-    input.step = 'any';
-    if (initial !== undefined) input.value = String(initial);
-    input.min = String(activity.minimum);
-    input.max = String(activity.maximum);
-    value = input;
-  } else if (activity.type === 'TEXT') {
-    const input = el('textarea');
-    input.rows = 6;
-    input.maxLength = 2000;
-    value = input;
-  } else {
-    const input = el('select');
-    const empty = el('option', 'Select…');
-    empty.value = '';
-    input.append(empty);
-    for (const choice of activity.type === 'CHECK'
-      ? ['COMPLETED', 'MISSED_CONFIRMED']
-      : activity.options) {
-      const option = el(
-        'option',
-        choice === 'COMPLETED'
-          ? 'Completed'
-          : choice === 'MISSED_CONFIRMED'
-            ? 'Confirmed missed'
-            : choice
-      );
-      option.value = choice;
-      input.append(option);
-    }
-    value = input;
+  notes.rows = 2;
+  const options = el('details', '', 'entry-options'),
+    summary = el('summary');
+  function caption() {
+    summary.textContent =
+      (day.value === today
+        ? 'Today'
+        : day.value
+          ? formatDay(day.value, { dateStyle: 'medium' })
+          : 'Choose date') + (notes.value.trim() ? ' · Note added' : ' · Add note');
   }
-  value.required = true;
-  const save = submitButton('Save observation'),
-    hint = el(
-      'p',
-      'If the connection fails, retry this same draft. Do not start a second capture.',
-      'sub'
-    );
+  caption();
+  day.oninput = notes.oninput = caption;
+  day.addEventListener('invalid', () => {
+    options.open = true;
+  });
+  options.append(summary, field('Date', day), field('Optional note', notes));
+  const save = submitButton('Save');
+  save.setAttribute('aria-label', 'Save observation');
+  const controls = el('fieldset', '', 'entry-controls');
+  controls.setAttribute('aria-label', activity.name);
+  const numeric = activity.type === 'NUMBER';
+  let choice = '';
+  const number = el('input'),
+    text = el('textarea');
+  if (numeric) {
+    number.type = 'number';
+    number.step = 'any';
+    number.inputMode = activity.minimum < 0 ? 'text' : 'decimal';
+    number.required = true;
+    number.min = String(activity.minimum);
+    number.max = String(activity.maximum);
+    number.placeholder = '—';
+    if (initial !== undefined) number.value = String(initial);
+    const unit = unitLabel(activity.unit);
+    number.setAttribute('aria-label', activity.name + ' ' + unit);
+    const dial = el('div', '', 'amount-dial'),
+      center = el('label');
+    center.append(number, el('span', unit));
+    const step =
+      activity.unit === 'LITRES'
+        ? 0.05
+        : activity.unit === 'HOURS'
+          ? 0.25
+          : activity.unit === 'STEPS'
+            ? 100
+            : 1;
+    const picks = el('div', '', 'amount-picks');
+    const choices = presets(activity);
+    function sync() {
+      Array.from(picks.children).forEach((b, i) =>
+        b.setAttribute('aria-pressed', String(choices[i] === number.valueAsNumber))
+      );
+    }
+    number.oninput = sync;
+    for (const n of choices)
+      picks.append(
+        button(n.toLocaleString(), () => {
+          number.value = String(n);
+          sync();
+        })
+      );
+    /** @param {number} sign */
+    function nudge(sign) {
+      const b = button(sign === 1 ? '+' : '−', () => {
+        const prior = Number.isFinite(number.valueAsNumber) ? number.valueAsNumber : 0;
+        number.value = String(
+          Math.max(
+            activity.minimum,
+            Math.min(activity.maximum, Number((prior + sign * step).toFixed(6)))
+          )
+        );
+        sync();
+      });
+      b.setAttribute(
+        'aria-label',
+        (sign === 1 ? 'Increase' : 'Decrease') + ' by ' + step + ' ' + unit
+      );
+      return b;
+    }
+    dial.append(nudge(-1), center, nudge(1));
+    controls.append(dial);
+    sync();
+    if (choices.length) controls.append(picks);
+    const current = el('small', '', 'amount-context');
+    function describe() {
+      const actual =
+        day.value === date && typeof activity.value === 'number'
+          ? formatValue(activity.value, activity.unit)
+          : '';
+      current.textContent =
+        activity.aggregation === 'SUM'
+          ? actual
+            ? 'Add to ' + actual
+            : 'Add a session'
+          : actual
+            ? 'Update from ' + actual
+            : 'Record latest value';
+    }
+    day.addEventListener('input', describe);
+    describe();
+    controls.append(current);
+  } else if (activity.type === 'TEXT') {
+    text.rows = 3;
+    text.required = true;
+    text.maxLength = 2000;
+    text.placeholder = 'Write a few words…';
+    text.setAttribute('aria-label', activity.name);
+    controls.append(text);
+  } else {
+    const values = activity.type === 'CHECK' ? ['COMPLETED', 'MISSED_CONFIRMED'] : activity.options;
+    const rows = el('div', '', 'entry-choices');
+    for (const item of values) {
+      const label =
+        item === 'COMPLETED' ? 'Completed' : item === 'MISSED_CONFIRMED' ? 'Missed' : item;
+      const b = button(label, () => {
+        choice = item;
+        for (const option of Array.from(rows.children))
+          option.setAttribute('aria-pressed', String(option === b));
+        save.disabled = false;
+      });
+      b.setAttribute('aria-pressed', 'false');
+      rows.append(b);
+    }
+    controls.append(rows);
+    save.disabled = true;
+  }
+  const footer = el('div', '', 'entry-footer');
+  footer.append(options, save);
+  form.append(controls, footer);
   const requestId =
     crypto.randomUUID?.() || 'web-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   /** @type {CaptureDraft|null} */ let submitted = null;
-  form.append(
-    el(
-      'p',
-      activity.aggregation === 'SUM'
-        ? 'Adds a session.'
-        : activity.aggregation === 'LATEST'
-          ? 'Preserves prior observations; the latest accepted value is shown.'
-          : 'Counts accepted observations.',
-      'sub'
-    ),
-    field(activity.name + (activity.unit ? ' · ' + activity.unit : ''), value),
-    field('Date', day),
-    field('Optional note', notes),
-    save,
-    hint
-  );
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (save.disabled) return;
+    if (!submitted && activity.type === 'TEXT' && !text.value.trim()) {
+      text.focus();
+      return;
+    }
     const draft = submitted ?? {
       requestId,
       activityId: activity.id,
       date: day.value,
-      value: activity.type === 'NUMBER' ? Number(value.value) : value.value,
+      value: numeric ? number.valueAsNumber : activity.type === 'TEXT' ? text.value : choice,
       notes: notes.value
     };
     submitted = draft;
-    value.disabled = true;
-    day.disabled = true;
-    notes.disabled = true;
-    save.disabled = true;
-    try {
-      await onSave(draft, save);
-    } finally {
-      save.disabled = false;
+    controls.disabled = day.disabled = notes.disabled = save.disabled = true;
+    save.textContent = 'Saving…';
+    const outcome = await onSave(draft);
+    if (outcome === 'saved') return;
+    if (outcome === 'edit') {
+      submitted = null;
+      controls.disabled = day.disabled = notes.disabled = false;
     }
+    save.disabled = false;
+    save.textContent = outcome === 'edit' ? 'Save' : 'Retry';
+    save.setAttribute(
+      'aria-label',
+      outcome === 'edit' ? 'Save observation' : 'Retry same observation'
+    );
   });
   return form;
 }

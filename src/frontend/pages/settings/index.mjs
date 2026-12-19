@@ -139,13 +139,9 @@ export function settingsPage(snapshot, prefs, change, reconcile, gemini, selecte
     motion,
     preference('Horizon', 'sky', [
       ['natural', 'Natural Sky · Auto'],
-      ['cinematic', 'Cinematic Universe']
+      ['cinematic', 'Valley']
     ]),
-    el(
-      'p',
-      'Natural Sky uses an approximate Earth view facing the equator. Cinematic Universe, Orbit and Weave use imaginary skies and accelerated motion.',
-      'sub'
-    ),
+    el('p', 'Natural Sky follows local time. Valley uses a twilight landscape.', 'sub'),
     effects,
     location
   );

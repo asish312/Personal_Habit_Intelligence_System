@@ -248,8 +248,8 @@ export function mount(transport, launchView = async () => '') {
     const state = store.get();
     return state.phase === 'ready' ? state.snapshot : null;
   }
-  /** @param {()=>Promise<unknown>} write @param {boolean} [closeOnSuccess] */
-  async function mutate(write, closeOnSuccess = true) {
+  /** @param {()=>Promise<unknown>} write @param {boolean} [closeOnSuccess] @param {(error:unknown)=>void} [onFailure] */
+  async function mutate(write, closeOnSuccess = true, onFailure = undefined) {
     if (mutating || !snapshot()) return;
     mutating = true;
     sheet.busy(true);
@@ -266,6 +266,7 @@ export function mount(transport, launchView = async () => '') {
           : 'Review the individual approval receipts.'
         : 'Request acknowledged; refresh to see updated evidence.';
     } catch (error) {
+      onFailure?.(error);
       const text = friendlyError(error);
       sheet.message(text);
       feedback.textContent = text;
@@ -287,7 +288,27 @@ export function mount(transport, launchView = async () => '') {
     if (!a) return;
     sheet.open(
       a.name,
-      captureForm(a, s.day, s.today, (draft) => mutate(() => logActivity(client, draft)), initial)
+      captureForm(
+        a,
+        s.day,
+        s.today,
+        async (draft) => {
+          let rejected = false,
+            confirmed = false;
+          await mutate(
+            async () => {
+              await logActivity(client, draft);
+              confirmed = true;
+            },
+            true,
+            (error) => {
+              rejected = error instanceof Error && 'code' in error && error.code === 'INVALID';
+            }
+          );
+          return confirmed ? 'saved' : rejected ? 'edit' : 'retry';
+        },
+        initial
+      )
     );
   }
   /** @param {string} [initial] */
@@ -425,6 +446,30 @@ export function mount(transport, launchView = async () => '') {
         workspace(s, routes, navigate, capture, openAsk, () => task())
       );
   }
+  document.addEventListener('quickcapture', () => {
+    if (!fab.hidden && !sheet.dialog.open) quickAdd();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key.toLowerCase() !== 'c' ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.repeat ||
+      event.defaultPrevented ||
+      fab.hidden ||
+      sheet.dialog.open ||
+      document.documentElement.hasAttribute('data-universe-open')
+    )
+      return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest('input,textarea,select,[contenteditable],dialog')
+    )
+      return;
+    event.preventDefault();
+    quickAdd();
+  });
   function quickAdd() {
     const s = snapshot();
     if (!s?.writesEnabled || mutating) return;

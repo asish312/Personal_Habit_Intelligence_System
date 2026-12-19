@@ -1,3 +1,4 @@
+import { presets } from '../src/frontend/features/log-activity/index.mjs';
 import { horizonClock, worldEvidence } from '../src/frontend/widgets/living-horizon/index.mjs';
 import assert from 'node:assert/strict';
 import {
@@ -128,3 +129,22 @@ assert.ok(morning.sun.x < 0.5 && afternoon.sun.x > 0.5);
 assert.ok(morning.sun.up > 0 && sky('2026-03-20T00:00:00Z', 24).sun.up < 0);
 assert.ok(Math.abs(morning.local(1, 0).up - sky('2026-09-20T09:00:00Z', 24).local(1, 0).up) > 0.1);
 assert.equal(sky('2026-03-20T00:00:00Z', 24).illustrative, false);
+assert.deepEqual(presets({ unit: 'MINUTES', minimum: 12, maximum: 42 }), [15, 30]);
+assert.deepEqual(presets({ unit: 'LITRES', minimum: 0.25, maximum: 0.5 }), [0.25, 0.5]);
+assert.deepEqual(presets({ unit: 'CUSTOM', minimum: 0, maximum: 100 }), []);
+assert.deepEqual(
+  domainMoments({
+    day: '2026-12-13',
+    activities: [
+      { dimension: 'Future', days: '1', count: 0, value: null },
+      { dimension: 'Art', days: '1', count: 1, value: 10, target: 20 },
+      { dimension: 'Play', days: '7', count: 1, value: 'MISSED_CONFIRMED' },
+      { dimension: 'Rest', days: '7', count: 1, value: 12, target: 8 }
+    ]
+  }).map(({ label, energy }) => [label, energy]),
+  [
+    ['Art', 0.5],
+    ['Play', 0],
+    ['Rest', 1]
+  ]
+);

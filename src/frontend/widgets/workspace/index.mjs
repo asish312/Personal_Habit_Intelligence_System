@@ -25,6 +25,7 @@ export function workspace(snapshot, routes, navigate, capture, ask, task, adding
     search = el('input'),
     results = el('div', '', 'results'),
     draft = button('', () => ask(search.value.trim()), 'draft-link');
+  root.classList.toggle('quick-list', adding);
   const eligible = snapshot.writesEnabled && snapshot.day <= snapshot.today;
   draft.hidden = !snapshot.ai || !eligible;
   search.type = 'search';
@@ -34,11 +35,12 @@ export function workspace(snapshot, routes, navigate, capture, ask, task, adding
     ? snapshot.activities.slice().sort((a, b) => Number(b.quick) - Number(a.quick))
     : [];
   const example = activities.find((a) => a.type === 'NUMBER' && a.minimum <= 20 && a.maximum >= 20);
-  search.placeholder = example
-    ? 'Try “' + example.name + ' ' + formatValue(20, example.unit) + '”'
-    : adding
-      ? 'Find an activity…'
+  search.placeholder = adding
+    ? 'Find an activity'
+    : example
+      ? 'Try “' + example.name + ' ' + formatValue(20, example.unit) + '”'
       : 'Search by name…';
+  if (adding) search.setAttribute('aria-label', 'Find an activity');
   const entries = [
     ...activities.map((a) => ({
       label: a.name,
@@ -101,6 +103,7 @@ export function workspace(snapshot, routes, navigate, capture, ask, task, adding
     if (
       snapshot.tasksEnabled &&
       snapshot.writesEnabled &&
+      (!adding || term) &&
       (!term || 'new commitment'.includes(term.toLowerCase()))
     )
       add('New commitment', 'Choose a date', 'tasks', task);
@@ -109,6 +112,8 @@ export function workspace(snapshot, routes, navigate, capture, ask, task, adding
       .filter((item) => item.rank)
       .sort((a, b) => b.rank - a.rank);
     for (const item of items.slice(0, 24)) add(item.label, item.kind, item.icon, item.action);
+    if (adding && !term && snapshot.tasksEnabled && snapshot.writesEnabled)
+      add('New commitment', '', 'tasks', task);
     if (items.length > 24)
       results.append(el('small', 'Showing 24 matches. Type more to narrow the list.'));
     if (!results.childElementCount)
@@ -121,6 +126,7 @@ export function workspace(snapshot, routes, navigate, capture, ask, task, adding
           'sub'
         )
       );
+    if (adding) draft.hidden = !snapshot.ai || !eligible || !term;
     draft.replaceChildren(
       el('strong', term ? 'Draft this with AI' : 'Describe what happened'),
       el(
@@ -154,17 +160,16 @@ export function workspace(snapshot, routes, navigate, capture, ask, task, adding
             : Math.max(0, Math.min(buttons.length - 1, index + (e.key === 'ArrowDown' ? 1 : -1)))
       ]?.focus();
   });
-  root.append(
-    field(
-      adding ? 'What would you like to record?' : 'Search activities, commitments and pages',
-      search
-    ),
-    el(
-      'small',
-      formatDay(snapshot.day, { dateStyle: 'medium' }) +
-        ' · Local search. Nothing is saved until you confirm.'
-    )
-  );
+  if (adding) root.append(search);
+  else
+    root.append(
+      field('Search activities, commitments and pages', search),
+      el(
+        'small',
+        formatDay(snapshot.day, { dateStyle: 'medium' }) +
+          ' · Local search. Nothing is saved until you confirm.'
+      )
+    );
   root.append(results, draft);
   update();
   return root;

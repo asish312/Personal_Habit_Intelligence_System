@@ -262,7 +262,12 @@ try {
         await page.getByRole('button', { name: 'Quick Add' }).click();
         await page.locator('dialog input[type=search]').fill('Evening walk');
         await page.locator('dialog .result').first().click();
-        await page.locator('dialog select').selectOption(choice);
+        await page
+          .getByRole('button', {
+            name: choice === 'COMPLETED' ? 'Completed' : 'Missed',
+            exact: true
+          })
+          .click();
         await page.getByRole('button', { name: 'Save observation' }).click();
         await page.locator('.tree-guide').filter({ hasText: prompt }).waitFor();
         assert.equal(
@@ -295,6 +300,13 @@ try {
   await phone.goto(url + '?view=today');
   const firstLight = phone.locator('.knot').first();
   await firstLight.waitFor();
+  await phone.touchscreen.tap(12, 800);
+  await phone.locator('.quick-list .result').filter({ hasText: 'Reading' }).tap();
+  await phone.getByRole('button', { name: '15', exact: true }).tap();
+  assert.equal(await phone.locator('.amount-dial input').inputValue(), '15');
+  assert.equal(await phone.locator('.entry-options[open]').count(), 0);
+  assert.ok((await phone.locator('dialog.compact-sheet').boundingBox()).height < 400);
+  await phone.locator('dialog.compact-sheet').getByRole('button', { name: 'Close' }).tap();
   const target = await firstLight.boundingBox();
   assert.ok(target);
   await phone.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2);
@@ -353,15 +365,42 @@ try {
         this.failure = fn;
         return this;
       },
-      yutoriRpcJson() {
+      yutoriRpcJson(request) {
+        if (request.route === 'capture.log') {
+          (window.writes ??= []).push(request.input);
+          this.failure(new Error('lost response'));
+          return;
+        }
         this.success(window.location.search ? '{invalid' : payload);
       }
     };
-    window.google = { script: { run: runner } };
+    window.google = {
+      script: {
+        run: runner,
+        url: {
+          getLocation(cb) {
+            cb({ parameter: { view: 'today' } });
+          }
+        }
+      }
+    };
   }, JSON.stringify(mock));
   await page.goto(url + '/private');
   await page.locator('.coverage-orbit').waitFor({ state: 'attached' });
   assert.equal(await page.getByText('PRIVATE · WRITES ON').count(), 1);
+  await page.keyboard.press('c');
+  await page.locator('.quick-list .result').filter({ hasText: 'Reading' }).click();
+  await page.locator('.amount-dial input').fill('17');
+  await page.getByRole('button', { name: 'Save observation' }).click();
+  const retry = page.getByRole('button', { name: 'Retry same observation' });
+  await retry.waitFor();
+  assert.ok(await page.locator('.amount-dial input').isDisabled());
+  await retry.click();
+  await page.waitForFunction(() => window.writes.length === 2);
+  const writes = await page.evaluate(() => window.writes);
+  assert.equal(writes[0].value, 17);
+  assert.ok(writes[0].requestId);
+  assert.deepEqual(writes[0], writes[1]);
   await page.goto(url + '/private?invalid=1');
   await page.getByText(/Could not load data \(INVALID_RESPONSE\)/).waitFor();
   await page.getByRole('button', { name: 'Retry connection' }).waitFor();

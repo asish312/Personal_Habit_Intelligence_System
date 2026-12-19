@@ -51,11 +51,15 @@ export function createDialog() {
       if (!dialog.open)
         origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       title.textContent = name;
+      const compact = content.matches('.entry-form,.quick-list');
+      dialog.classList.toggle('compact-sheet', compact);
+      close.textContent = compact ? '×' : 'Close';
+      close.setAttribute('aria-label', 'Close');
       body.replaceChildren(content);
       status.textContent = '';
       if (!dialog.open) dialog.showModal();
       const first = content.querySelector('input[type=search]');
-      if (first instanceof HTMLInputElement) first.focus({ preventScroll: true });
+      if (!compact && first instanceof HTMLInputElement) first.focus({ preventScroll: true });
       else close.focus({ preventScroll: true });
     },
     close() {

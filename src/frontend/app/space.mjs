@@ -18,12 +18,20 @@ export function space() {
         document.querySelector('dialog[open]')
       )
         return;
+      if (
+        !root.hasAttribute('data-revealed') &&
+        event.clientY >= window.innerHeight * 0.88 &&
+        event.target.closest('.opening') &&
+        !event.target.closest('button,details') &&
+        document.querySelector('.fab:not([hidden]):not(.companion)')
+      ) {
+        document.dispatchEvent(new Event('quickcapture'));
+        return;
+      }
       if (!root.hasAttribute('data-revealed')) root.setAttribute('data-revealed', '');
       else if (
         event.target.closest('.opening') &&
-        !event.target.closest(
-          'button, a, details, input, select, .light-lens, .day-story, .day-measures'
-        ) &&
+        !event.target.closest('button, a, details, input, select, .light-lens, .day-story') &&
         !document.querySelector('.light-lens:not([hidden]),.view-picker[open]')
       )
         root.removeAttribute('data-revealed');

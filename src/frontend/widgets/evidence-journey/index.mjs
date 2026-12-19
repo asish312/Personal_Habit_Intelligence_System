@@ -1,7 +1,6 @@
-import { dailyFocus, measure } from './focus.mjs';
 import { giant } from './giant.mjs';
 import { el, button, glyph } from '../../shared/ui/index.mjs';
-import { formatDay, formatValue } from '../../shared/presentation/index.mjs';
+import { formatDay, formatValue, applicable } from '../../shared/presentation/index.mjs';
 
 /** @typedef {{label:string,detail:string,observed:boolean,weight:number,energy?:number,hue:number}} Moment */
 /** @typedef {import('../../../contracts/api.mjs').Snapshot} Snapshot */
@@ -15,15 +14,27 @@ export function domainHue(name) {
 }
 
 /** @param {Snapshot} snapshot */
+function dayActivities(snapshot) {
+  return snapshot.activities.filter(
+    (a) => !snapshot.day || a.count > 0 || applicable(a, snapshot.day)
+  );
+}
+
+/** @param {Snapshot} snapshot */
 export function domainMoments(snapshot) {
   /** @type {Map<string, {total:number,observed:number,energy:number}>} */
   const groups = new Map();
-  for (const activity of snapshot.activities) {
+  for (const activity of dayActivities(snapshot)) {
     const name = activity.dimension.trim() || 'Observations';
     const group = groups.get(name) || { total: 0, observed: 0, energy: 0 };
     group.total++;
-    group.energy +=
-      measure(activity).progress ?? (activity.count > 0 && activity.value !== null ? 1 : 0);
+    const { value, target } = activity;
+    if (activity.count > 0 && value !== null && value !== 'MISSED_CONFIRMED' && value !== '') {
+      group.energy +=
+        typeof value === 'number' && target !== null && target > 0
+          ? Math.max(0, Math.min(1, value / target))
+          : 1;
+    }
     if (activity.count > 0 && activity.value !== null) group.observed++;
     groups.set(name, group);
   }
@@ -447,7 +458,13 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   const root = el('section', '', 'journey home-sky');
   if (!moments.length) {
     root.append(
-      el('p', 'No life domains configured yet.', 'sub'),
+      el(
+        'p',
+        snapshot.activities.length
+          ? 'Nothing scheduled for this day.'
+          : 'No life domains configured yet.',
+        'sub'
+      ),
       button('Open Life Patterns', openPatterns)
     );
     return root;
@@ -485,7 +502,10 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   // Use unoccupied landmarks as shortcuts. A configured domain always takes precedence.
   current.stage.querySelectorAll('.landmark').forEach((node) => node.remove());
   const occupied = landmarks(moments.slice(0, 6));
-  const shortcuts = [journal, openPatterns, () => showWeek('')];
+  const hasWeek =
+    snapshot.day <= snapshot.today && snapshot.activities.some((a) => a.type === 'NUMBER');
+  const shortcuts = [journal, openPatterns];
+  if (hasWeek) shortcuts.push(() => showWeek(''));
   shortcuts.forEach((visit, i) => {
     if (occupied.includes(i + 3)) return;
     const spot = button('', visit, 'landmark');
@@ -516,7 +536,7 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
     },
     'explore'
   );
-  explore.append(el('span', 'All activities'), glyph('arrow'));
+  explore.append(glyph('pulse'), el('span', 'Activities'));
   explore.setAttribute('aria-label', 'Explore life domains');
   const records = button(
     'View recent records',
@@ -577,7 +597,7 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
       rail.scrollLeft =
         buttons[index].offsetLeft - (rail.clientWidth - buttons[index].offsetWidth) / 2;
     evidence.replaceChildren();
-    const subset = snapshot.activities.filter(
+    const subset = dayActivities(snapshot).filter(
       (a) => (a.dimension.trim() || 'Observations') === m.label
     );
     for (const a of subset) {
@@ -620,8 +640,6 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   switcher.setAttribute('aria-label', 'Choose a world');
   const choices = worlds.map((name) => {
     const b = button('', () => change(name));
-    if (name === 'Orbit' || name === 'Weave')
-      b.title = 'Cinematic Universe · artistic visualization';
     const disc = el('span', '', 'world-icon');
     disc.append(glyph(name.toLowerCase()));
     b.append(disc, el('span', name));
@@ -632,15 +650,16 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   function change(next) {
     perspective = next;
     picker.open = false;
-    const label =
-      next === 'Horizon'
-        ? document.documentElement.dataset.sky === 'cinematic'
-          ? 'Cinematic Universe'
-          : 'Natural Sky'
+    const [text, icon] =
+      next === 'Orbit' && hasWeek
+        ? ['This week', 'calendar']
         : next === 'Canopy'
-          ? next
-          : next + ' · Cinematic';
-    summary.replaceChildren(glyph(next.toLowerCase()), el('span', label), glyph('chevron'));
+          ? ['Journal', 'book']
+          : next === 'Weave'
+            ? ['Life patterns', 'chart']
+            : ['My day', 'down'];
+    down.replaceChildren(glyph(icon), el('span', text));
+    summary.replaceChildren(glyph(next.toLowerCase()), el('span', next), glyph('chevron'));
     summary.setAttribute('aria-label', 'Change perspective');
     document.documentElement.dataset.world = next;
     choices.forEach((b, i) => b.setAttribute('aria-pressed', String(worlds[i] === next)));
@@ -652,6 +671,9 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   const down = button(
     '',
     () => {
+      if (perspective === 'Orbit' && hasWeek) return showWeek('');
+      if (perspective === 'Canopy') return journal();
+      if (perspective === 'Weave') return openPatterns();
       const review = document.querySelector('.review');
       review?.scrollIntoView({
         behavior:
@@ -664,14 +686,9 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
     },
     'day-link'
   );
-  down.append(el('span', 'My day'), glyph('chevron'));
-  root.append(
-    current.stage,
-    lens,
-    picker,
-    down,
-    ...dailyFocus(snapshot, capture, showWeek, explore)
-  );
+  const actions = el('div', '', 'day-story');
+  actions.append(explore, down);
+  root.append(current.stage, lens, picker, actions);
   change(perspective);
   current.index = Math.max(
     0,
@@ -952,9 +969,7 @@ function orbitField(canvas, moments, selection) {
       ctx.globalCompositeOperation = 'lighter';
     }
     const valley =
-      perspective === 'Horizon' &&
-      document.documentElement.dataset.sky === 'cinematic' &&
-      !document.documentElement.hasAttribute('data-revealed');
+      perspective === 'Horizon' && document.documentElement.dataset.sky === 'cinematic';
     const slots = valley ? landmarks(moments.slice(0, 6)) : [];
     if (valley) {
       host.querySelectorAll('.landmark').forEach((node) => {
@@ -988,6 +1003,14 @@ function orbitField(canvas, moments, selection) {
       if (valley) {
         const slot = slots[k],
           point = anchor(slot, w, h);
+        knot.style.setProperty(
+          '--shift',
+          Math.max(
+            -w * 0.16,
+            Math.min(w * 0.16, Math.max(0, w * 0.16 - point.x) - Math.max(0, point.x - w * 0.84))
+          ) + 'px'
+        );
+        knot.dataset.side = point.y > h * 0.65 ? 'top' : 'bottom';
         knot.style.left = point.x + 'px';
         knot.style.top = point.y + 'px';
         if (ctx && paint) {

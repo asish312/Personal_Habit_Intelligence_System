@@ -18,11 +18,11 @@ Imagine traveling through your recorded days in a field of light. Configured lif
 
 ## What you can do today
 
-- Choose a commitment and record its actual outcome.
-- Capture observations, explore measured patterns and revisit evidence.
-- Reflect privately and AI here to help humans to find propose and help you to push maximum potential to have best verison of your self.
-- Explore the same day in Horizon, Canopy, Orbit or Weave. Select a light to log an activity, follow its history or revisit a reflection.
-- Try **Reading 20 min** in Capture. Review the local draft before saving. Scroll through the week and turn a useful pattern into an editable commitment.
+- [Open Today](https://asish312.github.io/YUTORI/?view=today) and select a light to see the activities behind it. Tap the scenery or press Tab to reveal controls.
+- Tap a clear spot near the bottom edge of the quiet scene or press **C** to open Capture. You can also use the **+** button once controls appear.
+- Pick an activity and choose a preset or enter the exact amount. The date and optional note are tucked under the date label. Review the value before saving.
+- If a save loses its connection, use **Retry** in the same dialog. It resends the original request ID and values.
+- Use Horizon for the day, Canopy for the journal, Orbit for the week when numeric activities are configured, and Weave for life patterns.
 
 The preview uses fictional, session-only records. The four views are available for evaluation. Real-device and private workbook checks remain open. Adaptive recovery, Living Strata and Light Echoes remain evolving directions. 
 ## The experience
