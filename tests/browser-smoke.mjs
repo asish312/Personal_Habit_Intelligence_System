@@ -81,6 +81,13 @@ try {
       await page.getByRole('button', { name, exact: true }).click();
     };
     if (width === 390 || width === 1440) {
+      assert.equal(await page.locator('html').getAttribute('data-world'), 'Canopy');
+      await chooseWorld('Horizon');
+      assert.ok(
+        await page
+          .locator('.knot')
+          .evaluateAll((nodes) => nodes.every((n) => Number.isFinite(parseFloat(n.style.left))))
+      );
       assert.equal(await page.locator('html').getAttribute('data-world'), 'Horizon');
       await chooseWorld('Canopy');
       assert.equal(await page.locator('html').getAttribute('data-world'), 'Canopy');
@@ -268,13 +275,14 @@ try {
             exact: true
           })
           .click();
-        await page.getByRole('button', { name: 'Save observation' }).click();
         await page.locator('.tree-guide').filter({ hasText: prompt }).waitFor();
         assert.equal(
           await page.getByText(/Evening walk was marked missed/).count(),
           choice === 'MISSED_CONFIRMED' ? 1 : 0
         );
       }
+      await page.locator('.feedback').getByRole('button', { name: 'Undo', exact: true }).click();
+      await page.getByText(/Evening walk was marked missed/).waitFor();
     }
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     assert.equal(await page.getByRole('button', { name: 'Motion: On' }).count(), 0);
@@ -301,6 +309,8 @@ try {
   const firstLight = phone.locator('.knot').first();
   await firstLight.waitFor();
   await phone.touchscreen.tap(12, 800);
+  await phone.getByRole('button', { name: 'Daylight contrast' }).tap();
+  await phone.locator('dialog.daylight').waitFor();
   await phone.locator('.quick-list .result').filter({ hasText: 'Reading' }).tap();
   await phone.getByRole('button', { name: '15', exact: true }).tap();
   assert.equal(await phone.locator('.amount-dial input').inputValue(), '15');
@@ -314,6 +324,16 @@ try {
   const source = phone.locator('.history-panel .record').first();
   await source.waitFor();
   assert.match(await source.innerText(), /Movement/);
+  await phone.goto(url + '?view=today&world=Orbit');
+  await phone.locator('.goal-planet').tap();
+  await phone.locator('.realm-map[open]').waitFor();
+  await phone.locator('.goal-center button').last().tap();
+  await phone.locator('.goal-block[data-selected=true] button').first().tap();
+  await phone.locator('dialog.compact-sheet[open]').waitFor();
+  await phone.goto(url + '?view=today&world=Canopy');
+  await phone.locator('.heartwood').tap();
+  await phone.getByLabel('Earlier memory date').fill('2025-10-07');
+  await phone.locator('.memory .eyebrow').waitFor();
   await phone.close();
   console.log('Touch navigation from the orbit to a source record passed');
   // Data controls must work even before the browser reports canvas visibility.

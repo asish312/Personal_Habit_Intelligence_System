@@ -1,3 +1,4 @@
+import { grade, branches, air, bud, firefly, valleyLight, lotus } from './grove.mjs';
 import { giant } from './giant.mjs';
 import { el, button, glyph } from '../../shared/ui/index.mjs';
 import { formatDay, formatValue, applicable } from '../../shared/presentation/index.mjs';
@@ -91,6 +92,8 @@ function renderField(canvas, moments, selection, historical) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const plate = document.querySelector('.sentinel-art');
+  const hill = document.querySelector('.valley-art');
   let frame = 0,
     visible = false,
     disposed = false,
@@ -500,7 +503,18 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   current.moments.splice(0, current.moments.length, ...moments);
   current.pick = pick;
   // Use unoccupied landmarks as shortcuts. A configured domain always takes precedence.
-  current.stage.querySelectorAll('.landmark').forEach((node) => node.remove());
+  current.stage
+    .querySelectorAll('.landmark,.heartwood,.goal-planet')
+    .forEach((node) => node.remove());
+  const heart = button('', journal, 'heartwood');
+  heart.setAttribute('aria-label', 'Open journal');
+  const core = button(
+    '',
+    () => root.dispatchEvent(new Event('goal-map', { bubbles: true })),
+    'goal-planet'
+  );
+  core.setAttribute('aria-label', 'Open goal map');
+  current.stage.append(heart, core);
   const occupied = landmarks(moments.slice(0, 6));
   const hasWeek =
     snapshot.day <= snapshot.today && snapshot.activities.some((a) => a.type === 'NUMBER');
@@ -561,15 +575,6 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   current.stage.onclick = (e) => {
     if (e.target !== current.stage && !(e.target instanceof HTMLCanvasElement)) return;
     if (!lens.hidden) collapse(true);
-    else if (
-      perspective === 'Orbit' &&
-      e.target instanceof HTMLCanvasElement &&
-      Math.hypot(
-        e.offsetX - current.stage.clientWidth * 0.5,
-        e.offsetY - current.stage.clientHeight * 0.5
-      ) < Math.min(current.stage.clientWidth * 0.21, current.stage.clientHeight * 0.2)
-    )
-      pick(current.index);
   };
   function refresh() {
     current.stage.querySelector('canvas')?.dispatchEvent(new Event('journey-change'));
@@ -731,77 +736,6 @@ function lightHue(i) {
   return [168, 38, 260, 203, 337, 85][i % 6];
 }
 
-/** Project a shell of inclined, rippling filaments. Each domain adds strands
- * in proportion to its recorded activities, with a quiet baseline when empty.
- * @param {CanvasRenderingContext2D} c @param {number} r @param {number} t
- * @param {Moment[]} moments */
-function weave(c, r, t, moments) {
-  const tau = Math.PI * 2;
-  const rows = moments.slice(0, 6);
-  c.save();
-  c.rotate(-0.39);
-  c.globalCompositeOperation = 'lighter';
-  const halo = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.64);
-  halo.addColorStop(0, '#1d182530');
-  halo.addColorStop(0.5, '#6079ba33');
-  halo.addColorStop(0.65, '#97779e1a');
-  halo.addColorStop(1, 'transparent');
-  c.fillStyle = halo;
-  c.fillRect(-2 * r, -2 * r, 4 * r, 4 * r);
-  const budget = innerWidth < 700 ? 36 : 55;
-  rows.forEach((m, i) => {
-    const hue = lightHue(i),
-      count = Math.round((9 + budget * m.weight) * Math.min(1, 3 / rows.length));
-    const offset = (i * tau) / rows.length + t * 0.064;
-    const base = Array.from({ length: 145 }, (_, k) => {
-      const u = (k * tau) / 144;
-      return [
-        Math.sin(u),
-        Math.cos(u),
-        Math.sin(3 * u + t * 0.19 + offset),
-        Math.cos(2 * u - t * 0.12 + offset)
-      ];
-    });
-    for (let j = 0; j < count; j++) {
-      const q = j / count;
-      const a = offset + (q - 0.5) * 1.7,
-        ca = Math.cos(a),
-        sa = Math.sin(a);
-      const depth = 0.26 + 0.65 * q;
-      const radius = r * (0.86 + 0.12 * Math.sin(q * 4.1 + offset) + 0.05 * noise(i * 114 + j));
-      const twist = (q - 0.5) * 0.49;
-      c.beginPath();
-      for (let k = 0; k < base.length; k++) {
-        const [s, b, w, d] = base[k];
-        const X = radius * (b + 0.12 * w * twist);
-        const Y = radius * (s * depth + twist * d + 0.15 * w);
-        c.lineTo(X * ca - Y * sa, Y * ca + X * sa);
-      }
-      c.lineWidth = j % 11 === 0 ? 1.1 : 0.65;
-      c.strokeStyle = tint(
-        hue + 16 * Math.sin(q * 6),
-        (0.075 + 0.095 * m.weight) * (j % 11 === 0 ? 1.6 : 1),
-        62 + q * 14
-      );
-      c.stroke();
-      if (m.observed && document.documentElement.dataset.particles !== 'off') {
-        c.fillStyle = tint(hue, 0.74, 80);
-        for (let k = 0; k < 9; k++) {
-          const u = (noise(j * 37 + k) + t * 0.017) * tau;
-          const X = radius * (Math.cos(u) + 0.12 * Math.sin(3 * u + t * 0.19 + offset) * twist);
-          const Y =
-            radius *
-            (Math.sin(u) * depth +
-              twist * Math.cos(2 * u - t * 0.12 + offset) +
-              0.15 * Math.sin(3 * u + t * 0.19 + offset));
-          const size = 0.5 + noise(j * 17 + k) * 1.45;
-          c.fillRect(X * ca - Y * sa, Y * ca + X * sa, size, size);
-        }
-      }
-    }
-  });
-  c.restore();
-}
 /** Place lights in the photograph's cover crop. Each domain gets a distinct landmark.
  * @param {Moment[]} moments */
 function landmarks(moments) {
@@ -828,16 +762,28 @@ function landmarks(moments) {
 function anchor(slot, w, h) {
   const width = Math.max(w, (h * 1672) / 941),
     height = (width * 941) / 1672;
-  const [u, v] = [
-    [0.64, 0.46],
-    [0.32, 0.13],
-    [0.64, 0.795],
-    [0.5, 0.545],
-    [0.808, 0.09],
-    [0.855, 0.58]
-  ][slot];
+  // Use the nearer bend and the last visible blossoms in a portrait crop.
+  const [u, v] = (
+    width > w * 1.65
+      ? [
+          [0.625, 0.47],
+          [0.418, 0.435],
+          [0.636, 0.66],
+          [0.432, 0.645],
+          [0.606, 0.267],
+          [0.589, 0.563]
+        ]
+      : [
+          [0.625, 0.47],
+          [0.292, 0.21],
+          [0.721, 0.721],
+          [0.432, 0.645],
+          [0.626, 0.267],
+          [0.897, 0.848]
+        ]
+  )[slot];
   return {
-    x: Math.min(w - 34, Math.max(34, w * 0.55 + (u - 0.55) * width)),
+    x: Math.min(w - 34, Math.max(34, w * 0.54 + (u - 0.54) * width)),
     y: Math.min(h - 34, Math.max(34, h * 0.5 + (v - 0.5) * height))
   };
 }
@@ -856,7 +802,7 @@ function illuminate(c, slot, m, t, radius) {
   c.fillRect(-radius, -radius, 2 * radius, 2 * radius);
   c.fillStyle = colour;
   c.strokeStyle = colour;
-  if (water)
+  if (water && document.documentElement.dataset.water !== 'false')
     for (let n = 0; n < 3; n++) {
       const phase = (n / 3 + t * 0.22) % 1;
       c.globalAlpha = (1 - phase) * (0.42 + 0.5 * energy);
@@ -865,15 +811,19 @@ function illuminate(c, slot, m, t, radius) {
       c.stroke();
     }
   const density = document.documentElement.dataset.particles;
-  const count = density === 'off' ? 0 : (density === 'soft' ? 0.45 : 1) * (24 + energy * 155);
+  const quiet =
+    (slot === 1 && document.documentElement.dataset.organic === 'false') ||
+    (water && document.documentElement.dataset.water === 'false');
+  const count =
+    quiet || density === 'off' ? 0 : (density === 'soft' ? 0.45 : 1) * (24 + energy * 155);
   for (let n = 0; n < count; n++) {
     const seed = noise(n + 25),
       a = n * 2.4 + t * (0.22 + seed * 0.28);
     const phase = (noise(n + 41) + t * 0.096) % 1;
-    const r = radius * (0.22 + phase * 0.98);
+    const r = radius * phase * noise(n + 782);
     const petal = slot === 1;
     const x = petal ? (seed - 0.5) * radius * 2 + 8 * Math.sin(a) : Math.cos(a) * r;
-    const y = petal ? (phase - 0.24) * radius * 2 : Math.sin(a) * r;
+    const y = petal ? (phase - 0.24) * radius * 2 : Math.sin(a) * r * noise(n + 83);
     c.globalAlpha = Math.sin(Math.PI * phase) * (0.62 + 0.34 * Math.cos(a * 3));
     c.beginPath();
     c.ellipse(x, y, petal ? 2.8 : water ? 3 : 1.25, 0.5 + seed, water ? 0 : a, 0, Math.PI * 2);
@@ -896,6 +846,8 @@ function orbitField(canvas, moments, selection) {
     host.append(knot);
     return knot;
   });
+  const plate = document.querySelector('.sentinel-art');
+  const hill = document.querySelector('.valley-art');
   let frame = 0,
     visible = false,
     last = 0,
@@ -928,12 +880,22 @@ function orbitField(canvas, moments, selection) {
       count = Math.min(moments.length, 6);
     const v = projection(w, h, orbitTime, tilt);
     const selected = host.dataset.locked === 'true';
-    const target = selected ? 0.085 : 0;
+    const target = selected ? (perspective === 'Canopy' ? 0.132 : 0.085) : 0;
     zoom = still ? 0 : zoom + (target - zoom) * 0.16;
     const scale =
       1 + zoom + (still ? 0 : Math.min(0.85, Math.max(0, scrollY / innerHeight) * 0.78));
     const planet = perspective === 'Orbit';
-    const atmospheric = !planet && perspective !== 'Weave';
+    const prefs = document.documentElement.dataset;
+    const tree = perspective === 'Canopy';
+    const density =
+      prefs.particles === 'off'
+        ? 0
+        : (prefs.particles === 'soft' ? 0.35 : 1) * (prefs.quality === 'economy' ? 0.5 : 1);
+    const rows = Array.from(
+      { length: count },
+      (_, k) => moments[moments.length > 6 ? (index + k) % moments.length : k]
+    );
+    const power = rows.reduce((n, m) => n + (m.energy ?? 0), 0) / count;
     if (ctx && paint) {
       const dpr = Math.min(devicePixelRatio, 1.6, Math.sqrt(2100000 / (w * h)));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -950,12 +912,13 @@ function orbitField(canvas, moments, selection) {
         ctx.restore();
       }
       if (perspective === 'Weave') {
+        if (density) air(ctx, w, h, t, tilt, density, true);
         ctx.save();
         ctx.translate(v.x, v.y);
-        weave(ctx, Math.min(w * 0.249, h * 0.36) * scale, t, moments);
+        lotus(ctx, Math.min(w * 0.315, h * 0.403) * scale, t, rows, density);
         ctx.restore();
       }
-      if (!atmospheric) {
+      if (planet) {
         // A filament in the same plane as the moving buttons.
         ctx.beginPath();
         for (let j = 0; j <= 180; j++) {
@@ -970,6 +933,68 @@ function orbitField(canvas, moments, selection) {
     }
     const valley =
       perspective === 'Horizon' && document.documentElement.dataset.sky === 'cinematic';
+    const date = new Date();
+    const sun = grade(date.getHours() + date.getMinutes() / 60);
+    const sw = Math.max(w, Math.min((h * 1817) / 866, w * 2.31));
+    const sh = (sw * 866) / 1817;
+    const top = (h - sh) * 0.47;
+    const push = still ? 0 : zoom * 1.48 + 0.006 * (1 + Math.sin(t * 0.27));
+    // Dolly toward the selected branch while keeping the far sky quiet.
+    const point = tree ? bud(moments.length > 6 ? 0 : index, sw, sh) : { x: sw / 2, y: sh / 2 };
+    const tx = (w - sw * (1 + push)) / 2 + tilt * 12 + (sw * 0.5 - point.x) * zoom * 1.32;
+    const ty = top - sh * push * 0.39 + (sh * 0.39 - point.y) * zoom;
+    const pw = sw * (1 + push),
+      ph = sh * (1 + push);
+    if (tree && plate instanceof HTMLElement) {
+      const heart = host.querySelector('.heartwood');
+      if (heart instanceof HTMLElement) {
+        heart.style.left = tx + pw * 0.5 + 'px';
+        heart.style.top = ty + ph * 0.55 + 'px';
+      }
+      plate.style.width = sw + 'px';
+      plate.style.height = sh + 'px';
+      plate.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + (1 + push) + ')';
+      plate.style.filter = 'hue-rotate(' + sun.hue + 'deg) brightness(' + sun.level + ')';
+    }
+    if (valley && hill instanceof HTMLElement)
+      hill.style.filter = 'brightness(' + (0.52 + 0.36 * sun.warm) + ')';
+    if (ctx && paint && (tree || valley)) {
+      if (density) air(ctx, w, h, t, tilt, density, tree);
+      if (valley)
+        valleyLight(
+          ctx,
+          w,
+          h,
+          t,
+          density,
+          power,
+          prefs.water !== 'false',
+          prefs.organic !== 'false'
+        );
+      if (tree) {
+        ctx.save();
+        ctx.translate(tx, ty);
+
+        branches(
+          ctx,
+          pw,
+          ph,
+          t,
+          density,
+          power,
+          sun.warm,
+          selected ? (moments.length > 6 ? 0 : index) : -1,
+          rows,
+          still
+            ? 0
+            : Math.max(
+                0,
+                1 - (time - Number(document.documentElement.dataset.bloom || -5000)) / 1800
+              )
+        );
+        ctx.restore();
+      }
+    }
     const slots = valley ? landmarks(moments.slice(0, 6)) : [];
     if (valley) {
       host.querySelectorAll('.landmark').forEach((node) => {
@@ -1000,6 +1025,30 @@ function orbitField(canvas, moments, selection) {
       if (knot.getAttribute('aria-pressed') !== String(active))
         knot.setAttribute('aria-pressed', String(active));
       if (knot.hidden) return;
+      if (tree) {
+        const p = bud(k, pw, ph);
+        const x = Math.max(36, Math.min(w - 36, tx + p.x)),
+          y = Math.max(104, Math.min(h - 106, ty + p.y));
+        knot.style.left = x + 'px';
+        knot.style.top = y + 'px';
+        knot.dataset.side = y < h * 0.52 ? 'bottom' : 'top';
+        knot.style.setProperty(
+          '--shift',
+          Math.max(0, w * 0.16 - x) - Math.max(0, x - w * 0.84) + 'px'
+        );
+        if (ctx && paint)
+          firefly(
+            ctx,
+            x,
+            y,
+            moments[i],
+            t,
+            active || knot.matches(':hover,:focus-visible'),
+            i,
+            density
+          );
+        return;
+      }
       if (valley) {
         const slot = slots[k],
           point = anchor(slot, w, h);
@@ -1036,7 +1085,7 @@ function orbitField(canvas, moments, selection) {
       knot.style.top = p.y + 'px';
       const side = p.y > v.y ? 'bottom' : 'top';
       if (knot.dataset.side !== side) knot.dataset.side = side;
-      if (!ctx || !paint || !moments[i].observed) return;
+      if (!planet || !ctx || !paint || !moments[i].observed) return;
       const m = moments[i];
       const hue = lightHue(i);
       ctx.strokeStyle = tint(hue, 0.88, 75);
@@ -1074,7 +1123,10 @@ function orbitField(canvas, moments, selection) {
     if (!visible || document.hidden || document.documentElement.hasAttribute('data-universe-open'))
       return;
     const still = media.matches || document.documentElement.dataset.motion === 'false';
-    if (still || time - last >= 33) {
+    if (
+      still ||
+      time - last >= (document.documentElement.dataset.quality === 'economy' ? 50 : 33)
+    ) {
       last = time;
       layout(time, true);
     }

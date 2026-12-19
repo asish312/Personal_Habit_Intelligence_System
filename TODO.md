@@ -8,15 +8,17 @@ Continue on `main`. Keep the public demo session-only and the private app connec
 
 - [x] Shipped in `3e96dea`. Removed the repeated Today measurements, demo reading goal and visible Cinematic labels. Added view-specific shortcuts and compact capture with presets, exact values and same-request retry. Tap near the bottom of the quiet scene or press C.
 - [ ] Verify capture on physical phones and a private staging workbook. Check discoverability, outdoor contrast, keyboard access, reduced motion, and a dropped response followed by retry. Confirm one saved row.
-- [ ] Document ownership across apps. Keep personal goals in YUTORI, child and parent moments in GrowingTogether, and transactions in FINORA. Decide where shared household routines belong before moving records.
-- [ ] Prototype a daylight list, habit undo and sleep entry. Compare current Apps Script hosting with a static client using authenticated access. Test offline replay, conflicts and privacy before changing hosting.
-- [ ] Compare a layered Horizon with a goal-based Orbit on mobile. Measure first interaction, bytes, frame time and heat. Build one first. Tie motion to real events and keep the resting scene wordless.
-- [ ] Make Weave show paired counts and uncertainty, hide weak associations, and give Canopy a dedicated memory timeline.
-- [ ] Recheck child access restrictions and parent-only guidance in GrowingTogether. Keep financial evidence one tap away in FINORA. Defer recap films until enough history exists.
+- [x] Recorded [data ownership, consent and shared household boundaries](docs/WORLDS.md). Keep legacy data in place pending reconciliation.
+- [x] Added daylight contrast for Capture, one-tap check and undo, and optional sleep duration from local clocks. Added Canopy lighting, Horizon river and blossom motion, Orbit goal map and Weave’s living lotus. See the [interaction guide](docs/UI_EXPERIENCE.md).
+- [x] Added date-specific memory recall and paired evidence with sample and effect-size rules. Verified the map, dated journal and comparisons at 390 and 1340 CSS pixels using fictional data.
+- [x] Ran the family app validation and story shell tests, FINORA companion checks and the demo and transaction suites. No changes to either workbook.
+- [ ] Verify real parent and child accounts on a private staging copy. A child must receive only shared moments. Check owner-only bridge consent and raw transaction evidence using separate test accounts.
+- [ ] Compare the embedded Apps Script build with a static, authenticated client. Measure first interaction, transferred bytes, frame times, heat and idle work on actual phones. The current single-file preview exceeds 2 MB uncompressed. Test a separate asset cache and a user-scoped, idempotent offline queue with conflict handling before changing hosting.
+- [ ] Evaluate a family sanctuary and transaction flow renderer separately against the existing journal and evidence views. Keep recap films optional and deferred until useful history exists.
 
 ## Natural Living Continuum
 
-- [x] Natural Sky is the default. Use a local observer clock, transparent terrain, changing sunlight, twilight, Moon, seasonal star groups, moving clouds and approximate planetary positions.
+- [x] Natural Sky remains available in settings. Use a local observer clock, transparent terrain, changing sunlight, twilight, Moon, seasonal star groups, moving clouds and approximate planetary positions.
 - [x] Keep the ringed world and compressed orbits in Cinematic Universe and Orbit. Replace the permanent domain icons with subtle lights. Keep the stationary list for every configured domain.
 - [x] Link water highlights to the sky. Add touch ripples, wind-driven petals, mist and waterfall currents. Remove the animal reward rules. Branches reflect text entries on the selected date.
 - [x] Separate appearance, sky, motion, water, organic effects, particle density and quality preferences.

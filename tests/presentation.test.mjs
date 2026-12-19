@@ -148,3 +148,41 @@ assert.deepEqual(
     ['Rest', 1]
   ]
 );
+
+import { grade } from '../src/frontend/widgets/evidence-journey/grove.mjs';
+import { pairedDays } from '../src/frontend/pages/rhythm/index.mjs';
+assert.ok(grade(0).level < grade(12).level);
+assert.notEqual(grade(6).hue, grade(12).hue);
+const observations = Array.from({ length: 22 }, (_, value) => ({ date: String(value), value }));
+assert.equal(pairedDays(observations, observations.slice(2)).status, 'short');
+assert.equal(
+  pairedDays(
+    observations,
+    observations.map((p) => ({ ...p, value: 0 }))
+  ).status,
+  'sparse'
+);
+assert.equal(
+  pairedDays(
+    observations,
+    observations.map((p) => ({ ...p, value: p.value % 2 }))
+  ).status,
+  'weak'
+);
+assert.deepEqual(pairedDays(observations, [...observations].reverse()), {
+  n: 22,
+  status: 'counts',
+  x: 10.5,
+  y: 10.5,
+  a: 11,
+  b: 0,
+  high: 11,
+  low: 11
+});
+assert.equal(
+  pairedDays(observations, [...observations.slice(1), { date: '0', value: null }]).n,
+  21
+);
+import { sleepMinutes } from '../src/frontend/features/log-activity/index.mjs';
+assert.equal(sleepMinutes('22:30', '06:15'), 465);
+assert.equal(sleepMinutes('13:12', '13:32'), 20);

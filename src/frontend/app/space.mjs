@@ -65,7 +65,7 @@ export function space() {
   layers.setAttribute('aria-hidden', 'true');
   const lake = el('div', '', 'horizon-art'),
     grove = el('div', '', 'canopy-art');
-  layers.append(lake, grove, el('div', '', 'valley-art'));
+  layers.append(lake, grove, el('div', '', 'valley-art'), el('div', '', 'sentinel-art'));
   const horizon = habitat(lake),
     canopy = habitat(grove);
   /** @type {ReturnType<typeof groveState>|undefined} */
@@ -80,10 +80,12 @@ export function space() {
     sessionStorage.setItem('yutori-arrived', '1');
   } catch {}
   document.documentElement.dataset.entering = String(entering);
-  let world = 'Horizon';
+  let world = 'Canopy';
   try {
     world = validWorld(localStorage.getItem('yutori-world') || world);
   } catch {}
+  const requested = new URLSearchParams(location.search).get('world');
+  if (requested && validWorld(requested) === requested) world = requested;
   document.documentElement.dataset.world = world;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   function camera() {
@@ -121,6 +123,13 @@ export function space() {
   /** @param {typeof clock} value */
   update.setSky = (value) => {
     clock = value;
+    if (
+      document.documentElement.dataset.motion === 'false' ||
+      matchMedia('(prefers-reduced-motion:reduce)').matches
+    )
+      document
+        .querySelector('.home-sky .journey-canvas')
+        ?.dispatchEvent(new Event('journey-change'));
     if (ctx) refresh();
   };
   if (!ctx) return update;
@@ -199,8 +208,11 @@ export function space() {
     const natural = prefs.sky !== 'cinematic';
     const horizonView = route === 'today' && scene === 'Horizon';
     const illustrated = !natural || (route === 'today' && (scene === 'Orbit' || scene === 'Weave'));
-    if (route === 'journal' || (route === 'today' && scene === 'Canopy' && scroll < 1))
-      canopy.paint(timeSec, data, clock);
+    if (route === 'today' && (scene === 'Canopy' || scene === 'Weave') && scroll < 1) {
+      ctx.clearRect(0, 0, w, h);
+      return;
+    }
+    if (route === 'journal') canopy.paint(timeSec, data, clock);
     if (horizonView && natural && scroll < 1) horizon.paint(timeSec, data, clock);
     if (illustrated && !horizonView) heavens(ctx, w, h, timeSec, route || 'today', clock);
     else if (!horizonView && route !== 'settings' && route !== 'journal' && route !== 'today') {
@@ -293,43 +305,8 @@ export function space() {
     }
     const density = particles * (illustrated ? 1 : horizonView ? 0.13 : 0.29);
     if (horizonView && !natural && scroll < 1) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const scale = Math.max(w / 16, h / 9);
-      const sunX = w * 0.55 + scale * 16 * 0.09;
-      for (let j = 0; j < particles * (w < 700 ? 220 : 490); j++) {
-        const phase = j * 2.4,
-          z = random(j + 83);
-        const wave = Math.sin(phase + timeSec * (0.4 + z));
-        const water = j % 3 === 0;
-        const u = (random(j + 137) + timeSec * 0.009 * z) % 1;
-        const fx = water
-          ? sunX + (u - 0.5) * w * (0.08 + z * 0.54)
-          : u * w + x * z * 66 + wave * 16;
-        const fy = water
-          ? h * (0.68 + z * 0.32) + wave * 2
-          : h * ((j * 0.371 + 1 - ((timeSec * 0.012 * z) % 1)) % 1) + y * z * 55 + wave * 9;
-        ctx.globalAlpha = (0.1 + 0.68 * Math.pow((wave + 1) / 2, 3)) * (1 - scroll);
-        ctx.fillStyle = j % 5 === 0 ? '#ff9ec8' : '#ffce79';
-        ctx.beginPath();
-        ctx.ellipse(
-          fx,
-          fy,
-          water ? z * 8 + 0.5 : z * 1.45 + 0.35,
-          water ? 0.55 : z + 0.35,
-          0,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-        if (!water && z > 0.7) {
-          ctx.globalAlpha *= 0.12;
-          ctx.beginPath();
-          ctx.arc(fx, fy, 4 * z, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
+      ctx.clearRect(0, 0, w, h);
+      return;
     }
     ctx.fillStyle = '#eeeaff';
     for (let i = 0; i < density * (w < 700 ? 460 : stars.length); i++) {

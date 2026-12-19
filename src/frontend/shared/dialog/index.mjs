@@ -26,7 +26,16 @@ export function createDialog() {
   const close = button('Close', () => {
     if (!busy) dialog.close();
   });
-  header.append(title, close);
+  const daylight = button('☀', () => {
+    const bright = dialog.classList.toggle('daylight');
+    daylight.setAttribute('aria-pressed', String(bright));
+    daylight.textContent = bright ? '☾' : '☀';
+  });
+  daylight.className = 'daylight-toggle';
+  daylight.title = 'Daylight contrast';
+  daylight.setAttribute('aria-label', daylight.title);
+  daylight.setAttribute('aria-pressed', 'false');
+  header.append(title, daylight, close);
   dialog.append(header, body, status);
   document.body.append(dialog);
   dialog.addEventListener('cancel', (event) => {

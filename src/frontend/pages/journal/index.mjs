@@ -59,66 +59,81 @@ export function journalPage(snapshot, capture, client, ask) {
     excerpt.setAttribute('aria-live', 'polite');
     let revision = 0;
     memory.append(el('h2', 'Look back'), el('p', 'What has changed since then?', 'sub'), dates);
+    const when = el('input');
+    when.type = 'date';
+    when.max = shiftDay(snapshot.day, -1);
+    when.setAttribute('aria-label', 'Earlier memory date');
+    /** @param {string} day @param {HTMLButtonElement} [read] */
+    async function recall(day, read) {
+      dates
+        .querySelectorAll('button')
+        .forEach((b) => b.setAttribute('aria-pressed', String(read === b)));
+      when.value = day;
+      const id = ++revision;
+      excerpt.replaceChildren(el('p', 'Opening memory…'));
+      try {
+        const past = await client.call('today.get', { day });
+        if (!memory.isConnected || revision !== id) return;
+        if (past.day !== day) throw Error('Date mismatch');
+        excerpt.replaceChildren(el('p', formatDay(day, { dateStyle: 'long' }), 'eyebrow'));
+        const text = past.activities.filter(
+          (a) => a.type === 'TEXT' && a.value !== null && a.value !== ''
+        );
+        for (const a of text) {
+          excerpt.append(el('h3', a.name));
+          const entries = past.events.filter((e) => e.activity === a.id).map((e) => e.value);
+          for (const value of entries.length ? entries : [a.value])
+            excerpt.append(el('blockquote', String(value), 'reflection'));
+        }
+        if (!text.length) excerpt.append(el('p', 'No reflection recorded for this date.', 'sub'));
+        // Use the two dated snapshots directly. No imputation or extra requests.
+        const pairs = el('dl', '', 'memory-pairs');
+        for (const then of past.activities) {
+          if (then.type !== 'NUMBER' || then.value === null) continue;
+          const now = snapshot.activities.find(
+            (a) => a.id === then.id && a.type === 'NUMBER' && a.unit === then.unit
+          );
+          if (!now || now.value === null) continue;
+          const pair = el('div');
+          pair.append(
+            el('dt', now.name),
+            el('dd', formatValue(then.value, then.unit) + ' → ' + formatValue(now.value, now.unit))
+          );
+          pairs.append(pair);
+        }
+        if (pairs.childElementCount)
+          excerpt.append(
+            el(
+              'small',
+              'Recorded on ' +
+                formatDay(day, { dateStyle: 'medium' }) +
+                ' → ' +
+                formatDay(snapshot.day, { dateStyle: 'medium' })
+            ),
+            pairs
+          );
+      } catch {
+        if (revision === id)
+          excerpt.replaceChildren(el('p', 'Could not open this memory. Try again.'));
+      }
+    }
+    when.onchange = () => {
+      if (when.value && when.validity.valid) void recall(when.value);
+      else {
+        revision++;
+        excerpt.replaceChildren();
+      }
+    };
     for (const [label, offset] of /** @type {const} */ ([
       ['One day earlier', -1],
       ['One week earlier', -7],
       ['365 days earlier', -365]
     ])) {
-      const read = button(label, async () => {
-        dates
-          .querySelectorAll('button')
-          .forEach((b) => b.setAttribute('aria-pressed', String(read === b)));
-        const day = shiftDay(snapshot.day, offset);
-        const id = ++revision;
-        excerpt.replaceChildren(el('p', 'Opening memory…'));
-        try {
-          const past = await client.call('today.get', { day });
-          if (!memory.isConnected || revision !== id) return;
-          if (past.day !== day) throw Error('Date mismatch');
-          excerpt.replaceChildren(el('p', formatDay(day, { dateStyle: 'long' }), 'eyebrow'));
-          const text = past.activities.filter(
-            (a) => a.type === 'TEXT' && a.value !== null && a.value !== ''
-          );
-          for (const a of text)
-            excerpt.append(el('h3', a.name), el('blockquote', String(a.value), 'reflection'));
-          if (!text.length) excerpt.append(el('p', 'No reflection recorded for this date.', 'sub'));
-          // Use the two dated snapshots directly. No imputation or extra requests.
-          const pairs = el('dl', '', 'memory-pairs');
-          for (const then of past.activities) {
-            if (then.type !== 'NUMBER' || then.value === null) continue;
-            const now = snapshot.activities.find(
-              (a) => a.id === then.id && a.type === 'NUMBER' && a.unit === then.unit
-            );
-            if (!now || now.value === null) continue;
-            const pair = el('div');
-            pair.append(
-              el('dt', now.name),
-              el(
-                'dd',
-                formatValue(then.value, then.unit) + ' → ' + formatValue(now.value, now.unit)
-              )
-            );
-            pairs.append(pair);
-          }
-          if (pairs.childElementCount)
-            excerpt.append(
-              el(
-                'small',
-                'Recorded on ' +
-                  formatDay(day, { dateStyle: 'medium' }) +
-                  ' → ' +
-                  formatDay(snapshot.day, { dateStyle: 'medium' })
-              ),
-              pairs
-            );
-        } catch {
-          if (revision === id)
-            excerpt.replaceChildren(el('p', 'Could not open this memory. Try again.'));
-        }
-      });
+      const read = button(label, () => recall(shiftDay(snapshot.day, offset), read));
       read.setAttribute('aria-pressed', 'false');
       dates.append(read);
     }
+    dates.append(when);
     memory.append(excerpt);
     page.append(memory);
   }

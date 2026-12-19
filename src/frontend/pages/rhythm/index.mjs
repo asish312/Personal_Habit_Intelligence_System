@@ -1,6 +1,35 @@
 import { historicalJourney } from '../../widgets/evidence-journey/index.mjs';
 import { el, field, button } from '../../shared/ui/index.mjs';
 /** @typedef {import('../../../contracts/api.mjs').Output<'observatory.get'>} Series */
+/** Descriptive comparison only. Keep each cutoff on the paired sample.
+ * @param {{date:string,value:number|null}[]} first @param {{date:string,value:number|null}[]} second */
+export function pairedDays(first, second) {
+  const other = new Map(second.map((p) => [p.date, p.value]));
+  const pairs = new Map();
+  for (const p of first) {
+    const y = other.get(p.date);
+    if (typeof y === 'number' && Number.isFinite(y) && p.value !== null && Number.isFinite(p.value))
+      pairs.set(p.date, [p.value, y]);
+  }
+  const days = [...pairs.values()],
+    n = days.length;
+  if (n < 21) return { n, status: 'short' };
+  /** @param {number} i */
+  function median(i) {
+    const a = days.map((p) => p[i]).sort((a, b) => a - b);
+    return (a[Math.floor(n / 2)] + a[Math.floor((n - 1) / 2)]) / 2;
+  }
+  const x = median(0),
+    y = median(1);
+  const high = days.filter((p) => p[0] > x),
+    low = days.filter((p) => p[0] <= x);
+  const a = high.filter((p) => p[1] > y).length,
+    b = low.filter((p) => p[1] > y).length;
+  if (Math.min(high.length, low.length, a + b, n - a - b) < 5) return { n, status: 'sparse' };
+  if (Math.abs(a / high.length - b / low.length) < 0.2) return { n, status: 'weak' };
+  return { n, status: 'counts', x, y, a, b, high: high.length, low: low.length };
+}
+
 /** @param {Series} data @param {(day:string)=>void} openDay @param {()=>void} plan @param {boolean} canPlan */
 function chart(data, openDay, plan, canPlan) {
   const wrap = el('div', '', 'chart'),
@@ -257,6 +286,73 @@ export function rhythmPage(snapshot, client, enabled, openDay, plan, selected, r
             snapshot.writesEnabled && snapshot.tasksEnabled
           )
         );
+        if (activities.length > 1) {
+          const panel = el('section', '', 'panel'),
+            compare = el('select'),
+            answer = el('p', '', 'sub');
+          answer.setAttribute('aria-live', 'polite');
+          const empty = el('option', 'Choose a second activity');
+          empty.value = '';
+          compare.append(empty);
+          for (const a of activities)
+            if (a.id !== metric.value) {
+              const option = el('option', a.name);
+              option.value = a.id;
+              compare.append(option);
+            }
+          panel.append(el('h2', 'On the same days'), field('Compare with', compare), answer);
+          result.insertBefore(panel, result.querySelector('.chart'));
+          let attempt = 0;
+          compare.onchange = async () => {
+            const id = ++attempt;
+            answer.textContent = '';
+            if (!compare.value) return;
+            answer.textContent = 'Matching days…';
+            try {
+              const other = await client.call('observatory.get', {
+                activityId: compare.value,
+                end: snapshot.day > snapshot.today ? snapshot.today : snapshot.day,
+                days: Number(range.value)
+              });
+              if (id !== attempt || current !== generation) return;
+              const p = pairedDays(data.points, other.points);
+              const prefix = p.n + ' days with both values. ';
+              const one = metric.selectedOptions[0].text,
+                two = compare.selectedOptions[0].text;
+              answer.textContent =
+                prefix +
+                (p.status === 'short'
+                  ? 'A comparison needs 21 shared dates.'
+                  : p.status === 'sparse'
+                    ? 'Too few values on each side of the medians to compare.'
+                    : p.status === 'weak'
+                      ? 'The difference is below 20 percentage points.'
+                      : two +
+                        ' exceeded its median (' +
+                        p.y +
+                        ' ' +
+                        other.unit +
+                        ') on ' +
+                        p.a +
+                        ' of ' +
+                        p.high +
+                        ' days when ' +
+                        one +
+                        ' was above its median (' +
+                        p.x +
+                        ' ' +
+                        data.unit +
+                        '), and on ' +
+                        p.b +
+                        ' of ' +
+                        p.low +
+                        ' days at or below it. This is an association. Chance and missing days can affect it. It cannot establish cause.');
+            } catch {
+              if (id === attempt && current === generation)
+                answer.textContent = 'Could not compare these days. Choose again to retry.';
+            }
+          };
+        }
       }
     } catch (_) {
       if (current === generation)

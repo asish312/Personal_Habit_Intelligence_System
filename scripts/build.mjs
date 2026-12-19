@@ -48,7 +48,7 @@ const shell = readFileSync('src/frontend/app/shell.html', 'utf8').replace(
     ['styles', 'world']
       .map((name) => readFileSync('src/frontend/app/' + name + '.css', 'utf8'))
       .join('\n') +
-    ['horizon', 'canopy', 'portrait', 'valley']
+    ['horizon', 'canopy', 'portrait', 'valley', 'sentinel']
       .map(
         (name) =>
           '.' +

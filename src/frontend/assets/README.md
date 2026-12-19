@@ -4,6 +4,10 @@
 
 The daytime landscapes in `day.webp` and `day-tall.webp` are original AI-generated variations of the lake. The renderer separates the terrain and relights it locally. The historical guardian atlas stays in source only. No animal is included in the builds.
 
+## Today landscapes
+
+`sentinel.webp` and `valley.webp` are original AI-generated environments for Canopy and Horizon. Their coordinate systems are 1817 × 866 and 1672 × 941 respectively. The branch and river paths in `widgets/evidence-journey/grove.mjs` use these compositions. Update the paths and touch anchors together when reframing. The earlier waterfall tree remains in Journal. Weave projects its petals procedurally.
+
 ## Earth texture
 
 `earth.webp` is a reduced WebP copy of [Blue Marble imagery](https://svs.gsfc.nasa.gov/vis/a000000/a002900/a002915/bluemarble-2048.png) from NASA Goddard Space Flight Center’s Scientific Visualization Studio. Life Desk adds simulated clouds and lighting. The other planetary textures are procedural. NASA imagery is credited separately from the GPL source code. No endorsement is implied.

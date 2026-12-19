@@ -1,6 +1,6 @@
 import { dailyJourney } from '../../widgets/evidence-journey/index.mjs';
 import { dayBrief } from '../../widgets/day-brief/index.mjs';
-import { worldEvidence } from '../../widgets/living-horizon/index.mjs';
+import { mandala } from './mandala.mjs';
 import { el, button } from '../../shared/ui/index.mjs';
 import { formatValue, applicable, formatDay } from '../../shared/presentation/index.mjs';
 /** @param {import('../../../contracts/api.mjs').Snapshot} snapshot @param {(id:string)=>void} capture @param {()=>void} desk @param {import('../../shared/preferences/index.mjs').Preferences['priority']} priority @param {(id:string)=>void} correct @param {()=>void} explore @param {(id:string,revision:string)=>void} complete @param {()=>void} journal */
@@ -23,17 +23,12 @@ export function todayPage(snapshot, capture, desk, priority, correct, explore, c
   const brief = dayBrief(snapshot, desk, capture, priority, explore, complete);
   const domains = el('details', '', 'realm-map panel');
   domains.append(el('summary', 'Life domains'));
-  for (const realm of worldEvidence(snapshot)) {
-    const row = el('div', '', 'realm-row');
-    const light = el('span', '', 'realm-light');
-    light.style.backgroundColor = realm.color;
-    row.append(
-      light,
-      el('span', realm.name),
-      el('small', realm.observed + ' / ' + realm.total + ' recorded')
-    );
-    domains.append(row);
-  }
+  domains.append(mandala(snapshot, capture));
+  page.addEventListener('goal-map', () => {
+    domains.open = true;
+    domains.scrollIntoView({ block: 'start' });
+    domains.querySelector('select')?.focus({ preventScroll: true });
+  });
   domains.append(button('Open Life Patterns', explore));
   const opening = el('div', '', 'opening');
 

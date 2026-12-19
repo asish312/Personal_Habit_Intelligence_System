@@ -20,6 +20,12 @@ export function presets(a) {
             : [];
   return values.filter((n) => n >= a.minimum && n <= a.maximum);
 }
+// Wall-clock duration only. Nothing besides the reviewed duration is sent.
+/** @param {string} start @param {string} end */
+export function sleepMinutes(start, end) {
+  const minute = /** @param {string} s */ (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+  return (minute(end) - minute(start) + 1440) % 1440;
+}
 /** @param {Activity} activity @param {string} date @param {string} today @param {(draft:CaptureDraft)=>Promise<'saved'|'edit'|'retry'>} onSave @param {number} [initial] */
 export function captureForm(activity, date, today, onSave, initial) {
   const form = el('form', '', 'entry-form'),
@@ -79,12 +85,15 @@ export function captureForm(activity, date, today, onSave, initial) {
             : 1;
     const picks = el('div', '', 'amount-picks');
     const choices = presets(activity);
-    function sync() {
+    const bedtime = el('input'),
+      wake = el('input');
+    function sync(fromClock = false) {
+      if (!fromClock) bedtime.value = wake.value = '';
       Array.from(picks.children).forEach((b, i) =>
         b.setAttribute('aria-pressed', String(choices[i] === number.valueAsNumber))
       );
     }
-    number.oninput = sync;
+    number.oninput = () => sync();
     for (const n of choices)
       picks.append(
         button(n.toLocaleString(), () => {
@@ -132,6 +141,29 @@ export function captureForm(activity, date, today, onSave, initial) {
     day.addEventListener('input', describe);
     describe();
     controls.append(current);
+    if (
+      ['HOURS', 'MINUTES'].includes(activity.unit) &&
+      /\bsleep\b/i.test(activity.name + ' ' + activity.aliases)
+    ) {
+      const clock = el('details', '', 'sleep-time');
+      bedtime.type = wake.type = 'time';
+      const pair = el('div');
+      pair.append(field('Fell asleep', bedtime), field('Woke up', wake));
+      clock.append(
+        el('summary', 'Use bedtime and wake time'),
+        pair,
+        el('small', 'Check the duration above. Adjust for breaks or clock changes.')
+      );
+      controls.append(clock);
+      bedtime.oninput = wake.oninput = () => {
+        const minutes = sleepMinutes(bedtime.value, wake.value);
+        number.value =
+          bedtime.value && wake.value && minutes
+            ? String(activity.unit === 'MINUTES' ? minutes : Number((minutes / 60).toFixed(4)))
+            : '';
+        sync(true);
+      };
+    }
   } else if (activity.type === 'TEXT') {
     text.rows = 3;
     text.required = true;
@@ -150,11 +182,16 @@ export function captureForm(activity, date, today, onSave, initial) {
         for (const option of Array.from(rows.children))
           option.setAttribute('aria-pressed', String(option === b));
         save.disabled = false;
+        if (activity.type === 'CHECK') form.requestSubmit(save);
       });
       b.setAttribute('aria-pressed', 'false');
       rows.append(b);
     }
     controls.append(rows);
+    if (activity.type === 'CHECK') {
+      save.hidden = true;
+      controls.append(el('small', 'Tap a choice to save. You can undo it.'));
+    }
     save.disabled = true;
   }
   const footer = el('div', '', 'entry-footer');
@@ -179,6 +216,7 @@ export function captureForm(activity, date, today, onSave, initial) {
     };
     submitted = draft;
     controls.disabled = day.disabled = notes.disabled = save.disabled = true;
+    save.hidden = false;
     save.textContent = 'Saving…';
     const outcome = await onSave(draft);
     if (outcome === 'saved') return;

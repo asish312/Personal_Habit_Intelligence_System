@@ -14,6 +14,18 @@ The silver Moon opens Rewind. Pick a date to add a manual memory, habit or finan
 
 For example, keep a child's school milestone in GrowingTogether and model the cost in FINORA. Use YUTORI for a personal reminder to revisit that plan. The switcher passes no family identifiers, financial amounts, sessions or records. Each world still works on its own. Future shortcuts could open a named screen with the same permission checks, such as a school goal opening FINORA's Plan screen.
 
+## Household and privacy boundaries
+
+| Situation | Source of truth | What may cross worlds |
+| --- | --- | --- |
+| Someone plans to cook, clean or call a relative | The individual’s YUTORI commitments | Optional habit dates only |
+| A parent or child remembers cooking together | GrowingTogether Shared_Moments for that child | Optional memory dates only, with separate consent |
+| Groceries, school fees, deliveries, vehicle or household expenses | FINORA transaction evidence | Optional financial milestone dates only |
+
+Keep shared household schedules, meal plans, family documents and inventory outside the child journal. There is no shared household operations service in this release. Keep existing source rows intact until the owners agree on migration and reconcile duplicates. A personal reminder and a bank transaction are separate facts. Never post a second expense when a reminder is completed.
+
+The public previews use fictional records. Each app applies its own authorization. The optional owner-only bridge exchanges dated categories. It carries no notes, goal text, amounts, child identities or account details. A same-day flag can help the adult guide suggest time together. [Personal practice](PERSONAL_GUIDE.md) and [family practice](https://github.com/asish312/GrowingTogether/blob/main/docs/FAMILY_JOURNAL.md) document the separate AI permissions. Children can share attempts, worries and difficult days without receiving scores or adult coaching.
+
 ## Configure a deployment
 
 Each Google Apps Script project can set the following **Script Properties** in Project Settings. Use the same URL values across projects for a common directory. The defaults work without any new sheets or properties.

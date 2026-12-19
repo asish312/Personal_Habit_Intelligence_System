@@ -295,16 +295,38 @@ export function mount(transport, launchView = async () => '') {
         async (draft) => {
           let rejected = false,
             confirmed = false;
+          let savedId = '';
           await mutate(
             async () => {
-              await logActivity(client, draft);
+              const receipt = await logActivity(client, draft);
               confirmed = true;
+              if (!receipt.duplicate) savedId = receipt.id;
             },
             true,
             (error) => {
               rejected = error instanceof Error && 'code' in error && error.code === 'INVALID';
             }
           );
+          if (savedId && snapshot()?.writesEnabled) {
+            if (
+              draft.date === s.day &&
+              snapshot()?.events.some((e) => e.id === savedId && e.activity === a.id)
+            )
+              document.documentElement.dataset.bloom = String(performance.now());
+            if (a.type === 'CHECK') {
+              const undo = button('Undo', () => {
+                if (snapshot()?.day === s.day)
+                  void mutate(() =>
+                    client.call('capture.void', { id: savedId, reason: 'Undo recent check-in' })
+                  );
+                else feedback.textContent = 'Return to the recorded date to change this entry.';
+              });
+              feedback.append(' ' + a.name + ' · ' + draft.date + ' ', undo);
+              window.setTimeout(() => {
+                if (undo.isConnected) feedback.replaceChildren();
+              }, 12000);
+            }
+          }
           return confirmed ? 'saved' : rejected ? 'edit' : 'retry';
         },
         initial

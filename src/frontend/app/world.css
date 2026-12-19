@@ -2173,3 +2173,211 @@ dialog.compact-sheet::backdrop {
     transform: translateY(12px);
   }
 }
+
+/* Keep the canopy in one camera coordinate system with the branch tips. */
+:root[data-route='today'][data-world='Canopy'] .backdrop {
+  background: #000;
+  transform-origin: 50% 44%;
+}
+:root[data-route='today'][data-world='Canopy'] .backdrop .canopy-art {
+  display: none;
+}
+:root[data-route='today'][data-world='Canopy'] .backdrop .sentinel-art {
+  opacity: 1;
+  inset: 0 auto auto 0;
+  width: 100vw;
+  height: 100svh;
+  background-position: center;
+  background-size: cover;
+  transform-origin: 0 0;
+  mask-image: linear-gradient(transparent, black 7%, black 78%, transparent);
+}
+:root[data-route='today'][data-world='Canopy'] .opening,
+:root[data-route='today'][data-world='Canopy'] .backdrop::after {
+  background: radial-gradient(ellipse at center, transparent 45%, #0005 85%, #0009);
+}
+:root[data-route='today'][data-world='Canopy'] .opening .home-sky .journey-stage {
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+}
+:root[data-route='today'][data-world='Canopy'] .opening .home-sky button.knot {
+  width: 54px;
+  height: 54px;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+:root[data-route='today'][data-world='Canopy'] .opening .home-sky button.knot::before,
+:root[data-route='today'][data-world='Canopy'] .opening .home-sky button.knot::after {
+  display: none;
+}
+:root[data-route='today'][data-world='Canopy'] .opening .home-sky button.knot .pin-label {
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  background: #02061094;
+  padding: 3px 6px;
+  border-radius: 10px;
+}
+:root[data-route='today'][data-sky='cinematic'][data-world='Horizon'] .valley-art {
+  background-position: 54% 50%;
+}
+.opening .home-sky .heartwood {
+  display: none;
+}
+[data-world='Canopy'] .opening .home-sky .heartwood {
+  display: block;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  background: transparent;
+  border: none;
+  outline-offset: 2px;
+  box-shadow: none;
+  pointer-events: auto;
+}
+:root[data-route='today'][data-world='Weave'] .backdrop {
+  background: radial-gradient(ellipse at 51% 43%, #071933, #02050e 52%, #000 88%);
+}
+@media (max-aspect-ratio: 3/4) {
+  :root[data-route='today'][data-world='Canopy'] .backdrop .sentinel-art {
+    mask-image: linear-gradient(transparent, black 15%, black 72%, transparent 99%);
+  }
+}
+.sleep-time > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sleep-time input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+dialog:not(.compact-sheet) .daylight-toggle {
+  display: none;
+}
+dialog.compact-sheet .dialog-head .daylight-toggle {
+  margin: 0 0 0 auto;
+  font-size: 20px;
+}
+dialog.compact-sheet.daylight {
+  color-scheme: light;
+  background: white;
+  color: #051121;
+  border: 2px solid #162439;
+}
+dialog.compact-sheet.daylight
+  :is(h2, span, strong, small, summary, label, .amount-context, .feedback) {
+  color: #061120;
+}
+dialog.compact-sheet.daylight :is(input, textarea, button, .results button.result) {
+  background: #f2f6fa;
+  color: #071524;
+  border: 1px solid #456;
+}
+dialog.compact-sheet.daylight :is(button.primary, button[aria-pressed='true']) {
+  color: white;
+  background: #103957;
+}
+dialog.compact-sheet.daylight :focus-visible {
+  outline: 3px solid #0072ad;
+}
+.entry-footer button[hidden] {
+  display: none;
+}
+.opening .home-sky .goal-planet {
+  display: none;
+}
+[data-world='Orbit'] .opening .home-sky .goal-planet {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(28vw, 40svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  pointer-events: auto;
+}
+.realm-map {
+  scroll-margin-top: 90px;
+}
+.mandala {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.mandala select {
+  margin: 10px 0;
+  max-width: min(100%, 330px);
+}
+.goal-board,
+.goal-block,
+.goal-more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.goal-board {
+  gap: 10px;
+  margin: 12px auto;
+}
+.goal-block {
+  padding: 6px;
+  border-radius: 12px;
+  background: #101621;
+  --tone: #ffdd9d;
+}
+.goal-block[data-selected='true'] {
+  outline: 1px solid var(--tone);
+}
+.goal-block > * {
+  min-width: 0;
+  min-height: 54px;
+  padding: 5px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff06;
+  font: normal 13px/1.25 system-ui;
+  overflow-wrap: anywhere;
+  text-align: center;
+  color: #dedfe8;
+  white-space: normal;
+}
+.goal-block [data-recorded='true'] {
+  background: color-mix(in srgb, var(--tone) 18%, #080c16);
+  color: var(--tone);
+}
+.goal-block strong,
+.goal-center button {
+  color: var(--tone);
+}
+.goal-center strong {
+  background: #342a1b;
+}
+.goal-block button:is(:hover, [aria-pressed='true']) {
+  outline: 1px solid var(--tone);
+}
+.goal-block.empty {
+  visibility: hidden;
+}
+.goal-block:nth-child(n + 10)[data-selected='false'] {
+  display: none;
+}
+@container (max-width:820px) {
+  .goal-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .goal-block.empty,
+  .goal-block[data-selected='false'] {
+    display: none;
+  }
+  .goal-center {
+    order: -1;
+  }
+}

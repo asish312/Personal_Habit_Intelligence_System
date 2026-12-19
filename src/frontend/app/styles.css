@@ -1443,18 +1443,6 @@ section.daily-detail {
   cursor: pointer;
   padding: 4px 0;
 }
-.realm-row {
-  display: grid;
-  grid-template-columns: 9px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 0;
-}
-.realm-light {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
 @media (min-width: 1024px) {
   .today-grid > .brief {
     width: 100%;
