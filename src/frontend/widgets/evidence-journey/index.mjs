@@ -1,8 +1,9 @@
+import { dailyFocus, measure } from './focus.mjs';
 import { giant } from './giant.mjs';
 import { el, button, glyph } from '../../shared/ui/index.mjs';
 import { formatDay, formatValue } from '../../shared/presentation/index.mjs';
 
-/** @typedef {{label:string,detail:string,observed:boolean,weight:number,hue:number}} Moment */
+/** @typedef {{label:string,detail:string,observed:boolean,weight:number,energy?:number,hue:number}} Moment */
 /** @typedef {import('../../../contracts/api.mjs').Snapshot} Snapshot */
 /** @typedef {import('../../../contracts/api.mjs').Output<'observatory.get'>} Series */
 
@@ -15,12 +16,14 @@ export function domainHue(name) {
 
 /** @param {Snapshot} snapshot */
 export function domainMoments(snapshot) {
-  /** @type {Map<string, {total:number,observed:number}>} */
+  /** @type {Map<string, {total:number,observed:number,energy:number}>} */
   const groups = new Map();
   for (const activity of snapshot.activities) {
     const name = activity.dimension.trim() || 'Observations';
-    const group = groups.get(name) || { total: 0, observed: 0 };
+    const group = groups.get(name) || { total: 0, observed: 0, energy: 0 };
     group.total++;
+    group.energy +=
+      measure(activity).progress ?? (activity.count > 0 && activity.value !== null ? 1 : 0);
     if (activity.count > 0 && activity.value !== null) group.observed++;
     groups.set(name, group);
   }
@@ -29,6 +32,7 @@ export function domainMoments(snapshot) {
     detail: group.observed + ' of ' + group.total + ' configured activities recorded',
     observed: group.observed > 0,
     weight: group.observed / group.total,
+    energy: group.energy / group.total,
     hue: domainHue(label)
   })).sort((a, b) => a.label.localeCompare(b.label));
 }
@@ -478,14 +482,26 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
   current.stage.dataset.day = snapshot.day;
   current.moments.splice(0, current.moments.length, ...moments);
   current.pick = pick;
+  // Use unoccupied landmarks as shortcuts. A configured domain always takes precedence.
+  current.stage.querySelectorAll('.landmark').forEach((node) => node.remove());
+  const occupied = landmarks(moments.slice(0, 6));
+  const shortcuts = [journal, openPatterns, () => showWeek('')];
+  shortcuts.forEach((visit, i) => {
+    if (occupied.includes(i + 3)) return;
+    const spot = button('', visit, 'landmark');
+    spot.setAttribute('aria-label', ['Journal', 'Life patterns', 'This week'][i]);
+    spot.dataset.slot = String(i + 3);
+    current.stage.append(spot);
+  });
   current.stage.querySelectorAll('.knot').forEach((node, i) => {
     if (!(node instanceof HTMLButtonElement)) return;
     const m = moments[i];
     node.disabled = false;
-    node.replaceChildren(el('span', m.label, 'pin-label'));
+    const label = el('span', m.label, 'pin-label');
+    node.replaceChildren(label);
     node.setAttribute('aria-label', m.label + ' · ' + m.detail);
     node.dataset.observed = String(m.observed);
-    node.style.setProperty('--light', tint(m.hue, 1, 82));
+    node.style.setProperty('--light', tint(lightHue(i), 1, 76));
   });
   const lens = el('section', '', 'light-lens'),
     title = el('h2'),
@@ -500,7 +516,7 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
     },
     'explore'
   );
-  explore.append(glyph('weave'), el('span', 'Explore'), glyph('chevron'));
+  explore.append(el('span', 'All activities'), glyph('arrow'));
   explore.setAttribute('aria-label', 'Explore life domains');
   const records = button(
     'View recent records',
@@ -526,12 +542,11 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
     if (e.target !== current.stage && !(e.target instanceof HTMLCanvasElement)) return;
     if (!lens.hidden) collapse(true);
     else if (
-      (perspective === 'Orbit' ||
-        (perspective === 'Horizon' && document.documentElement.dataset.sky === 'cinematic')) &&
+      perspective === 'Orbit' &&
       e.target instanceof HTMLCanvasElement &&
       Math.hypot(
         e.offsetX - current.stage.clientWidth * 0.5,
-        e.offsetY - current.stage.clientHeight * 0.4
+        e.offsetY - current.stage.clientHeight * 0.5
       ) < Math.min(current.stage.clientWidth * 0.21, current.stage.clientHeight * 0.2)
     )
       pick(current.index);
@@ -650,7 +665,13 @@ export function dailyJourney(snapshot, openPatterns, capture, showWeek, journal)
     'day-link'
   );
   down.append(el('span', 'My day'), glyph('chevron'));
-  root.append(current.stage, lens, picker, explore, down);
+  root.append(
+    current.stage,
+    lens,
+    picker,
+    down,
+    ...dailyFocus(snapshot, capture, showWeek, explore)
+  );
   change(perspective);
   current.index = Math.max(
     0,
@@ -670,14 +691,13 @@ export function historicalJourney(data, domain, openDay) {
 // Keep the projected positions in CSS pixels for both hit targets and light trails.
 /** @param {number} w @param {number} h @param {number} t @param {number} tilt */
 function projection(w, h, t, tilt) {
-  const narrow = w < h * 0.94;
-  const r = Math.min(w * (narrow ? 0.175 : 0.147), h * 0.193);
-  const a = -0.317 + 0.037 * Math.sin(t * 0.067) + tilt * 0.085;
-  const x = w * 0.5 + r * (0.12 * Math.sin(t * 0.073) + tilt * 0.13);
-  const y = h * (narrow ? 0.387 : 0.406) + r * 0.066 * Math.cos(t * 0.073);
-  const rx = Math.min(w * 0.421, r * (narrow ? 2.12 : 2.73));
-  const ry = Math.min(r * (narrow ? 1.55 : 1.24), h * 0.225);
-  const phi = a * 0.69;
+  const r = Math.min(w * 0.167, h * 0.284);
+  const a = -0.325 + 0.029 * Math.sin(t * 0.067) + tilt * 0.07;
+  const x = w * 0.5 + r * tilt * 0.1,
+    y = h * 0.5;
+  const rx = Math.min(w * 0.396, h * 0.73);
+  const ry = Math.min(h * 0.316, rx * 0.624);
+  const phi = -0.15;
   /** @param {number} theta */
   function locate(theta) {
     const u = rx * Math.cos(theta),
@@ -689,27 +709,160 @@ function projection(w, h, t, tilt) {
   }
   return { x, y, r, a, locate };
 }
-/** @param {CanvasRenderingContext2D} c @param {ReturnType<typeof projection>} view
- * @param {number} angle @param {number} hue @param {number} t */
-function dust(c, view, angle, hue, t) {
-  const target = view.locate(angle);
-  const g = c.createRadialGradient(target.x, target.y, 0, target.x, target.y, 60);
-  g.addColorStop(0, tint(hue, 0.65, 86));
-  g.addColorStop(0.45, tint(hue, 0.19));
-  g.addColorStop(1, tint(hue, 0));
-  c.fillStyle = g;
-  c.fillRect(target.x - 61, target.y - 61, 122, 122);
-  c.fillStyle = tint(hue, 0.96, 81);
-  for (let j = 0; j < 390; j++) {
-    const q = (noise(j + 30) + t * 0.109) % 1;
-    const p = view.locate(angle - q * q * 1.65);
-    const spread = Math.sin(Math.PI * q) * view.r * 0.17;
-    const b = noise(j) * 6.28 + q * 12 + t * 0.42;
-    const size = 0.48 + noise(j + 99) * 1.55;
-    c.globalAlpha = (1 - q) * 0.94;
-    c.fillRect(p.x + Math.cos(b) * spread, p.y + Math.sin(b) * spread * 0.52, size, size);
+/** @param {number} i */
+function lightHue(i) {
+  return [168, 38, 260, 203, 337, 85][i % 6];
+}
+
+/** Project a shell of inclined, rippling filaments. Each domain adds strands
+ * in proportion to its recorded activities, with a quiet baseline when empty.
+ * @param {CanvasRenderingContext2D} c @param {number} r @param {number} t
+ * @param {Moment[]} moments */
+function weave(c, r, t, moments) {
+  const tau = Math.PI * 2;
+  const rows = moments.slice(0, 6);
+  c.save();
+  c.rotate(-0.39);
+  c.globalCompositeOperation = 'lighter';
+  const halo = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.64);
+  halo.addColorStop(0, '#1d182530');
+  halo.addColorStop(0.5, '#6079ba33');
+  halo.addColorStop(0.65, '#97779e1a');
+  halo.addColorStop(1, 'transparent');
+  c.fillStyle = halo;
+  c.fillRect(-2 * r, -2 * r, 4 * r, 4 * r);
+  const budget = innerWidth < 700 ? 36 : 55;
+  rows.forEach((m, i) => {
+    const hue = lightHue(i),
+      count = Math.round((9 + budget * m.weight) * Math.min(1, 3 / rows.length));
+    const offset = (i * tau) / rows.length + t * 0.064;
+    const base = Array.from({ length: 145 }, (_, k) => {
+      const u = (k * tau) / 144;
+      return [
+        Math.sin(u),
+        Math.cos(u),
+        Math.sin(3 * u + t * 0.19 + offset),
+        Math.cos(2 * u - t * 0.12 + offset)
+      ];
+    });
+    for (let j = 0; j < count; j++) {
+      const q = j / count;
+      const a = offset + (q - 0.5) * 1.7,
+        ca = Math.cos(a),
+        sa = Math.sin(a);
+      const depth = 0.26 + 0.65 * q;
+      const radius = r * (0.86 + 0.12 * Math.sin(q * 4.1 + offset) + 0.05 * noise(i * 114 + j));
+      const twist = (q - 0.5) * 0.49;
+      c.beginPath();
+      for (let k = 0; k < base.length; k++) {
+        const [s, b, w, d] = base[k];
+        const X = radius * (b + 0.12 * w * twist);
+        const Y = radius * (s * depth + twist * d + 0.15 * w);
+        c.lineTo(X * ca - Y * sa, Y * ca + X * sa);
+      }
+      c.lineWidth = j % 11 === 0 ? 1.1 : 0.65;
+      c.strokeStyle = tint(
+        hue + 16 * Math.sin(q * 6),
+        (0.075 + 0.095 * m.weight) * (j % 11 === 0 ? 1.6 : 1),
+        62 + q * 14
+      );
+      c.stroke();
+      if (m.observed && document.documentElement.dataset.particles !== 'off') {
+        c.fillStyle = tint(hue, 0.74, 80);
+        for (let k = 0; k < 9; k++) {
+          const u = (noise(j * 37 + k) + t * 0.017) * tau;
+          const X = radius * (Math.cos(u) + 0.12 * Math.sin(3 * u + t * 0.19 + offset) * twist);
+          const Y =
+            radius *
+            (Math.sin(u) * depth +
+              twist * Math.cos(2 * u - t * 0.12 + offset) +
+              0.15 * Math.sin(3 * u + t * 0.19 + offset));
+          const size = 0.5 + noise(j * 17 + k) * 1.45;
+          c.fillRect(X * ca - Y * sa, Y * ca + X * sa, size, size);
+        }
+      }
+    }
+  });
+  c.restore();
+}
+/** Place lights in the photograph's cover crop. Each domain gets a distinct landmark.
+ * @param {Moment[]} moments */
+function landmarks(moments) {
+  const free = new Set([0, 1, 2, 3, 4, 5]);
+  const slots = moments.map(({ label }) => {
+    const i = [
+      /health|body|movement|exercise/i,
+      /learn|focus|study/i,
+      /reflect|mind|journal/i,
+      /people|relation|family/i,
+      /sleep|rest/i,
+      /create|growth/i
+    ].findIndex((re) => re.test(label));
+    return free.delete(i) ? i : -1;
+  });
+  return slots.map((i) => {
+    if (i >= 0) return i;
+    const next = [...free][0];
+    free.delete(next);
+    return next ?? 0;
+  });
+}
+/** @param {number} slot @param {number} w @param {number} h */
+function anchor(slot, w, h) {
+  const width = Math.max(w, (h * 1672) / 941),
+    height = (width * 941) / 1672;
+  const [u, v] = [
+    [0.64, 0.46],
+    [0.32, 0.13],
+    [0.64, 0.795],
+    [0.5, 0.545],
+    [0.808, 0.09],
+    [0.855, 0.58]
+  ][slot];
+  return {
+    x: Math.min(w - 34, Math.max(34, w * 0.55 + (u - 0.55) * width)),
+    y: Math.min(h - 34, Math.max(34, h * 0.5 + (v - 0.5) * height))
+  };
+}
+/** @param {CanvasRenderingContext2D} c @param {number} slot @param {Pick<Moment,"energy"|"weight">} m @param {number} t @param {number} radius */
+function illuminate(c, slot, m, t, radius) {
+  const energy = m.energy ?? m.weight;
+  const colour = ['#ffb747', '#ffa2be', '#ffc880', '#ffe8bc', '#addfff', '#b5fff2'][slot];
+  const water = slot === 2 || slot === 5;
+  c.save();
+  if (water) c.scale(1.3, 0.33);
+  const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+  glow.addColorStop(0, colour + 'aa');
+  glow.addColorStop(0.3, colour + '42');
+  glow.addColorStop(1, colour + '00');
+  c.fillStyle = glow;
+  c.fillRect(-radius, -radius, 2 * radius, 2 * radius);
+  c.fillStyle = colour;
+  c.strokeStyle = colour;
+  if (water)
+    for (let n = 0; n < 3; n++) {
+      const phase = (n / 3 + t * 0.22) % 1;
+      c.globalAlpha = (1 - phase) * (0.42 + 0.5 * energy);
+      c.beginPath();
+      c.arc(0, 0, radius * phase, 0, Math.PI * 2);
+      c.stroke();
+    }
+  const density = document.documentElement.dataset.particles;
+  const count = density === 'off' ? 0 : (density === 'soft' ? 0.45 : 1) * (24 + energy * 155);
+  for (let n = 0; n < count; n++) {
+    const seed = noise(n + 25),
+      a = n * 2.4 + t * (0.22 + seed * 0.28);
+    const phase = (noise(n + 41) + t * 0.096) % 1;
+    const r = radius * (0.22 + phase * 0.98);
+    const petal = slot === 1;
+    const x = petal ? (seed - 0.5) * radius * 2 + 8 * Math.sin(a) : Math.cos(a) * r;
+    const y = petal ? (phase - 0.24) * radius * 2 : Math.sin(a) * r;
+    c.globalAlpha = Math.sin(Math.PI * phase) * (0.62 + 0.34 * Math.cos(a * 3));
+    c.beginPath();
+    c.ellipse(x, y, petal ? 2.8 : water ? 3 : 1.25, 0.5 + seed, water ? 0 : a, 0, Math.PI * 2);
+    c.fill();
   }
-  c.globalAlpha = 1;
+  c.restore();
 }
 /** @param {HTMLCanvasElement} canvas @param {Moment[]} moments @param {()=>number} selection */
 function orbitField(canvas, moments, selection) {
@@ -762,9 +915,7 @@ function orbitField(canvas, moments, selection) {
     zoom = still ? 0 : zoom + (target - zoom) * 0.16;
     const scale =
       1 + zoom + (still ? 0 : Math.min(0.85, Math.max(0, scrollY / innerHeight) * 0.78));
-    const planet =
-      (perspective === 'Horizon' && document.documentElement.dataset.sky === 'cinematic') ||
-      perspective === 'Orbit';
+    const planet = perspective === 'Orbit';
     const atmospheric = !planet && perspective !== 'Weave';
     if (ctx && paint) {
       const dpr = Math.min(devicePixelRatio, 1.6, Math.sqrt(2100000 / (w * h)));
@@ -781,6 +932,12 @@ function orbitField(canvas, moments, selection) {
         giant(ctx, v.r * scale, t);
         ctx.restore();
       }
+      if (perspective === 'Weave') {
+        ctx.save();
+        ctx.translate(v.x, v.y);
+        weave(ctx, Math.min(w * 0.249, h * 0.36) * scale, t, moments);
+        ctx.restore();
+      }
       if (!atmospheric) {
         // A filament in the same plane as the moving buttons.
         ctx.beginPath();
@@ -794,43 +951,93 @@ function orbitField(canvas, moments, selection) {
       }
       ctx.globalCompositeOperation = 'lighter';
     }
+    const valley =
+      perspective === 'Horizon' &&
+      document.documentElement.dataset.sky === 'cinematic' &&
+      !document.documentElement.hasAttribute('data-revealed');
+    const slots = valley ? landmarks(moments.slice(0, 6)) : [];
+    if (valley) {
+      host.querySelectorAll('.landmark').forEach((node) => {
+        if (!(node instanceof HTMLButtonElement)) return;
+        const slot = Number(node.dataset.slot),
+          point = anchor(slot, w, h);
+        node.style.left = point.x + 'px';
+        node.style.top = point.y + 'px';
+        if (ctx && paint) {
+          ctx.save();
+          ctx.translate(point.x, point.y);
+          illuminate(
+            ctx,
+            slot,
+            { energy: node.matches(':hover') ? 0.78 : 0.08, weight: 0 },
+            t,
+            Math.min(44, w * 0.078)
+          );
+          ctx.restore();
+        }
+      });
+    }
     knots.forEach((knot, i) => {
       const k = moments.length > 6 ? (i - index + moments.length) % moments.length : i;
-      const hide = k >= 2 || !moments[i].observed;
+      const hide = k >= count;
       if (knot.hidden !== hide) knot.hidden = hide;
       const active = selected && index === i;
       if (knot.getAttribute('aria-pressed') !== String(active))
         knot.setAttribute('aria-pressed', String(active));
       if (knot.hidden) return;
-      const angle = 0.34 + (6.283185 * k) / count + orbitTime * 0.074;
-      const p = v.locate(angle);
-      if (atmospheric) {
-        p.x = w * (0.34 + 0.32 * k + 0.027 * Math.sin(orbitTime * 0.12 + i));
-        p.y =
-          h *
-          ((perspective === 'Canopy' ? 0.38 : 0.66) -
-            k * 0.165 +
-            0.012 * Math.cos(orbitTime * 0.18 + i));
+      if (valley) {
+        const slot = slots[k],
+          point = anchor(slot, w, h);
+        knot.style.left = point.x + 'px';
+        knot.style.top = point.y + 'px';
+        if (ctx && paint) {
+          ctx.save();
+          ctx.translate(point.x, point.y);
+          illuminate(
+            ctx,
+            slot,
+            moments[i],
+            t,
+            Math.min(84, w * 0.105) * (knot.matches(':hover') ? 1.22 : 1)
+          );
+          ctx.restore();
+        }
+        return;
       }
+      // Keep names in stable sectors while individual particles drift.
+      const angle =
+        (count === 3 ? [0.69, 4.28, 2.51][k] : 0.63 + (6.283185 * k) / count) +
+        0.052 * Math.sin(orbitTime * 0.13 + i);
+      const p = v.locate(angle);
       knot.style.left = p.x + 'px';
       knot.style.top = p.y + 'px';
-      const side = p.x > w / 2 ? 'left' : 'right';
+      const side = p.y > v.y ? 'bottom' : 'top';
       if (knot.dataset.side !== side) knot.dataset.side = side;
-      if (!ctx || !paint) return;
+      if (!ctx || !paint || !moments[i].observed) return;
       const m = moments[i];
-      if (!atmospheric) dust(ctx, v, angle, m.hue, t);
-      if (perspective === 'Weave' || active) {
-        ctx.fillStyle = tint(m.hue, 0.93, 85);
-        for (let n = 0; n < 620; n++) {
-          const q = (noise(n + 1124) + t * 0.097) % 1;
-          const swirl = (1 - q) * Math.sin(q * Math.PI) * v.r * 0.4;
-          const b = angle + q * 7 + noise(n) * 0.6;
-          ctx.globalAlpha = 0.85 * Math.sin(q * Math.PI);
+      const hue = lightHue(i);
+      ctx.strokeStyle = tint(hue, 0.88, 75);
+      ctx.lineWidth = 1.4;
+      const span = (6.283185 / count) * m.weight * 0.84;
+      ctx.beginPath();
+      for (let j = 0; j <= 72; j++) {
+        const q = v.locate(angle - (span * j) / 72);
+        ctx.lineTo(q.x, q.y);
+      }
+      ctx.stroke();
+      if (document.documentElement.dataset.particles !== 'off') {
+        ctx.fillStyle = tint(hue, 0.84, 78);
+        for (let j = 0; j < 340 * m.weight; j++) {
+          const u = (noise(j + 31) + t * 0.052) % 1;
+          const q = v.locate(angle - span * u);
+          const spread = (0.012 + 0.08 * u) * v.r;
+          const size = 0.55 + noise(j + 62) * 1.4;
+          ctx.globalAlpha = 1 - u;
           ctx.fillRect(
-            p.x + (v.x - p.x) * q + swirl * Math.cos(b),
-            p.y + (v.y - p.y) * q + swirl * Math.sin(b) + noise(n) * 4,
-            1.5,
-            1.5
+            q.x + spread * (noise(j) - 0.5),
+            q.y + spread * (noise(j + 34) - 0.5),
+            size,
+            size
           );
         }
         ctx.globalAlpha = 1;

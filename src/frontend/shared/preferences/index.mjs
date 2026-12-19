@@ -5,7 +5,7 @@ export function normalizePreferences(raw) {
   const location = /** @type {Record<string,unknown>|undefined} */ (p.location);
   const { latitude, longitude } = location || {};
   return {
-    sky: p.sky === 'cinematic' ? 'cinematic' : 'natural',
+    sky: p.sky === 'natural' ? 'natural' : 'cinematic',
     water: p.water !== false,
     organic: p.organic !== false,
     particles: p.particles === 'off' || p.particles === 'soft' ? p.particles : 'full',

@@ -309,6 +309,10 @@ export function heavens(c, w, h, t, route, clock) {
     c.drawImage(galaxy(), 0, top, w, Math.max(height * 1.22, 250));
     c.globalAlpha = 1;
   }
+  if (today) {
+    c.restore();
+    return;
+  }
   if (desk) solarSystem(c, w, h, t);
   else {
     if (clock.moon.elevation > 0) {

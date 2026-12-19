@@ -45,6 +45,8 @@ try {
   );
   await links.first().tap();
   await galaxy.waitFor({ state: 'hidden' });
+  await tour.locator('.knot').first().waitFor();
+  await tour.touchscreen.tap(8, 160);
   await tour.getByRole('button', { name: 'YUTORI universe home' }).tap();
   await galaxy.locator('#rewind').tap();
   await galaxy.locator('#star').tap();
@@ -62,6 +64,15 @@ try {
     assert.equal(await page.locator('.realm-map').getAttribute('open'), null);
     await page.locator('.journey-canvas').waitFor();
     await page.locator('.knot').first().waitFor();
+    assert.equal(
+      await page.locator('.day-story').evaluate((node) => getComputedStyle(node).opacity),
+      '0'
+    );
+    await page.mouse.click(8, 160);
+    assert.equal(
+      await page.locator('.day-story').evaluate((node) => getComputedStyle(node).opacity),
+      '1'
+    );
     assert.equal(await page.locator('.light-lens').isVisible(), false);
     assert.equal(await page.locator('#primary-navigation').isVisible(), false);
     assert.equal(await page.locator('.review details[open]').count(), 0);
@@ -74,6 +85,8 @@ try {
       await chooseWorld('Canopy');
       assert.equal(await page.locator('html').getAttribute('data-world'), 'Canopy');
       await page.reload();
+      await page.locator('.knot').first().waitFor();
+      await page.keyboard.press('Tab');
       await page.locator('.knot').first().waitFor();
       assert.equal(await page.locator('html').getAttribute('data-world'), 'Canopy');
       assert.equal(await page.locator('html').getAttribute('data-entering'), 'false');
@@ -303,6 +316,8 @@ try {
     };
   });
   await waiting.goto(url + '?view=today');
+  await waiting.locator('.knot').first().waitFor();
+  await waiting.mouse.click(8, 160);
   for (const world of ['Horizon', 'Canopy', 'Orbit', 'Weave']) {
     await waiting.locator('.view-picker summary').click();
     await waiting.getByRole('button', { name: world, exact: true }).click();

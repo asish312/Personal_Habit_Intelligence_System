@@ -6,6 +6,50 @@ import { validWorld } from '../widgets/evidence-journey/index.mjs';
 import { el } from '../shared/ui/index.mjs';
 /** Persistent camera. Keep the stars in world coordinates as the page moves. */
 export function space() {
+  const root = document.documentElement;
+  const homeActive = () =>
+    root.dataset.route === 'today' && !root.hasAttribute('data-universe-open');
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (
+        !homeActive() ||
+        !(event.target instanceof Element) ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      if (!root.hasAttribute('data-revealed')) root.setAttribute('data-revealed', '');
+      else if (
+        event.target.closest('.opening') &&
+        !event.target.closest(
+          'button, a, details, input, select, .light-lens, .day-story, .day-measures'
+        ) &&
+        !document.querySelector('.light-lens:not([hidden]),.view-picker[open]')
+      )
+        root.removeAttribute('data-revealed');
+    },
+    true
+  );
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!homeActive()) return;
+      if (event.key === 'Tab' || event.key === 'Enter') root.setAttribute('data-revealed', '');
+      if (
+        event.key === 'Escape' &&
+        !document.querySelector('dialog[open],.light-lens:not([hidden]),.view-picker[open]')
+      )
+        root.removeAttribute('data-revealed');
+    },
+    true
+  );
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (homeActive() && scrollY > 12) root.setAttribute('data-revealed', '');
+    },
+    { passive: true }
+  );
   const sky = document.createElement('canvas');
   sky.className = 'space';
   sky.setAttribute('aria-hidden', 'true');
@@ -13,7 +57,7 @@ export function space() {
   layers.setAttribute('aria-hidden', 'true');
   const lake = el('div', '', 'horizon-art'),
     grove = el('div', '', 'canopy-art');
-  layers.append(lake, grove);
+  layers.append(lake, grove, el('div', '', 'valley-art'));
   const horizon = habitat(lake),
     canopy = habitat(grove);
   /** @type {ReturnType<typeof groveState>|undefined} */
@@ -149,8 +193,8 @@ export function space() {
     const illustrated = !natural || (route === 'today' && (scene === 'Orbit' || scene === 'Weave'));
     if (route === 'journal' || (route === 'today' && scene === 'Canopy' && scroll < 1))
       canopy.paint(timeSec, data, clock);
-    if (horizonView && scroll < 1) horizon.paint(timeSec, data, clock);
-    if (illustrated) heavens(ctx, w, h, timeSec, route || 'today', clock);
+    if (horizonView && natural && scroll < 1) horizon.paint(timeSec, data, clock);
+    if (illustrated && !horizonView) heavens(ctx, w, h, timeSec, route || 'today', clock);
     else if (!horizonView && route !== 'settings' && route !== 'journal' && route !== 'today') {
       ctx.save();
       ctx.globalAlpha = 0.36;
@@ -240,6 +284,45 @@ export function space() {
       return;
     }
     const density = particles * (illustrated ? 1 : horizonView ? 0.13 : 0.29);
+    if (horizonView && !natural && scroll < 1) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const scale = Math.max(w / 16, h / 9);
+      const sunX = w * 0.55 + scale * 16 * 0.09;
+      for (let j = 0; j < particles * (w < 700 ? 220 : 490); j++) {
+        const phase = j * 2.4,
+          z = random(j + 83);
+        const wave = Math.sin(phase + timeSec * (0.4 + z));
+        const water = j % 3 === 0;
+        const u = (random(j + 137) + timeSec * 0.009 * z) % 1;
+        const fx = water
+          ? sunX + (u - 0.5) * w * (0.08 + z * 0.54)
+          : u * w + x * z * 66 + wave * 16;
+        const fy = water
+          ? h * (0.68 + z * 0.32) + wave * 2
+          : h * ((j * 0.371 + 1 - ((timeSec * 0.012 * z) % 1)) % 1) + y * z * 55 + wave * 9;
+        ctx.globalAlpha = (0.1 + 0.68 * Math.pow((wave + 1) / 2, 3)) * (1 - scroll);
+        ctx.fillStyle = j % 5 === 0 ? '#ff9ec8' : '#ffce79';
+        ctx.beginPath();
+        ctx.ellipse(
+          fx,
+          fy,
+          water ? z * 8 + 0.5 : z * 1.45 + 0.35,
+          water ? 0.55 : z + 0.35,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+        if (!water && z > 0.7) {
+          ctx.globalAlpha *= 0.12;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 4 * z, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
     ctx.fillStyle = '#eeeaff';
     for (let i = 0; i < density * (w < 700 ? 460 : stars.length); i++) {
       const [a, b, c, d] = stars[i];
